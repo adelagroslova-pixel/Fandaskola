@@ -994,7 +994,13 @@ home();
     report();
   };
   var h0=home;
-  home=function(){ h0(); report(); };
+  // po překreslení nechá otevřené rozbalené části (nastavení, slovníček, tahák) a stejné místo na stránce
+  home=function(){
+    var open=[].map.call(document.querySelectorAll("#app details[open] > summary"),function(s){ return s.textContent; }), y=window.scrollY;
+    h0();
+    if(open.length){ [].forEach.call(document.querySelectorAll("#app details > summary"),function(s){ if(open.indexOf(s.textContent)>=0) s.parentNode.open=true; }); window.scrollTo(0,y); }
+    report();
+  };
   var p0=persist;
   persist=function(){ p0(); report(); };
   function report(){

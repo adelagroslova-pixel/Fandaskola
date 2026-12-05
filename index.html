@@ -141,7 +141,8 @@ function drawParent(note){
  <p class="msg" id="ajMsg" aria-live="polite">${note||''}</p>`;
  const saveP=()=>{const t={};el.querySelectorAll('[data-aj]').forEach(c=>t[c.dataset.aj]=c.checked);
   try{localStorage.setItem('f-aj-nastaveni',JSON.stringify({topics:t,newPerDay:+document.getElementById('ajNpd').value,t:Date.now()}))}catch(e){}
-  drawParent(logged?'Uloženo. Fandovi se to projeví při příštím otevření aplikace.':'Uloženo jen v tomhle zařízení.')};
+  const n=Object.values(t).filter(Boolean).length;
+  document.getElementById('ajMsg').textContent=`Uloženo (${n} z ${Object.keys(t).length} lekcí). `+(logged?'Fandovi se to projeví při příštím otevření aplikace.':'Zatím jen v tomhle zařízení.')};
  el.querySelectorAll('[data-aj]').forEach(c=>c.onchange=saveP);
  document.getElementById('ajNpd').onchange=saveP;
  document.getElementById('ajAll').onclick=()=>{el.querySelectorAll('[data-aj]').forEach(c=>c.checked=true);saveP()};
@@ -149,7 +150,7 @@ function drawParent(note){
 }
 draw();drawParent();
 window.addEventListener('pageshow',()=>{draw();drawParent()});
-window.addEventListener('load',()=>{if(window.uceniSync)window.uceniSync.onChange(()=>drawParent())});
+window.addEventListener('load',()=>{if(window.uceniSync)window.uceniSync.onChange(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#rodice')))drawParent()})});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;try{localStorage.setItem('f-hubtab',tab)}catch(x){}draw()}});
 document.getElementById('list').addEventListener('click',e=>{const t=e.target.closest('[data-file]');if(t)location.href=t.dataset.file});
 
