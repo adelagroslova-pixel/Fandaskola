@@ -69,17 +69,19 @@ H.render();
 function drawStart(){
  const c=counts(),dl=daysLeft(),el=$('#v-vyprava');
  const bySk=SK.map((n,i)=>{const its=ITEMS.filter(x=>x.s===i);return its.length?{n,i,all:its.length,ok:its.filter(mastered).length}:null}).filter(Boolean);
- el.innerHTML=`<div class="panel"><h2>⛏ Denní výprava</h2>
+ const sv=savedRound('vyprava');
+ el.innerHTML=resumeBox('vyprava')+`<div class="panel"><h2>⛏ Denní výprava</h2>
  <p>${T.velikost||10} úloh, asi 5 minut. Za správnou odpověď dostaneš XP. Chyby se ti vrátí ještě v tomhle kole a pak znovu zítra.</p>
  ${dl!=null?`<p><b>${dl>1?'Písemka je za '+dl+' dní':dl===1?'Písemka je zítra!':dl===0?'Písemka je dnes!':'Písemka už byla – opakuj, ať to nezapomeneš.'}</b></p>`:''}
  <p class="note">Čeká na tebe ${c.rep} opakování${c.bad?` (z toho ${c.bad} chyb)`:''} a ${c.fresh} nových úloh.</p>
- <button class="btn go big" id="goRound">▶ Začít výpravu</button>
+ <button class="btn ${sv?'':'go '}big" id="goRound">${sv?'Začít novou výpravu':'▶ Začít výpravu'}</button>
  ${c.bad?'<div class="row"><button class="btn gold" id="goBad">Opravit chyby ('+c.bad+')</button></div>':''}
  </div>
  <div class="panel"><h3>Co už umíš</h3>${bySk.map(b=>`<p class="lbl">${esc(b.n)} <span class="note">${b.ok} z ${b.all}</span></p><div class="xpbar" style="height:12px"><i style="width:${Math.round(b.ok/b.all*100)}%"></i></div>`).join('')}
  <p class="note" style="margin-top:12px">Úloha je „umím“, když ji dvakrát po sobě zodpovíš správně v různé dny.</p>
  <div class="row"><button class="btn" id="sndBtn">${H.soundOn()?'🔊 Zvuk zapnutý':'🔇 Zvuk vypnutý'}</button></div></div>`;
  $('#goRound').onclick=()=>runRound(planRound(),'vyprava');
+ const rs=$('#resume-vyprava');if(rs)rs.onclick=()=>resumeRound('vyprava');
  const gb=$('#goBad');if(gb)gb.onclick=()=>{const t=today();runRound(mix(ITEMS.filter(i=>ST[i.id]&&ST[i.id].b===0)).slice(0,15),'vyprava')};
  $('#sndBtn').onclick=()=>{H.setSound(!H.soundOn());drawStart()};
 }
@@ -88,7 +90,33 @@ let R=null;
 function runRound(list,mode,host){
  if(!list.length){H.toast('Hotovo','Teď tu nic nečeká.');return}
  R={list:list.map(it=>({it,st:''})),queue:list.map((it,i)=>i),mode,host:host||(mode==='test'?'#v-test':'#v-vyprava'),ok:0,xp:0,combo:0,wrong:[],retried:{},hinted:{}};
+ saveRound();reportHub();
  ask();
+}
+// rozdělané kolo se ukládá po každé odpovědi (synchronizuje se i na jiná zařízení)
+function saveRound(){
+ if(!R)return;
+ save('kolo-'+R.mode,{ids:R.list.map(r=>r.it.id),st:R.list.map(r=>r.st),queue:R.queue,ok:R.ok,xp:R.xp,combo:R.combo,wrong:R.wrong.map(i=>i.id),retried:R.retried,hinted:R.hinted,sk:R.sk,draft:R.draft||null});
+ reportHub();
+}
+function savedRound(mode){
+ const k=load('kolo-'+mode,null);
+ if(!k||!k.ids||!k.queue||!k.queue.length||!k.ids.every(id=>BYID[id]))return null;
+ return k;
+}
+function dropRound(mode){try{localStorage.removeItem(PFX+'kolo-'+mode)}catch(e){}}
+function resumeRound(mode){
+ const k=savedRound(mode);if(!k){mode==='test'?drawTest():drawStart();return}
+ R={list:k.ids.map((id,i)=>({it:BYID[id],st:k.st[i]||''})),queue:k.queue,mode,host:mode==='test'?'#v-test':'#v-vyprava',ok:k.ok||0,xp:k.xp||0,combo:k.combo||0,
+  wrong:(k.wrong||[]).map(id=>BYID[id]).filter(Boolean),retried:k.retried||{},hinted:k.hinted||{},sk:k.sk,draft:k.draft||null};
+ ask();
+}
+function resumeBox(mode){
+ const k=savedRound(mode);if(!k)return '';
+ const done=k.st.filter(Boolean).length;
+ return `<div class="panel saved"><h3>⏸ ${mode==='test'?'Rozdělaný test':'Rozdělaná výprava'}</h3>
+ <p>Máš hotovo ${done} z ${k.ids.length}. Všechno je uložené, můžeš pokračovat tam, kde jsi skončil.</p>
+ <button class="btn go big" id="resume-${mode}">▶ Pokračovat</button></div>`;
 }
 function hintOf(it){return it.h||(T.napovedy&&T.napovedy[it.s])||''}
 function Q(sel){return R?$(R.host).querySelector(sel):null}
@@ -108,10 +136,10 @@ function ask(){
  }
  host.innerHTML=`<div class="panel" id="qp">${blocksHtml(idx)}<div class="qmeta"><span>${done} z ${R.list.length}</span><span>${esc(SK[it.s]||'')}</span></div>
  <p class="q">${it.q}</p><div id="hbx"></div>${body}<div id="fbx"></div>
- <div class="row"><button class="btn" id="quit" type="button">◀ Přerušit</button>${hintOf(it)&&!R.hinted[idx]?'<button class="btn gold" id="hintBtn" type="button">💡 Nápověda</button>':''}</div></div>`;
+ <div class="row"><button class="btn" id="quit" type="button">⏸ Uložit a odejít</button>${hintOf(it)&&!R.hinted[idx]?'<button class="btn gold" id="hintBtn" type="button">💡 Nápověda</button>':''}</div></div>`;
  if(R.hinted[idx])Q('#hbx').innerHTML=`<div class="fb hint"><b>💡 Nápověda:</b> ${hintOf(it)}</div>`;
- const hb=Q('#hintBtn');if(hb)hb.onclick=()=>{R.hinted[idx]=1;Q('#hbx').innerHTML=`<div class="fb hint"><b>💡 Nápověda:</b> ${hintOf(it)}</div>`;hb.remove();const f=Q('#pin');if(f)try{f.focus({preventScroll:true})}catch(e){}};
- Q('#quit').onclick=()=>{R=null;if(host.id==='v-test')drawTest();else drawStart();window.scrollTo(0,0)};
+ const hb=Q('#hintBtn');if(hb)hb.onclick=()=>{R.hinted[idx]=1;saveRound();Q('#hbx').innerHTML=`<div class="fb hint"><b>💡 Nápověda:</b> ${hintOf(it)}</div>`;hb.remove();const f=Q('#pin');if(f)try{f.focus({preventScroll:true})}catch(e){}};
+ Q('#quit').onclick=()=>{saveRound();R=null;reportHub();if(host.id==='v-test')drawTest();else drawStart();window.scrollTo(0,0);H.toast('Uloženo','Příště můžeš pokračovat.')};
  if(it.t==='v'){
   const bs=[...host.querySelectorAll('.opt')];
   bs.forEach(b=>b.onclick=()=>{
@@ -122,6 +150,8 @@ function ask(){
   });
  }else{
   const f=Q('#pf'),inp=Q('#pin');
+  if(R.draft&&R.draft.i===idx)inp.value=R.draft.v;
+  inp.oninput=()=>{R.draft={i:idx,v:inp.value};clearTimeout(R.dt);R.dt=setTimeout(saveRound,400)};
   setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},60);
   f.onsubmit=e=>{e.preventDefault();
    const v=norm(inp.value);if(!v){inp.focus();return}
@@ -149,7 +179,9 @@ function answered(good,el){
  const hb2=Q('#hintBtn');if(hb2)hb2.remove();
  const fb=Q('#fbx');
  fb.innerHTML=`<div class="fb ${good?'ok':'bad'}"><b>${good?'Správně!':'Ještě ne.'}</b> ${good?'':'Správně je: <b>'+ans+'</b>. '}${it.x||''}</div>`;
- const next=()=>{R.queue.shift();if(!good&&!test&&!R.retried[idx]){R.retried[idx]=1;R.queue.splice(Math.min(3,R.queue.length),0,idx)}ask()};
+ R.queue.shift();if(!good&&!test&&!R.retried[idx]){R.retried[idx]=1;R.queue.splice(Math.min(3,R.queue.length),0,idx)}
+ R.draft=null;saveRound();
+ const next=()=>ask();
  if(!good&&it.t==='p'&&!test){
   // musí správnou odpověď jednou opsat
   fb.insertAdjacentHTML('beforeend',`<form class="inp" id="cf" autocomplete="off" style="margin-top:10px"><input id="cin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Opiš správně: ${esc(ans)}" aria-label="Opiš správnou odpověď"><button class="btn gold" type="submit">Opsáno</button></form>`);
@@ -157,12 +189,13 @@ function answered(good,el){
   cf.onsubmit=e=>{e.preventDefault();if(it.a.some(a=>norm(a)===norm(cin.value)))next();else{cin.value='';cin.placeholder='Ještě jednou: '+ans;cf.classList.add('shake');setTimeout(()=>cf.classList.remove('shake'),300)}};
   return;
  }
- fb.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn go big" id="nx" type="button">${R.queue.length>1||(!good&&!test&&!R.retried[idx])?'Dál ▶':'Výsledek ▶'}</button></div>`);
+ fb.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn go big" id="nx" type="button">${R.queue.length?'Dál ▶':'Výsledek ▶'}</button></div>`);
  const nx=Q('#nx');nx.onclick=next;
  try{nx.scrollIntoView({block:'nearest'})}catch(e){}
 }
 function finishRound(){
  const host=$(R.host),n=R.list.length,test=R.mode==='test';
+ dropRound(R.mode);
  let gems=0,html='';
  if(test){
   const p=Math.round(R.ok/n*100),z=p>=90?1:p>=75?2:p>=50?3:p>=30?4:5;
@@ -191,14 +224,16 @@ let tcfg={s:-1,n:10};
 function drawTest(){
  const el=$('#v-test'),best=load('best',{});
  const pool=ITEMS.filter(i=>tcfg.s<0||i.s===tcfg.s);
- el.innerHTML=`<div class="panel"><h2>Test nanečisto</h2><p>Jako ve škole: na konci dostaneš známku. Za jedničku 2 krystaly, za dvojku 1.</p>
+ const svt=savedRound('test');
+ el.innerHTML=resumeBox('test')+`<div class="panel"><h2>Test nanečisto</h2><p>Jako ve škole: na konci dostaneš známku. Za jedničku 2 krystaly, za dvojku 1.</p>
  <p class="lbl">Co zkoušet</p><div class="chips" id="tsk"><button class="chip" data-s="-1" aria-pressed="${tcfg.s<0}">Vše</button>${SK.map((n,i)=>ITEMS.some(x=>x.s===i)?`<button class="chip" data-s="${i}" aria-pressed="${tcfg.s===i}">${esc(n)}</button>`:'').join('')}</div>
  <p class="lbl">Počet otázek</p><div class="chips" id="tn">${[10,20,0].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${tcfg.n===n}">${n||'všechny'}</button>`).join('')}</div>
- <button class="btn go big" id="tgo">▶ Spustit test</button>
+ <button class="btn ${svt?'':'go '}big" id="tgo">${svt?'Spustit nový test':'▶ Spustit test'}</button>
  <p class="note">K dispozici ${pool.length} otázek${best[String(tcfg.s)]!=null?` · nejlepší výsledek: ${best[String(tcfg.s)]} %`:''}.</p></div>`;
  $('#tsk').onclick=e=>{const b=e.target.closest('[data-s]');if(b){tcfg.s=+b.dataset.s;drawTest()}};
  $('#tn').onclick=e=>{const b=e.target.closest('[data-n]');if(b){tcfg.n=+b.dataset.n;drawTest()}};
- $('#tgo').onclick=()=>{runRound(mix(pool).slice(0,tcfg.n||undefined),'test');if(R)R.sk=tcfg.s};
+ $('#tgo').onclick=()=>{runRound(mix(pool).slice(0,tcfg.n||undefined),'test');if(R){R.sk=tcfg.s;saveRound()}};
+ const rt=$('#resume-test');if(rt)rt.onclick=()=>resumeRound('test');
 }
 
 // ---------- kartičky ----------
@@ -291,7 +326,7 @@ document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.datas
 
 function reportHub(){
  const ok=ITEMS.filter(mastered).length,seen=ITEMS.filter(i=>ST[i.id]).length;
- try{localStorage.setItem('hub:'+T.soubor,JSON.stringify({pct:Math.round(ok/Math.max(1,ITEMS.length)*100),txt:`umíš ${ok} z ${ITEMS.length} · procvičeno ${seen}`}))}catch(e){}
+ try{localStorage.setItem('hub:'+T.soubor,JSON.stringify({pct:Math.round(ok/Math.max(1,ITEMS.length)*100),txt:`umíš ${ok} z ${ITEMS.length} · procvičeno ${seen}`+((savedRound('vyprava')||savedRound('test'))?' · ⏸ rozdělané':'')}))}catch(e){}
 }
 
 drawPrehled();drawPlan();drawVypisky();drawTahak();drawNotes();fcStart();drawTest();

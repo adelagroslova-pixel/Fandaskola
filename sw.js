@@ -1,5 +1,5 @@
 // Vždy zkusí načíst nejnovější verzi z internetu; bez signálu použije poslední uloženou.
-const CACHE = 'fanda-v5';
+const CACHE = 'fanda-v7';
 const FILES = ['./', './index.html', './herni.css', './hra.js', './tema.js', './sync.js', './manifest.webmanifest',
   './cestina-podstatna-jmena.html', './prirodopis-viry-bakterie.html', './prirodopis-bunka.html', './prirodopis-planeta-zeme.html', './matematika-diktat.html', './anglictina.html',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',

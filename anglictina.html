@@ -73,8 +73,9 @@ summary{cursor:pointer;font:700 17px var(--px);min-height:32px}
 .sheet table{border-collapse:collapse;min-width:280px;width:100%;margin:6px 0;background:rgba(255,255,255,.55);font-size:15px}
 .sheet th,.sheet td{text-align:left;padding:6px 8px;border:2px solid #9a9a9a;vertical-align:top}
 .sheet th{font-family:var(--px);background:rgba(0,0,0,.06)}
-label.ck{display:flex;gap:8px;align-items:center;padding:4px 0}
-label.ck input{width:20px;height:20px;accent-color:var(--grass)}
+label.ck{display:flex;gap:10px;align-items:center;padding:4px 0;min-height:44px;cursor:pointer}
+label.ck input{width:28px;height:28px;flex:none;accent-color:var(--grass)}
+.spell input{min-height:44px}
 select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:3px solid;border-color:#555 #eee #eee #555;border-radius:0;padding:6px 8px}
 textarea{width:100%;min-height:70px;font-size:14px}
 
@@ -689,7 +690,7 @@ function home(){
   document.body.classList.remove("practice");
   renderStreak();
   const lg=st.log[today()]; const p=plan(false);
-  const ses=st.session&&st.session.date===today()&&st.session.queue&&st.session.queue.length?st.session:null;
+  const ses=st.session&&st.session.queue&&st.session.queue.length?st.session:null;
   if(st.session&&!ses){ st.session=null; save(); }
   let finished=lg&&lg.finished;
   if(!finished&&!ses&&!p.length&&lg&&lg.done>0){ lg.finished=true; save(); finished=true; }
@@ -810,7 +811,7 @@ function next(){
   if(it.kind==="v") mode=(S.mock||(box>=2&&!cur.again))?"type":"spell";
   const ratio=box===0?0.4:0.6;
   document.body.classList.add("practice");
-  let h=`<div class="ptop"><button class="xbtn" id="quit" aria-label="Přerušit a uložit" title="Přerušit a uložit">✕</button><div class="bar"><i style="width:${done/S.total*100}%"></i></div><small class="muted">${done}/${S.total}</small></div>
+  let h=`<div class="ptop"><button class="xbtn" id="quit" aria-label="Uložit a odejít" title="Uložit a odejít">⏸</button><div class="bar"><i style="width:${done/S.total*100}%"></i></div><small class="muted">${done}/${S.total}</small></div>
     <section class="pmain"><span class="chip ${cur.again?"again":""}">${S.mock?"Zkušební písemka":cur.again?"Oprava chyby":esc(TOPICS[it.topic])}${!S.mock&&!st.items[it.id]&&!cur.again?", nové":""}</span>`;
   if(it.kind==="l"){
     h+=`<div class="listen"><button class="play" id="play" aria-label="Přehrát znovu">${SPK}</button>
@@ -834,7 +835,7 @@ function next(){
   if(/[✓✗]/.test(it.q||"")) h+=`<p class="hint">✓ kladná věta, ✗ záporná</p>`;
   h+=`</section><div class="pbar" id="pbar"><div class="in"><button class="btn3d ghost" id="skip" ${S.queue.length>1?"":"disabled"} title="Úloha se vrátí na konci kola">Přeskočit</button>${mode==="c"?"":`<button class="btn3d" id="chk">Zkontrolovat</button>`}</div></div>`;
   app.innerHTML=h; fitBar(); focusIntoView();
-  document.getElementById("quit").onclick=()=>{ persist(); S=null; if("speechSynthesis" in window) speechSynthesis.cancel(); home(); };
+  document.getElementById("quit").onclick=()=>{ persist(); S=null; if("speechSynthesis" in window) speechSynthesis.cancel(); home(); if(window.HRA) HRA.toast("Uloženo","Příště můžeš pokračovat."); };
   document.getElementById("skip").onclick=()=>{ if(S.queue.length<2) return; S.queue.push(S.queue.shift()); persist(); if("speechSynthesis" in window) speechSynthesis.cancel(); next(); };
   if(it.kind==="l"){
     document.getElementById("play").onclick=()=>speak(it.say,false);
@@ -980,9 +981,11 @@ home();
   };
   var h0=home;
   home=function(){ h0(); report(); };
+  var p0=persist;
+  persist=function(){ p0(); report(); };
   function report(){
     try{ var all=pool(), m=all.filter(function(i){return boxOf(i.id)>=4}).length, seen=all.filter(function(i){return st.items[i.id]}).length;
-      localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(m/Math.max(1,all.length)*100),txt:"naučeno "+m+" z "+all.length+" · procvičeno "+seen})); }catch(e){}
+      localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(m/Math.max(1,all.length)*100),txt:"naučeno "+m+" z "+all.length+" · procvičeno "+seen+(st.session&&st.session.queue&&st.session.queue.length?" · ⏸ rozdělané":"")})); }catch(e){}
   }
   report();
   // když synchronizace přinese novější pokrok z jiného zařízení
