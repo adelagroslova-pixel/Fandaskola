@@ -48,7 +48,7 @@
  <div class="panel"><h3>Přihlášení a synchronizace</h3><p class="note">Stačí se přihlásit jednou – platí pro všechny předměty a aplikace si přihlášení pamatuje.</p><div id="syncBox"></div></div>
 
  <div class="panel"><h3>Záloha všeho</h3>
-  <p class="lead">Pokrok, krystaly, level i poznámky ze všech předmětů. Jednou za čas zkopíruj a ulož do Poznámek.</p>
+  <p class="lead">Pokrok, krystaly, level i poznámky ze všech předmětů včetně angličtiny. Jednou za čas zkopíruj a ulož do Poznámek.</p>
   <div class="row"><button class="btn" id="bkCopy" type="button">Zkopírovat zálohu</button><button class="btn" id="bkShow" type="button">Obnovit ze zálohy</button></div>
   <div id="bkBox" hidden><textarea id="bkText" placeholder="Sem vlož zálohu (začíná FANDA1:)"></textarea><div class="row"><button class="btn go" id="bkLoad" type="button">Obnovit</button></div></div>
   <p class="msg" id="bkMsg" aria-live="polite"></p>
@@ -62,7 +62,7 @@
 // datum = den písemky (RRRR-MM-DD), kdy = text u starších písemek bez přesného data.
 const SUBJECTS=[
  {id:'aj',name:'Angličtina',color:'#d64541',topics:[
-  {link:'https://velvety-hamster-aab744.netlify.app/',title:'Angličtina každý den',desc:'Harmonize 1 – slovíčka, gramatika, poslech a zkušební písemka. Opakuje se pořád dokola, proto je celá v jednom.'}
+  {file:'anglictina.html',title:'Angličtina každý den',desc:'Harmonize 1 – slovíčka, gramatika, poslech a zkušební písemka. Opakuje se pořád dokola, proto je celá v jednom.'}
  ]},
  {id:'cj',name:'Čeština',color:'#3f86c9',topics:[
   {file:'cestina-podstatna-jmena.html',title:'Podstatná jména',desc:'mluvnické kategorie, konkrétní × abstraktní, pomnožná, hromadná, látková, skloňování',datum:'2026-12-11'}
@@ -127,7 +127,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 document.getElementById('list').addEventListener('click',e=>{const t=e.target.closest('[data-file]');if(t)location.href=t.dataset.file});
 
 const msg=document.getElementById('bkMsg'),txt=document.getElementById('bkText');
-function backup(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(f-|hub:)/.test(k))o[k]=localStorage.getItem(k)}return 'FANDA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function backup(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(f-|hub:|harmonize1-)/.test(k))o[k]=localStorage.getItem(k)}return 'FANDA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 document.getElementById('bkCopy').onclick=async()=>{let s;try{s=backup()}catch(e){msg.textContent='Zálohu se nepodařilo vytvořit.';return}
  try{await navigator.clipboard.writeText(s);msg.textContent='Záloha je zkopírovaná. Vlož ji do Poznámek.'}
  catch(e){document.getElementById('bkBox').hidden=false;txt.value=s;txt.select();msg.textContent='Označ text v poli a zkopíruj ho ručně.'}};

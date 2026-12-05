@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Angličtina – Fandova škola</title>
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --paper:#EEF3FC; --card:#FFFFFF; --ink:#1B2760; --pen:#2347C7; --red:#D22B3A; --green:#1E8648;
+  --hl:#FFE55E; --line:#D3DDF3; --margin:#F2A3AA; --muted:#5A6690; --box:#F6F8FE;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#10162E; --card:#18213F; --ink:#E5EAFF; --pen:#93AAFF; --red:#FF7381; --green:#5FD392;
+    --hl:#8C7A12; --line:#2A3666; --margin:#7A3A48; --muted:#A4AED6; --box:#1F2950;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10162E; --card:#18213F; --ink:#E5EAFF; --pen:#93AAFF; --red:#FF7381; --green:#5FD392;
+  --hl:#8C7A12; --line:#2A3666; --margin:#7A3A48; --muted:#A4AED6; --box:#1F2950;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto;padding:18px 14px 48px}
+.hand{font-family:"Rubik",sans-serif;font-weight:400}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font-family:"Rubik",sans-serif;font-weight:700;font-size:2.2rem;line-height:1.05;margin:0;color:var(--pen)}
+header p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.streak{font-family:"Rubik",sans-serif;font-size:1.3rem;color:var(--red);border:2px solid var(--red);border-radius:999px;padding:2px 12px;transform:rotate(-2deg);white-space:nowrap}
+.sheet{background:var(--card);border-radius:6px;padding:20px 16px 24px 44px;margin-bottom:16px;
+  background-image:linear-gradient(to right,transparent 28px,var(--margin) 28px,var(--margin) 30px,transparent 30px);
+  box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(20,30,80,.35)}
+h2{font-family:"Rubik",sans-serif;font-weight:700;font-size:1.8rem;line-height:1.15;margin:0 0 6px}
+h3{font-size:1.02rem;margin:22px 0 8px}
+.mark{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 2px}
+.muted{color:var(--muted)}
+p{margin:6px 0}
+.btn{font:inherit;font-weight:800;border-radius:10px;padding:10px 18px;border:2px solid var(--pen);background:var(--card);color:var(--pen);cursor:pointer}
+.btn.solid{background:var(--pen);color:var(--card)}
+.btn.big{font-size:1.15rem;padding:13px 22px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.opt:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+/* boxes */
+.boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}
+.bx{background:var(--box);border:2px solid var(--line);border-radius:8px 8px 4px 4px;text-align:center;padding:6px 2px 4px;position:relative}
+.bx b{display:block;font-family:"Rubik",sans-serif;font-weight:700;font-size:1.6rem;line-height:1}
+.bx span{font-size:.7rem;color:var(--muted);line-height:1.2;display:block}
+.bx.m{border-color:var(--green)} .bx.m b{color:var(--green)}
+.bx.n b{color:var(--muted)}
+/* topics */
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 110px 54px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.bar{height:10px;background:var(--box);border-radius:5px;overflow:hidden;border:1px solid var(--line);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--line)}
+.bar i.m{background:var(--green)}
+.tp small{color:var(--muted);text-align:right}
+/* errors list */
+.errs{list-style:none;margin:0;padding:0}
+.errs li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.errs .a{font-family:"Rubik",sans-serif;font-size:1.2rem;color:var(--red);white-space:nowrap}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:800}
+.rules p{margin:8px 0}
+.rules em{font-style:normal;font-family:"Rubik",sans-serif;font-size:1.15rem;color:var(--pen)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;min-width:300px;width:100%;margin:6px 0}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.82rem;color:var(--muted)}
+label.ck{display:flex;gap:8px;align-items:center;padding:3px 0}
+select,textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:4px 8px}
+textarea{width:100%;min-height:70px;font-size:.8rem}
+/* session */
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.prog .bar{flex:1;height:12px}
+.prog .bar i{background:var(--pen)}
+.chip{display:inline-block;font-size:.78rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.chip.again{color:var(--red);border-color:var(--red)}
+.q{font-size:1.2rem;margin:4px 0 12px}
+.q .cz{font-family:"Rubik",sans-serif;font-size:2rem;color:var(--ink);line-height:1.1}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{font:inherit;font-size:1.1rem;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 18px;cursor:pointer}
+.opt.right{border-color:var(--green);color:var(--green);font-weight:800}
+.opt.wrong{border-color:var(--red);color:var(--red);text-decoration:line-through}
+input.ans{font-family:"Rubik",sans-serif;font-size:1.6rem;color:var(--pen);width:100%;border:0;border-bottom:2px dotted var(--muted);background:transparent;padding:2px}
+input.ans.right{border-bottom-color:var(--green);color:var(--green)}
+input.ans.wrong{border-bottom-color:var(--red);color:var(--red);text-decoration:line-through}
+.spell{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
+.spell span,.spell input{font-family:"Rubik",sans-serif;font-size:2rem;line-height:1.2;width:1.1em;text-align:center}
+.spell span.sp{width:.6em}
+.spell input{color:var(--pen);border:0;border-bottom:2px solid var(--muted);background:var(--box);border-radius:4px 4px 0 0;padding:0}
+.spell input.bad{border-bottom-color:var(--red);color:var(--red)}
+.spell input.good{border-bottom-color:var(--green);color:var(--green)}
+.fb{margin-top:14px;min-height:1px}
+.fb .ok{font-family:"Rubik",sans-serif;font-size:1.8rem;color:var(--green)}
+.fb .no{font-family:"Rubik",sans-serif;font-size:1.5rem;color:var(--red)}
+.fb .corr{font-family:"Rubik",sans-serif;font-size:2rem;color:var(--red);display:block;line-height:1.15}
+.copy{margin-top:10px}
+.copy label{font-size:.9rem;color:var(--muted)}
+.hint{font-size:.85rem;color:var(--muted);margin-top:8px}
+.listen{text-align:center;margin:10px 0 4px}
+.play{position:relative;width:120px;height:120px;border-radius:50%;border:none;background:var(--pen);color:var(--card);cursor:pointer;display:inline-grid;place-items:center}
+.play svg{width:56px;height:56px}
+.play::before,.play::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--pen);opacity:0;pointer-events:none}
+.play.on{outline:4px solid var(--hl);outline-offset:4px}
+.ltools{display:flex;justify-content:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.lt{border:2px solid var(--line);background:var(--box);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-weight:600;cursor:pointer}
+.lt:hover{border-color:var(--pen)}
+.lcz{min-height:1.5em;color:var(--muted);font-weight:600}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--pen);color:var(--pen);font-family:"Rubik",sans-serif;font-size:1.4rem;line-height:1}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vrow select{flex:1;min-width:0;font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--box);color:var(--ink)}
+.ring{display:inline-block;font-family:"Rubik",sans-serif;color:var(--red);font-size:2.6rem;line-height:1;border:3px solid var(--red);border-radius:50% 46% 52% 48%/48% 54% 46% 52%;padding:16px 24px;transform:rotate(-4deg);margin:6px 0 10px}
+@media (prefers-reduced-motion:no-preference){
+  .ring{animation:pop .35s ease-out}
+  @keyframes pop{from{transform:rotate(-4deg) scale(.6);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+  .bx.flash{animation:fl .9s ease-out}
+  .play.on::before{animation:ring2 1.1s ease-out infinite}
+  .play.on::after{animation:ring2 1.1s ease-out .45s infinite}
+  @keyframes ring2{from{transform:scale(.92);opacity:.8}to{transform:scale(1.25);opacity:0}}
+  @keyframes fl{0%{background:var(--hl)}100%{background:var(--box)}}
+}
+
+/* ---------- procvičování ve stylu aplikace (velká tlačítka, lišta dole) ---------- */
+:root{--pen-d:#16308F;--green-d:#13602F;--red-d:#9E1B28;--ok-bg:#DFF5E7;--no-bg:#FDE3E5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pen-d:#5F78D6;--green-d:#3A9E68;--red-d:#C9495A;--ok-bg:#16301F;--no-bg:#3A1A22}}
+:root[data-theme="dark"]{--pen-d:#5F78D6;--green-d:#3A9E68;--red-d:#C9495A;--ok-bg:#16301F;--no-bg:#3A1A22}
+body.practice header{display:none}
+body.practice .wrap{padding:8px 14px calc(var(--pb,96px) + 24px)}
+.ptop{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.ptop .bar{flex:1;height:14px;border:0;border-radius:7px;background:var(--line)}
+.ptop .bar i{background:var(--green);border-radius:7px;transition:width .35s ease}
+.ptop small{font-weight:800;min-width:3.2em;text-align:right}
+.xbtn{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--muted);font:inherit;font-size:1.5rem;line-height:1;cursor:pointer}
+.xbtn:hover{background:var(--box)}
+.pmain{background:var(--card);border-radius:16px;padding:16px 16px 20px;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(20,30,80,.45)}
+.pmain .q{font-size:1.25rem}
+.pmain input.ans{border:2px solid var(--line);border-radius:12px;background:var(--box);padding:8px 12px;margin-top:4px}
+.pmain input.ans:focus{outline:none;border-color:var(--pen)}
+.pmain .opts{flex-direction:column}
+.pmain .opt{text-align:left;border-radius:14px;padding:12px 16px;box-shadow:0 3px 0 var(--line);font-size:1.15rem}
+.pmain .opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.pmain .spell input{width:1.3em;height:1.5em}
+.pbar{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:20;background:var(--card);border-top:2px solid var(--line);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));transition:background .15s}
+.pbar .in{max-width:680px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pbar.ok{background:var(--ok-bg);border-top-color:var(--green)}
+.pbar.no{background:var(--no-bg);border-top-color:var(--red)}
+.fbmsg{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.fbmsg .ok{font-weight:800;font-size:1.35rem;color:var(--green)}
+.fbmsg .no{font-weight:800;font-size:1.1rem;color:var(--red)}
+.fbmsg .corr{flex:1 1 100%;font-family:"Rubik",sans-serif;font-size:1.9rem;line-height:1.1;color:var(--red)}
+.fbmsg .combo{font-weight:800;color:var(--muted)}
+.pbar input.ans{flex:1 1 100%;font-size:1.5rem;border:2px solid var(--red);border-radius:12px;background:var(--card);padding:6px 12px}
+.pbar input.ans.right{border-color:var(--green)}
+.pbar .hint{flex:1 1 100%;margin:0}
+.btn3d{flex:1;font:inherit;font-weight:800;font-size:1.05rem;letter-spacing:.05em;text-transform:uppercase;border:0;border-radius:14px;
+  padding:14px 16px;background:var(--pen);color:var(--card);box-shadow:0 4px 0 var(--pen-d);cursor:pointer}
+.btn3d:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--pen-d)}
+.btn3d.ghost{flex:0 0 auto;background:var(--card);color:var(--muted);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);padding:12px 14px}
+.btn3d.g{background:var(--green);box-shadow:0 4px 0 var(--green-d)}
+.btn3d.r{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn3d:disabled{opacity:.45;cursor:default}
+.btn3d:focus-visible,.xbtn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){ .pbar.ok,.pbar.no{animation:up .18s ease-out} @keyframes up{from{transform:translateY(30%);opacity:.4}to{transform:none;opacity:1}} }
+@media (max-width:480px){
+  .sheet{padding:16px 12px 20px 34px;background-image:linear-gradient(to right,transparent 20px,var(--margin) 20px,var(--margin) 22px,transparent 22px)}
+  header h1{font-size:1.8rem}
+  .tp{grid-template-columns:minmax(0,1fr) 70px 46px}
+  .bx b{font-size:1.3rem}
+}
+@font-face{font-family:"Lexend";font-style:normal;font-weight:300 800;font-display:swap;src:url(font-lexend-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Lexend";font-style:normal;font-weight:300 800;font-display:swap;src:url(font-lexend-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Rubik";font-style:normal;font-weight:300 900;font-display:swap;src:url(font-rubik-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Rubik";font-style:normal;font-weight:300 900;font-display:swap;src:url(font-rubik-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Pixelify";font-style:normal;font-weight:400 700;font-display:swap;src:url(font-pixel.woff2) format("woff2")}
+/* ---------- napojení na Fandovu školu ---------- */
+.spell span,.spell input{font-size:1.6rem}
+input.ans{font-size:1.35rem}
+.fb .corr,.fbmsg .corr{font-size:1.6rem}
+.q .cz{font-size:1.7rem}
+header h1{font-size:2rem}
+.homebtn{background:none;border:0;padding:6px 0;margin:0 0 6px;font:700 15px "Rubik",sans-serif;color:var(--pen);cursor:pointer;min-height:36px}
+.hud{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:700 16px "Pixelify","Rubik",monospace;color:var(--ink)}
+.xpbar{flex:1;position:relative;height:16px;background:#1b1b1b;border:2px solid #000;background-image:linear-gradient(90deg,transparent calc(100% - 2px),#000 calc(100% - 2px));background-size:calc(100%/18) 100%}
+.xpbar i{position:absolute;inset:0 auto 0 0;background:#7cf03a;box-shadow:inset 0 -4px 0 #2f6b0f;transition:width .5s}
+.xpbar b{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);font:700 16px "Pixelify",monospace;color:#7cf03a;text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000}
+.hud .gem,.hud .fire{white-space:nowrap}
+.gem::before{content:"";display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-1px;background:#46e3dc;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);box-shadow:inset -4px -4px 0 #118b85}
+body.practice .hud,body.practice .homebtn{display:none}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-140%);z-index:99;transition:transform .35s;background:#202024;color:#fff;border:3px solid #000;box-shadow:0 0 0 3px #6b6b6b;padding:10px 16px;font:700 16px "Rubik",sans-serif;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.toast .t1{color:#f6c744;display:block;font-size:13px}
+.pop{position:fixed;z-index:98;pointer-events:none;font:700 20px "Pixelify",monospace;color:#7cf03a;text-shadow:2px 2px 0 #000;animation:xpop 1s forwards}
+@keyframes xpop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-50px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button type="button" id="homebtn" class="homebtn" hidden>◀ Všechny předměty</button>
+  <header>
+    <div>
+      <h1>Angličtina každý den</h1>
+      <p>Harmonize 1, Welcome, Unit 1 a Unit 2. Slovíčka, gramatika, překlad a poslech.</p>
+    </div>
+    <div class="streak" id="streak"></div>
+  </header>
+  <div class="hud" data-hud></div>
+  <main id="app"></main>
+</div>
+
+<script src="hra.js"></script>
+<script>
+/* ---------- obsah ---------- */
+const TOPICS={
+  fam:"Rodina", look:"Vzhled a povaha", free:"Volný čas", use:"Slovíčka ve větách",
+  phrases:"Klíčové fráze", trans:"Překlad vět",
+  be:"Sloveso be", there:"there is / are, a, an, some, any", have:"have got",
+  can:"can", pron:"Zájmena (I, my, his…)", prep:"Předložky",
+  fix:"Opravy z testu", rout:"L2: Běžné činnosti", act:"L2: Volnočasové aktivity", place:"L2: Místa ve škole",
+  use2:"L2: Slovíčka ve větách", phr2:"L2: Klíčové fráze", ps:"L2: Přítomný čas (klad, zápor)",
+  freq:"L2: always, usually, often…", psq:"L2: Otázky do / does", wh:"L2: Otázky what, where…", trans2:"L2: Překlad vět",
+  lw:"Poslech: slovíčka", ls:"Poslech: věty"
+};
+const EXAM_DATE="2026-11-24";
+const EXAM_TOPICS=["fam","look","free","use","phrases","trans"];
+const ITEMS=[];
+const V=(topic,cz,en,alts,old)=>ITEMS.push({id:"v|"+topic+"|"+(old||cz),kind:"v",topic,cz,en,spell:en.replace(/^an? /,""),a:[en,en.replace(/^an? /,"")].concat(alts||[])});
+const G=(topic,q,a,o)=>ITEMS.push(o?{id:"g|"+topic+"|"+q,kind:"c",topic,q,o,a}:{id:"g|"+topic+"|"+q,kind:"w",topic,q,a:[].concat(a)});
+
+[["teta","aunt"],["bratr","brother"],["bratranec, sestřenice","cousin",null,"bratranec / sestřenice"],["táta","dad"],["dcera","daughter"],["dědeček","grandad"],["babička","grandma"],["manžel","husband"],["máma","mum"],["rodiče","parents"],["sestra","sister"],["syn","son"],["otčím (nevlastní táta)","stepdad",null,"nevlastní táta"],["nevlastní matka","stepmum",null,"nevlastní máma"],["strýc","uncle"],["manželka","wife"],["(nejlepší) přítel","best friend",["friend"],"nejlepší kamarád"],["soused(ka)","neighbour",null,"soused"],["spoluhráč","teammate"],["synovec","nephew"],["neteř","niece"]].forEach(x=>V("fam",x[0],x[1],x[2],x[3]));
+
+[["délka vlasů / účes","hair length / style",["hair length"]],["kudrnaté (vlasy)","curly"],["dlouhé (vlasy)","long"],["krátké (vlasy)","short"],["rovné (vlasy)","straight"],["barva vlasů","hair colour"],["blond (vlasy)","blonde",["blond"]],["hnědé","brown"],["tmavé (vlasy)","dark"],["světlé / plavé (vlasy)","fair",null,"světlé (vlasy)"],["šedé (vlasy)","grey",null,"šedivé (vlasy)"],["rudé / zrzavé (vlasy)","red",null,"zrzavé (vlasy)"],["bílé (vlasy)","white"],["oči","eyes"],["modré (oči)","blue"],["zelené (oči)","green"],["další rysy","special features"],["vousy","a beard"],["rovnátka","braces"],["pihy","freckles"],["brýle","glasses"],["knírek","a moustache",null,"knír"],["výška / postava","height / build"],["střední (průměrné) výšky","medium-height",null,"středně vysoký"],["malý (postavou)","short"],["štíhlý","slim"],["vysoký","tall"],["osobnost","personality"],["chytrý","clever"],["kreativní","creative"],["přátelský","friendly"],["vtipný","funny"],["zajímavý","interesting"],["milý","kind",null,"hodný, laskavý"],["světlé vlasy","fair hair"],["hnědé vlasy","brown hair"],["kudrnaté vlasy","curly hair"],["modré oči","blue eyes"]].forEach(x=>V("look",x[0],x[1],x[2],x[3]));
+
+[["zvíře","animal"],["aplikace","app"],["kniha","book"],["celebrita","celebrity"],["film","film"],["příchuť zmrzliny","ice cream flavour"],["školní předmět","school subject"],["zpěvák","singer"],["píseň","song",null,"písnička"],["sport","sport"],["televizní pořad","TV show"],["videohra","video game"]].forEach(x=>V("free",x[0],x[1],x[2],x[3]));
+
+// be
+G("be","Sarah and I ___ friends.",1,["'m","are"]);
+G("be","My teacher ___ tall. ✗",0,["isn't","aren't"]);
+G("be","You ___ an interesting person.",1,["is","are"]);
+G("be","Louisa ___ into music. ✗",1,["aren't","isn't"]);
+G("be","I ___ British. ✗",0,["'m not","aren't"]);
+G("be","My parents ___ teachers. ✗",1,["isn't","aren't"]);
+G("be","His hair ___ short. ✓","is");
+G("be","Her eyes ___ blue. ✗","are not");
+G("be","I ___ a student. ✓","am");
+G("be","My grandad ___ medium-height. ✗","is not");
+G("be","Our cat ___ black. ✗","is not");
+G("be","We ___ cousins. ✓","are");
+G("be","___ your teacher from the UK?","is");
+G("be","Are you a funny person? Yes, I ___.","am");
+G("be","Are your friends into sports? No, they ___.","are not");
+G("be","Is your hair straight? No, it ___.","is not");
+G("be","Is your mum kind? Yes, she ___.","is");
+G("be","Napiš otázku: your eyes / brown?","Are your eyes brown?");
+G("be","Napiš otázku: your sister / tall?","Is your sister tall?");
+// there
+G("there","There ___ some students in the class.",1,["is","are"]);
+G("there","There ___ a TV on the teacher's table. ✗",0,["isn't","aren't"]);
+G("there","There aren't ___ beaches in that town.",1,["some","any"]);
+G("there","There ___ ice rink in that shopping mall.",0,["'s an","'s a"]);
+G("there","There are ___ great parks in London.",0,["some","any"]);
+G("there","There ___ good shops in that street. ✗",1,["isn't any","aren't any"]);
+G("there","There ___ some people at the mall. ✓","are");
+G("there","There ___ a lifeguard at the beach. ✗","is not");
+G("there","There ___ any cars on the street.","are not");
+G("there","There ___ a snack bar in the park. ✓","is");
+G("there","___ there a cinema in your town?","is");
+G("there","___ there any beaches in your town?","are");
+G("there","Is there an ice rink? No, there ___.","is not");
+G("there","Are there any big parks? Yes, there ___.","are");
+G("there","Is there ___ orange juice?","any");
+G("there","There's ___ apple on the table.","an");
+G("there","There's ___ cat in the garden.","a");
+G("there","There are ___ flowers in our garden.","some");
+G("there","Are there ___ flowers in your garden?","any");
+G("there","There aren't ___ computers in the classroom.","any");
+// have got
+G("have","Jordan ___ got a computer. ✗",1,["haven't","hasn't"]);
+G("have","We ___ got a black and white cat.",0,["'ve","'s"]);
+G("have","Adam and Marta ___ got phones.",0,["have","has"]);
+G("have","___ Dan got a cat?","has");
+G("have","Has Dan got a sister? Yes, he ___.","has");
+G("have","Have Tim and Kate got a dog? No, they ___.","have not");
+G("have","My sister ___ got long hair. ✓","has");
+G("have","I ___ got a brother. ✗","have not");
+// can
+G("can","Nadiya ___ English. Her favourite book is Little Women.",0,["can read","can reads"]);
+G("can","Jonathan can read Greek, but he ___ the language very well.",0,["can't speak","can speak"]);
+G("can","We ___ today. The pool isn't open.",1,["can swim","can't swim"]);
+G("can","Can you use a computer? Yes, I ___.","can");
+G("can","Can your friends speak Chinese? No, they ___.","cannot");
+G("can","Napiš otázku: you / sing / a pop song?","Can you sing a pop song?");
+G("can","Napiš otázku: your mum / speak / French?","Can your mum speak French?");
+// pronouns
+G("pron","Tanya and Maya are here. ___'re my best friends.","they");
+G("pron","That's Nina. ___'s my little sister.","she");
+G("pron","My English book isn't old. ___'s new.","it");
+G("pron","You and I are students. ___'re at school.","we");
+G("pron","That boy is in my class. ___ name's Ben.","his");
+G("pron","That's Amira's bag. It's on ___ chair.","her");
+G("pron","Who are those girls? What are ___ names?","their");
+G("pron","Look at that black cat. ___ eyes are green.","its");
+G("pron","Hello! ___ name's Julia.","my");
+G("pron","We love pizza. It's ___ favourite food.","our");
+// prepositions
+G("prep","The bag is ___ the table. (pod)",0,["under","on","next to"]);
+G("prep","The pen is ___ the books. (mezi)",0,["between","next to","on"]);
+G("prep","The computer is ___ the desk. (na)",1,["under","on","between"]);
+G("prep","The ruler is ___ the pencil case. (vedle)",2,["between","on","next to"]);
+G("prep","Přelož: pod","under");
+G("prep","Přelož: vedle","next to");
+G("prep","Přelož: mezi","between");
+// translations
+G("trans","Moje sestra má dlouhé světlé vlasy.",["My sister has got long fair hair.","My sister has got long blonde hair."]);
+G("trans","Moje maminka má krátké rovné vlasy.","My mum has got short straight hair.");
+G("trans","Anna má kudrnaté vlasy a modré oči.","Anna has got curly hair and blue eyes.");
+G("trans","Můj dědeček má knír a vousy.",["My grandad has got a moustache and a beard.","My grandad has got a beard and a moustache."]);
+G("trans","Lisa má rovnátka a pihy.",["Lisa has got braces and freckles.","Lisa has got freckles and braces."]);
+G("trans","Můj bratr je vysoký a štíhlý.","My brother is tall and slim.");
+G("trans","Anna je chytrá.","Anna is clever.");
+G("trans","Můj bratr je velmi přátelský a vtipný.","My brother is very friendly and funny.");
+G("trans","Můj dědeček má brýle.","My grandad has got glasses.");
+G("trans","Moje maminka je středně vysoká.","My mum is medium-height.");
+G("trans","Moje dcera má zelené oči.","My daughter has got green eyes.");
+G("trans","V mé ulici je obchodní centrum.","There is a shopping mall in my street.");
+G("trans","V parku nejsou žádné děti.",["There are not any children in the park.","There are no children in the park."]);
+G("trans","Jsou ve tvém městě nějaké pláže?",["Are there any beaches in your town?","Are there any beaches in your city?"]);
+G("trans","Je ve tvém městě kino?",["Is there a cinema in your town?","Is there a cinema in your city?"]);
+G("trans","Moji rodiče nejsou doma.","My parents are not at home.");
+G("trans","Můj otčím je vysoký a milý.","My stepdad is tall and kind.");
+G("trans","Moje sestřenice má krátké tmavé vlasy.","My cousin has got short dark hair.");
+G("trans","Můj strýc má šedé vlasy a brýle.",["My uncle has got grey hair and glasses.","My uncle has got glasses and grey hair."]);
+G("trans","Moje babička je malá a štíhlá.","My grandma is short and slim.");
+G("trans","Náš soused je zajímavý.","Our neighbour is interesting.");
+G("trans","Můj spoluhráč je přátelský.","My teammate is friendly.");
+G("trans","Moje teta má zelené oči.","My aunt has got green eyes.");
+G("trans","Můj bratr má rovné blond vlasy.","My brother has got straight blonde hair.");
+G("trans","Moje nevlastní matka je kreativní.","My stepmum is creative.");
+G("trans","Moje oblíbená videohra je Minecraft.","My favourite video game is Minecraft.");
+G("trans","Můj oblíbený školní předmět je angličtina.","My favourite school subject is English.");
+G("trans","Jsou tvoji rodiče vysocí?","Are your parents tall?");
+G("trans","Má tvoje sestra pihy?",["Has your sister got freckles?","Does your sister have freckles?"]);
+// slovíčka ve větách
+G("use","My mum's sister is my ___.","aunt");
+G("use","My dad's brother is my ___.","uncle");
+G("use","My aunt's son is my ___.","cousin");
+G("use","My mum's mum is my ___.","grandma");
+G("use","My dad's dad is my ___.","grandad");
+G("use","My dad is my mum's ___.","husband");
+G("use","My mum is my dad's ___.","wife");
+G("use","I'm a girl. I'm my parents' ___.","daughter");
+G("use","My brother is my parents' ___.","son");
+G("use","My mum and dad are my ___.","parents");
+G("use","My mum's new husband (not my dad) is my ___.","stepdad");
+G("use","My dad's new wife (not my mum) is my ___.","stepmum");
+G("use","Sophie lives next door. She's my ___.","neighbour");
+G("use","Tom plays in my football team. He's my ___.","teammate");
+G("use","I'm a boy. My aunt is my mum's sister. I'm my aunt's ___.","nephew");
+G("use","Her hair isn't straight. It's ___.","curly");
+G("use","He isn't tall and he isn't short. He's ___.","medium-height");
+G("use","She can't see very well. She wears ___.","glasses");
+G("use","My grandad has got a beard and a ___.","moustache");
+G("use","Lisa has got ___ on her teeth.","braces");
+G("use","Mark has got small brown dots on his face. They're ___.","freckles");
+G("use","My grandad is old. His hair is ___.",["grey","white"]);
+G("use","She helps everyone. She's very ___.","kind");
+G("use","He tells great jokes. He's ___.","funny");
+G("use","She paints and writes stories. She's ___.","creative");
+G("use","He knows a lot. He's very ___.","clever");
+G("use","Minecraft is my favourite video ___.","game");
+G("use","Chocolate is my favourite ice cream ___.","flavour");
+G("use","Maths is my favourite school ___.","subject");
+G("use","Ed Sheeran is a British ___.","singer");
+G("use","The Simpsons is an American TV ___.","show");
+// klíčové fráze
+G("phrases","Jak se jmenuješ?",["What's your name?","Your name?"]);
+G("phrases","Jmenuji se Tom.",["I'm Tom.","My name is Tom.","My name's Tom."]);
+G("phrases","Do jaké chodíš třídy?","Which class are you in?");
+G("phrases","Chodím do 8C.",["I'm in 8C.","In 8C."]);
+G("phrases","Zajímáš se o fotbal?",["Are you into football?","Into football?"]);
+G("phrases","Ano. (krátká odpověď na Are you…?)","Yes, I am.");
+G("phrases","A co ty?",["What about you?","About you?"]);
+G("phrases","Můj oblíbený tým je United.","My favourite team is United.");
+G("phrases","Máš nějaké bratry nebo sestry?","Have you got any brothers or sisters?");
+G("phrases","Ano, mám jednoho bratra a jednu sestru.",["Yes, I've got one brother and one sister.","Yes, one brother and one sister."]);
+G("phrases","Jak se jmenuje tvoje sestra?",["What's your sister's name?","What's your sister's?"]);
+G("phrases","Jmenuje se Izzy.",["It's Izzy.","Her name is Izzy.","She's Izzy."]);
+
+/* ===== OPRAVY Z TESTU (chyby ze zkušebního testu 1) ===== */
+// be: zápor podle smyslu věty (bez nápovědy ✗)
+G("fix","My sister ___ tall. She’s short.","is not");
+G("fix","We ___ at school today. It’s Saturday!","are not");
+G("fix","This film ___ very good. It’s boring.","is not");
+G("fix","Our house ___ big, but it’s very nice.","is not");
+G("fix","My friends ___ at home. They’re in the park.","are not");
+G("fix","Ben ___ from England. He’s from Australia.","is not");
+G("fix","My parents ___ teachers, but they ___ at my school. (napiš obě slova, oddělená čárkou)",["are, are not","are, aren't","are are not"]);
+G("fix","I ___ twelve, but my brother ___ twelve – he’s nine. (obě slova, čárka)",["am, is not","'m, isn't","am, isn't","am is not"]);
+// pravopis slovíček
+G("fix","Jeho vlasy jsou šedé. His hair is ___. (britsky!)","grey");
+G("fix","Má pihy. She has got ___.","freckles");
+G("fix","Je střední výšky. He’s ___.","medium-height");
+G("fix","Tom je můj spoluhráč. Tom is my ___.","teammate");
+G("fix","Můj strýc je vtipný. My uncle is ___.","funny");
+G("fix","Moje babička je milá. My grandma is ___.","kind");
+// celá věta, ne jen jedno slovo
+G("fix","Oprav chybu a napiš CELOU větu: Is there any cinema in your town?","Is there a cinema in your town?");
+G("fix","Oprav chybu a napiš CELOU větu: There isn’t a orange in the fridge.","There isn't an orange in the fridge.");
+G("fix","Oprav chybu a napiš CELOU větu: There is three shops in my street.","There are three shops in my street.");
+G("fix","Oprav chybu a napiš CELOU větu: Are there some parks near here?","Are there any parks near here?");
+G("fix","Oprav chybu a napiš CELOU větu: There aren’t a computers in our classroom.","There aren't any computers in our classroom.");
+
+/* ===== LEKCE 2 ===== */
+const U2=["rout","act","place","use2","phr2","ps","freq","psq","wh","trans2"];
+[["dělat zkoušku","do an exam"],["cvičit","do exercise"],["udělat domácí úkol","do homework",["do my homework","do your homework"]],["obléct se","get dressed"],["dostat se domů","get home"],["vstát","get up"],["jít domů","go home"],["jít spát","go to bed"],["jít do školy","go to school"],["mít přestávku","have a break"],["sprchovat se","have a shower"],["snídat","have breakfast"],["obědvat","have lunch"],["večeřet","have dinner"],["uklidit si pokoj","tidy your bedroom",["tidy my bedroom"]],["nosit uniformu","wear a uniform"]].forEach(x=>V("rout",x[0],x[1],x[2]));
+[["dělat umělecká řemesla","do arts and crafts"],["dělat / hrát sport","do sport",["play sport"]],["kreslit obrázky","draw pictures"],["jít nakupovat","go shopping"],["chodit do (dramatického) kroužku","go to a drama club",["go to drama club","go to a club"]],["poslouchat hudbu","listen to music"],["udělat dort","make a cake"],["vytvářet videa","make videos"],["setkat se s přáteli","meet friends"],["hrát na nástroj","play an instrument"],["hrát videohry","play video games"],["číst knihy","read books"],["číst si na telefonu","read your phone",["read my phone"]],["fotit","take photos"],["sledovat sport","watch sport"],["sledovat televizní pořady","watch TV shows"],["sledovat filmy","watch films"],["sledovat videa","watch videos"]].forEach(x=>V("act",x[0],x[1],x[2]));
+[["jídelna","cafeteria"],["třída (místnost)","classroom"],["tělocvična","gym"],["hala","hall"],["učebna informatiky","ICT room"],["knihovna","library"],["učebna hudební výchovy","music room"],["laboratoř","science lab"],["sportovní hřiště","sports field"]].forEach(x=>V("place",x[0],x[1],x[2]));
+// přítomný čas prostý: klad a zápor
+G("ps","My mum ___ in a hospital.",1,["work","works"]);
+G("ps","They ___ football at the weekend.",0,["play","plays"]);
+G("ps","Tom ___ his homework after dinner.",1,["do","does"]);
+G("ps","My sister ___ TV in the evening.",1,["watch","watches"]);
+G("ps","She ___ to school by bus.",1,["go","goes"]);
+G("ps","He ___ like fish. ✗",1,["don't","doesn't"]);
+G("ps","We ___ wear a uniform. ✗",0,["don't","doesn't"]);
+G("ps","My dad ___ coffee. ✗",0,["doesn't drink","doesn't drinks"]);
+G("ps","I ___ breakfast at seven o'clock.",0,["have","has"]);
+G("ps","Emma ___ English every day. (study)","studies");
+G("ps","He ___ videos on his phone. (watch)","watches");
+G("ps","My grandma ___ a cat. (have)","has");
+G("ps","Lucy ___ the guitar. (play)","plays");
+G("ps","My friends ___ in my street. (live)","live");
+G("ps","She ___ sport. ✗ (like)","does not like");
+G("ps","We ___ to school on Saturdays. ✗ (go)","do not go");
+G("ps","I ___ my bedroom every day. ✗ (tidy)","do not tidy");
+G("ps","My brother ___ up early. ✗ (get)","does not get");
+// příslovce četnosti
+G("freq","Přelož: vždycky","always");
+G("freq","Přelož: obvykle","usually");
+G("freq","Přelož: často","often");
+G("freq","Přelož: někdy","sometimes");
+G("freq","Přelož: nikdy","never");
+G("freq","Která věta je správně?",0,["I always get up at seven.","I get always up at seven."]);
+G("freq","Která věta je správně? ",0,["She is often late.","She often is late."]);
+G("freq","Která věta je správně?  ",1,["We don't never go shopping.","We never go shopping."]);
+G("freq","Která věta je správně?   ",0,["He usually plays football.","He plays usually football."]);
+G("freq","Která věta je správně?    ",1,["They often don't watch TV.","They don't often watch TV."]);
+G("freq","Napiš větu: I / always / do my homework","I always do my homework.");
+G("freq","Napiš větu: she / sometimes / go shopping","She sometimes goes shopping.");
+G("freq","Napiš větu: Tom / is / often / late","Tom is often late.");
+G("freq","Napiš větu: we / never / watch TV in the morning","We never watch TV in the morning.");
+G("freq","Napiš větu: my dad / usually / get home / at six",["My dad usually gets home at six.","My dad usually gets home at 6."]);
+// otázky do / does a krátké odpovědi
+G("psq","___ you like pizza?",0,["Do","Does"]);
+G("psq","___ your brother play tennis?",1,["Do","Does"]);
+G("psq","Does she ___ in London?",0,["live","lives"]);
+G("psq","Do you wear a uniform? Yes, I ___.",0,["do","am"]);
+G("psq","Does Tom like music? Yes, he ___.","does");
+G("psq","Do your parents work at the weekend? No, they ___.","do not");
+G("psq","Does your sister play video games? No, she ___.","does not");
+G("psq","Do you play an instrument? Yes, I ___.","do");
+G("psq","Napiš otázku: you / get up / early?","Do you get up early?");
+G("psq","Napiš otázku: she / tidy / her bedroom?","Does she tidy her bedroom?");
+G("psq","Napiš otázku: they / go / to a drama club?",["Do they go to a drama club?","Do they go to drama club?"]);
+G("psq","Napiš otázku: your dad / watch / sport?","Does your dad watch sport?");
+// wh- otázky
+G("wh","___ do you live? – In Prague.",0,["Where","When","Who"]);
+G("wh","___ time do you get up? – At seven.",0,["What","Where","How"]);
+G("wh","___ do you go to school? – By bus.",0,["How","Why","What"]);
+G("wh","___ do you like football? – Because it's exciting.",0,["Why","When","Where"]);
+G("wh","What time ___ the lesson start?",1,["do","does"]);
+G("wh","___ ___ do you go to bed? – At ten o'clock.",["what time","when"]);
+G("wh","___ does she live? – In London.","where");
+G("wh","___ do you like doing at the weekend?","what");
+G("wh","Napiš otázku: what time / you / have dinner?","What time do you have dinner?");
+G("wh","Napiš otázku: where / he / play football?","Where does he play football?");
+G("wh","Napiš otázku: what / she / do / after school?","What does she do after school?");
+G("wh","Napiš otázku: how / you / get / to school?","How do you get to school?");
+// slovíčka ve větách
+G("use2","I wake up and I ___ up at seven.","get");
+G("use2","Every morning I have a ___.","shower");
+G("use2","I put on my clothes. I get ___.","dressed");
+G("use2","At ten o'clock we have a ___.","break");
+G("use2","At night I go to ___.","bed");
+G("use2","At school we wear a ___.","uniform");
+G("use2","I ___ my bedroom on Saturdays. Now it's clean.","tidy");
+G("use2","We have lunch in the ___.","cafeteria");
+G("use2","We borrow books in the ___.","library");
+G("use2","We use computers in the ___ room.","ICT");
+G("use2","We do experiments in the science ___.","lab");
+G("use2","We play football on the sports ___.","field");
+G("use2","I play the violin. I play an ___.","instrument");
+G("use2","I've got a camera. I take ___.","photos");
+G("use2","I make a ___ for my mum's birthday.","cake");
+G("use2","I need a new T-shirt. I go ___.","shopping");
+// klíčové fráze
+G("phr2","Informatika mi nevadí.","I don't mind ICT.");
+G("phr2","Rád dělám sport.",["I like doing sport.","I like sport."]);
+G("phr2","Miluji hraní videoher.","I love playing video games.");
+G("phr2","Nemám rád sport.","I don't like sport.");
+G("phr2","Nesnáším videohry.","I hate video games.");
+G("phr2","Máš rád sport?","Do you like sport?");
+G("phr2","Co rád děláš o víkendu?","What do you like doing at the weekend?");
+G("phr2","Co rád děláš ve volném čase?","What do you like doing in your free time?");
+// překlad vět
+G("trans2","Vstávám v sedm hodin.",["I get up at seven o'clock.","I get up at seven.","I get up at 7.","I get up at 7 o'clock."]);
+G("trans2","Moje sestra se sprchuje každé ráno.","My sister has a shower every morning.");
+G("trans2","Obvykle snídám doma.","I usually have breakfast at home.");
+G("trans2","Můj bratr hraje videohry.","My brother plays video games.");
+G("trans2","O víkendu nedělám domácí úkoly.",["I don't do homework at the weekend.","I don't do my homework at the weekend.","At the weekend I don't do homework.","At the weekend I don't do my homework."]);
+G("trans2","Ona nikdy nechodí nakupovat.","She never goes shopping.");
+G("trans2","Hraješ na nějaký nástroj?","Do you play an instrument?");
+G("trans2","Chodí tvoje sestra do dramatického kroužku?",["Does your sister go to a drama club?","Does your sister go to drama club?"]);
+G("trans2","V kolik hodin chodíš spát?",["What time do you go to bed?","When do you go to bed?"]);
+G("trans2","Ve škole nosíme uniformu.",["We wear a uniform at school.","At school we wear a uniform."]);
+G("trans2","Rád poslouchám hudbu.",["I like listening to music.","I like to listen to music."]);
+G("trans2","Můj táta nesleduje sport.","My dad doesn't watch sport.");
+G("trans2","Často se setkávám s přáteli.",["I often meet friends.","I often meet my friends."]);
+G("trans2","Kde obědáváš?","Where do you have lunch?");
+G("trans2","Tom si v sobotu uklízí pokoj.",["Tom tidies his bedroom on Saturday.","Tom tidies his bedroom on Saturdays.","On Saturday Tom tidies his bedroom."]);
+G("trans2","Fotíš rád?","Do you like taking photos?");
+
+// poslech: slovíčka (počítač řekne slovo, dítě ho napíše)
+(()=>{ const seen=new Set();
+  ITEMS.filter(i=>i.kind==="v"&&["fam","look","free","rout","act","place"].includes(i.topic)).forEach(i=>{
+    if(i.spell.includes("/")||seen.has(i.spell)) return; seen.add(i.spell);
+    const cz=ITEMS.filter(j=>j.kind==="v"&&j.spell===i.spell).map(j=>j.cz).join(", ");
+    ITEMS.push({id:"l|w|"+i.spell,kind:"l",topic:"lw",q:"Poslech: "+cz,cz,say:i.spell,a:[i.spell,i.en]});
+  });
+})();
+// poslech: věty (počítač řekne celou větu, dítě doplní chybějící slovo)
+[["My mum's sister is my ___.","aunt","Sestra mé mámy je moje teta."],
+ ["My grandad has got a grey ___.","beard","Můj děda má šedé vousy."],
+ ["My cousin has got braces and ___.","freckles","Můj bratranec má rovnátka a pihy."],
+ ["She's got long ___ hair.","curly","Má dlouhé kudrnaté vlasy."],
+ ["My stepdad is tall and ___.","slim","Můj otčím je vysoký a štíhlý."],
+ ["Our ___ is very friendly.","neighbour","Náš soused je velmi přátelský."],
+ ["Tom is my ___ in the football team.","teammate","Tom je můj spoluhráč ve fotbalovém týmu."],
+ ["My sister has got blue ___.","eyes","Moje sestra má modré oči."],
+ ["My uncle has got a ___.","moustache","Můj strýc má knírek."],
+ ["My dad has got ___.","glasses","Můj táta nosí brýle."],
+ ["My grandma is very ___.","kind","Moje babička je moc milá."],
+ ["He's ___ with fair hair.","medium-height","Je střední výšky a má světlé vlasy."],
+ ["My brother is clever and ___.","creative","Můj bratr je chytrý a kreativní."],
+ ["My favourite school ___ is English.","subject","Můj oblíbený školní předmět je angličtina."],
+ ["What's your favourite video ___?","game","Jaká je tvoje oblíbená videohra?"],
+ ["My favourite ice cream ___ is chocolate.","flavour","Moje oblíbená příchuť zmrzliny je čokoláda."],
+ ["My favourite ___ is from London.","singer","Můj oblíbený zpěvák je z Londýna."],
+ ["What's your favourite TV ___?","show","Jaký je tvůj oblíbený televizní pořad?"],
+ ["My aunt has got a ___ and a son.","daughter","Moje teta má dceru a syna."],
+ ["My ___ are at home.","parents","Moji rodiče jsou doma."],
+ ["My best friend is really ___.","interesting","Můj nejlepší kamarád je opravdu zajímavý."],
+ ["My grandma has got short ___ hair.","white","Moje babička má krátké bílé vlasy."],
+ ["My nephew has got ___ dark hair.","straight","Můj synovec má rovné tmavé vlasy."],
+ ["My dad is my mum's ___.","husband","Můj táta je manžel mé mámy."],
+ ["My sister's daughter is my ___.","niece","Dcera mé sestry je moje neteř."],
+ ["Tom is very ___. He's always laughing.","funny","Tom je moc vtipný. Pořád se směje."],
+ ["My mum's new husband is my ___.","stepdad","Nový manžel mé mámy je můj otčím."],
+ ["My cousin has got ___ hair.","red","Moje sestřenice má zrzavé vlasy."]
+].forEach(([q,a,cz])=>ITEMS.push({id:"l|s|"+q,kind:"l",topic:"ls",q,cz,say:q.replace("___",a),a:[a]}));
+// poslech: věty z lekce 2
+[["I usually ___ up at seven o'clock.","get","Obvykle vstávám v sedm hodin."],
+ ["I have a ___ every morning.","shower","Každé ráno se sprchuju."],
+ ["Do you have ___ at home?","breakfast","Snídáš doma?"],
+ ["She gets ___ after breakfast.","dressed","Obléká se po snídani."],
+ ["We have a ___ at ten o'clock.","break","V deset máme přestávku."],
+ ["I do my ___ after school.","homework","Domácí úkoly dělám po škole."],
+ ["My brother ___ video games every day.","plays","Můj bratr hraje videohry každý den."],
+ ["I like taking ___ with my phone.","photos","Rád fotím mobilem."],
+ ["She ___ to music on the bus.","listens","V autobuse poslouchá hudbu."],
+ ["We ___ friends in the park on Saturdays.","meet","V sobotu se setkáváme s přáteli v parku."],
+ ["Do you play an ___?","instrument","Hraješ na nějaký nástroj?"],
+ ["He never ___ TV in the morning.","watches","Ráno nikdy nekouká na televizi."],
+ ["I always ___ my bedroom on Sunday.","tidy","V neděli si vždycky uklízím pokoj."],
+ ["At our school we wear a ___.","uniform","V naší škole nosíme uniformu."],
+ ["We have lunch in the ___.","cafeteria","Obědáme v jídelně."],
+ ["We do experiments in the science ___.","lab","Pokusy děláme v laboratoři."],
+ ["We play football on the sports ___.","field","Fotbal hrajeme na sportovním hřišti."],
+ ["We do sport in the ___.","gym","Sport děláme v tělocvičně."],
+ ["There are lots of books in the ___.","library","V knihovně je spousta knih."],
+ ["Does she do arts and ___?","crafts","Dělá umělecká řemesla?"],
+ ["I don't ___ ICT.","mind","Informatika mi nevadí."],
+ ["What do you like ___ at the weekend?","doing","Co rád děláš o víkendu?"],
+ ["My dad ___ home at six o'clock.","gets","Můj táta se dostává domů v šest."],
+ ["What time does the ___ start?","lesson","V kolik začíná hodina?"]
+].forEach(([q,a,cz])=>ITEMS.push({id:"l|s|"+q,kind:"l",topic:"ls",q,cz,say:q.replace("___",a),a:[a]}));
+
+const BYID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+
+/* ---------- poslech: hlas ---------- */
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const DEMO="My grandad has got a grey beard.";
+let voice=null, enVoices=[], voicesChecked=false;
+function vScore(v){ let s=0; const n=v.name;
+  if(/natural|neural|online/i.test(n)) s+=10;
+  if(/enhanced|premium|siri/i.test(n)) s+=8;
+  if(/google/i.test(n)) s+=6;
+  if(/en[-_]GB/i.test(v.lang)) s+=3; else if(/en[-_]US/i.test(v.lang)) s+=2;
+  if(/compact|espeak/i.test(n)) s-=6;
+  return s; }
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  const vs=speechSynthesis.getVoices(); if(!vs.length) return;
+  voicesChecked=true;
+  enVoices=vs.filter(v=>/^en/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a));
+  voice=(st.settings.voice&&enVoices.find(v=>v.name===st.settings.voice))||enVoices[0]||null;
+  const sel=document.getElementById("vsel"); if(sel) fillVoices(sel);
+}
+function fillVoices(sel){
+  sel.innerHTML=enVoices.length?enVoices.map(v=>`<option value="${esc(v.name)}"${voice&&v.name===voice.name?" selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""):"<option>Žádný anglický hlas</option>";
+}
+function voiceWarn(){
+  if(!("speechSynthesis" in window)) return '<p class="hint">Tento prohlížeč neumí číst nahlas. Otevřete stránku v Chrome, Safari nebo Edge.</p>';
+  if(voicesChecked&&!voice) return '<p class="hint">V zařízení chybí anglický hlas. Přidejte ho v nastavení telefonu (Převod textu na řeč).</p>';
+  return "";
+}
+function speak(text,slow){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  if(voice){ u.voice=voice; u.lang=voice.lang; } else u.lang="en-GB";
+  u.rate=slow?0.6:0.9;
+  u.onstart=()=>{ const b=document.getElementById("play"); b&&b.classList.add("on"); };
+  u.onend=u.onerror=()=>{ const b=document.getElementById("play"); b&&b.classList.remove("on"); };
+  speechSynthesis.speak(u);
+}
+
+/* ---------- kontrola odpovědí ---------- */
+function norm(s){
+  s=(s||"").toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,;:]/g," ").replace(/\s+/g," ").trim();
+  s=s.replace(/\s*\/\s*/g," / ");
+  s=s.replace(/^'s\b/,"is").replace(/^'m\b/,"am").replace(/^'re\b/,"are").replace(/^'ve\b/,"have");
+  s=s.replace(/'s got\b/g," has got").replace(/'ve got\b/g," have got");
+  s=s.replace(/\b(he|she|it|there|that|what)'s\b/g,"$1 is");
+  s=s.replace(/\bi'm\b/g,"i am").replace(/'re\b/g," are");
+  s=s.replace(/\bisn't\b/g,"is not").replace(/\baren't\b/g,"are not").replace(/\bhasn't\b/g,"has not").replace(/\bhaven't\b/g,"have not").replace(/\bcan't\b/g,"cannot").replace(/\bdon't\b/g,"do not").replace(/\bdoesn't\b/g,"does not").replace(/\bcan not\b/g,"cannot");
+  s=s.replace(/\bhas got\b/g,"has").replace(/\bhave got\b/g,"have");
+  s=s.replace(/\bmom\b/g,"mum").replace(/\bstepmom\b/g,"stepmum").replace(/\b(granddad|grandpa|grandfather)\b/g,"grandad").replace(/\b(granny|grandmother)\b/g,"grandma");
+  s=s.replace(/medium height/g,"medium-height");
+  return s.replace(/\s+/g," ").trim();
+}
+const matches=(input,answers)=>{const v=norm(input);return v!==""&&answers.some(a=>norm(a)===v)};
+
+/* ---------- ukládání ---------- */
+const KEY="harmonize1-srs";
+const DEF={items:{},log:{},settings:{topics:Object.fromEntries(Object.keys(TOPICS).map(k=>[k,true])),newPerDay:12}};
+let st;
+try{ st=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ st=null; }
+if(!st||!st.items) st=JSON.parse(JSON.stringify(DEF));
+st.settings=Object.assign({},DEF.settings,st.settings||{});
+st.settings.topics=Object.assign({},DEF.settings.topics,st.settings.topics||{});
+if(!st.mocks) st.mocks=[];
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+
+/* ---------- datumy a opakování ---------- */
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(ds,n){const [y,m,d]=ds.split("-").map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
+const INT=[0,1,2,4,7,14,30];        // za kolik dní znovu podle krabičky
+const BOXNAME=["nové","1 den","2 dny","4 dny","týden","2 týdny"];
+function logToday(){ const t=today(); if(!st.log[t]) st.log[t]={done:0,ok:0,bad:0,fresh:0,finished:false}; return st.log[t]; }
+function grade(id,ok){
+  const s=st.items[id]||{box:0,right:0,wrong:0};
+  if(!s.box) logToday().fresh++;
+  if(ok){ s.box=Math.min((s.box||0)+1,6); s.right++; }
+  else { s.box=1; s.wrong++; }
+  s.due=addDays(today(),INT[s.box]); s.last=today();
+  st.items[id]=s;
+}
+function boxOf(id){ const s=st.items[id]; return s?s.box:0; }
+function streak(){
+  let n=0, d=today();
+  if(!(st.log[d]&&st.log[d].finished)) d=addDays(d,-1);
+  while(st.log[d]&&st.log[d].finished){ n++; d=addDays(d,-1); }
+  return n;
+}
+const cz=(n,a,b,c)=>n===1?a:(n>=2&&n<=4?b:c);
+
+/* ---------- sestavení dnešního kola ---------- */
+function pool(){ return ITEMS.filter(i=>st.settings.topics[i.topic]); }
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function daysBetween(a,b){const f=x=>{const [y,m,d]=x.split("-").map(Number);return Date.UTC(y,m-1,d)};return Math.round((f(b)-f(a))/864e5)}
+function pickNew(n){
+  const fresh=pool().filter(i=>!st.items[i.id]); const by={};
+  fresh.forEach(i=>(by[i.topic]=by[i.topic]||[]).push(i));
+  const out=[];
+  const examFirst=today()<EXAM_DATE;
+  const groups=examFirst?[EXAM_TOPICS,Object.keys(TOPICS).filter(k=>!EXAM_TOPICS.includes(k))]:[["fix"],U2.concat(["lw","ls"]).concat(Object.keys(TOPICS).filter(k=>!U2.includes(k)&&k!=="fix"&&k!=="lw"&&k!=="ls"))];
+  groups.forEach(keys=>{ keys=keys.filter(k=>by[k]); while(out.length<n&&keys.some(k=>by[k].length)) keys.forEach(k=>{ if(out.length<n&&by[k].length) out.push(by[k].shift()); }); });
+  return out;
+}
+function examUnseen(){ return pool().filter(i=>EXAM_TOPICS.includes(i.topic)&&!st.items[i.id]).length; }
+function newToday(){
+  const t=today(), deadline=addDays(EXAM_DATE,-3);
+  if(t>deadline) return st.settings.newPerDay;
+  return Math.max(st.settings.newPerDay,Math.ceil(examUnseen()/(daysBetween(t,deadline)+1)));
+}
+function dueItems(){
+  const t=today();
+  return pool().filter(i=>st.items[i.id]&&st.items[i.id].due<=t)
+    .sort((a,b)=>(st.items[a.id].box-st.items[b.id].box)||(st.items[a.id].due<st.items[b.id].due?-1:1));
+}
+function plan(extra){
+  const due=dueItems().slice(0,40);
+  const lg=st.log[today()];
+  let nNew=extra?10:Math.max(0,newToday()-(lg?lg.fresh:0));
+  nNew=Math.min(nNew,Math.max(10,45-due.length));
+  let list=due.concat(pickNew(nNew));
+  if(extra&&!list.length){
+    list=pool().filter(i=>st.items[i.id]).sort((a,b)=>st.items[a.id].box-st.items[b.id].box||st.items[b.id].wrong-st.items[a.id].wrong).slice(0,15);
+  }
+  return shuffle(list.map(i=>i.id));
+}
+function mockIds(){
+  const w=i=>boxOf(i.id)+Math.random()*2;
+  const v=pool().filter(i=>i.kind==="v"&&["rout","act","place"].includes(i.topic)).sort((a,b)=>w(a)-w(b)).slice(0,20);
+  const tr=ITEMS.filter(i=>i.topic==="trans2").sort((a,b)=>w(a)-w(b)).slice(0,8);
+  const ph=ITEMS.filter(i=>i.topic==="phr2").sort((a,b)=>w(a)-w(b)).slice(0,2);
+  return shuffle(v).concat(shuffle(tr.concat(ph))).map(i=>i.id);
+}
+
+/* ---------- vykreslování ---------- */
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function answerText(it){ return it.kind==="c"?it.o[it.a]:(it.kind==="v"?it.en:it.a[0]); }
+function promptText(it){ return it.kind==="v"?it.cz+" →":it.q; }
+
+function renderStreak(){ const n=streak(); document.getElementById("streak").textContent=n?n+" "+cz(n,"den","dny","dní")+" v řadě":"Začni ještě dnes"; }
+
+function home(){
+  document.body.classList.remove("practice");
+  renderStreak();
+  const lg=st.log[today()]; const p=plan(false);
+  const ses=st.session&&st.session.date===today()&&st.session.queue&&st.session.queue.length?st.session:null;
+  if(st.session&&!ses){ st.session=null; save(); }
+  let finished=lg&&lg.finished;
+  if(!finished&&!ses&&!p.length&&lg&&lg.done>0){ lg.finished=true; save(); finished=true; }
+  const all=pool(); const counts=[0,0,0,0,0,0];
+  all.forEach(i=>{ const b=boxOf(i.id); counts[b===0?0:Math.min(b,5)]++; });
+  const mastered=all.filter(i=>boxOf(i.id)>=4).length;
+  let h=`<section class="sheet">`;
+  const dl=daysBetween(today(),EXAM_DATE);
+  if(dl>=0){
+    const ex=all.filter(i=>EXAM_TOPICS.includes(i.topic)); const exSeen=ex.filter(i=>st.items[i.id]).length; const exM=ex.filter(i=>boxOf(i.id)>=3).length;
+    h+=`<p class="hand" style="font-size:1.5rem;color:var(--red);margin:0 0 4px">${dl===0?"Písemka je dnes!":"Písemka 24. 11. je za "+dl+" "+cz(dl,"den","dny","dní")}</p>
+      <p class="muted" style="font-size:.9rem">Slovíčka, fráze a překlad vět: prošel ${exSeen} z ${ex.length}, jistě umí ${exM}. ${examUnseen()?"Do 21. 11. projde všechno, pak už se jen opakuje.":"Všechno už viděl, teď se opakuje."}</p>`;
+  }
+  if(ses){
+    const left=ses.queue.length;
+    h+=`<h2>${ses.mock?"Rozdělaná zkušební písemka":"Rozdělané kolo"}</h2>
+      <p>Zbývá ti ${left} ${cz(left,"úloha","úlohy","úloh")}. Co už jsi udělal, je uložené.</p>
+      <div class="row"><button class="btn3d" style="flex:0 1 auto;min-width:220px" id="resume">Pokračovat</button></div>`;
+  }else if(!finished){
+    h+=`<h2>Dnešní procvičování</h2>
+      <p>${p.length?`Čeká tě ${p.length} ${cz(p.length,"úloha","úlohy","úloh")}. Chyby se vrátí ještě dnes a znovu v dalších dnech.`:"Na dnešek nic nečeká, všechno je zopakované."}</p>
+      <div class="row"><button class="btn3d" style="flex:0 1 auto;min-width:220px" id="go" ${p.length?"":"disabled"}>Začít procvičovat</button><button class="btn" id="mock">Zkušební písemka</button></div>`;
+  }else{
+    h+=`<h2>Dnes hotovo</h2>
+      <p>Napoprvé správně ${lg.ok} z ${lg.ok+lg.bad}. Zítra přijdou na řadu další slovíčka a chyby z dneška.</p>
+      <div class="row"><button class="btn" id="more">Ještě jedno kolo navíc</button><button class="btn" id="mock">Zkušební písemka</button></div>`;
+  }
+  h+=`<h3><span class="mark">Krabičky</span></h3>
+    <p class="muted" style="font-size:.9rem">Každá úloha začíná vlevo. Správná odpověď ji posune o krabičku doprava a vrátí se později. Chyba ji pošle zpátky do první krabičky. Od krabičky „týden“ dál se to počítá jako naučené.</p>
+    <div class="boxes">${counts.map((c,i)=>`<div class="bx ${i===0?"n":""} ${i>=4?"m":""}"><b>${c}</b><span>${i===0?"nové":"za "+BOXNAME[i]}</span></div>`).join("")}</div>
+    <p class="muted" style="font-size:.9rem">Naučeno ${mastered} z ${all.length}.</p>
+    ${st.mocks.length?`<h3><span class="mark">Zkušební písemky</span></h3><p>${st.mocks.slice(-6).map(m=>`${m.date.slice(8)}. ${+m.date.slice(5,7)}.: <b>${m.ok}/${m.n}</b> (známka ${m.g})`).join("<br>")}</p>`:`<p class="muted" style="font-size:.9rem">Zkušební písemka: 20 slovíček napsat celých a 10 vět přeložit, jako ve škole. Chyby z ní se pak opakují v procvičování.</p>`}</section>`;
+
+  // témata
+  h+=`<section class="sheet"><h2>Jak mu to jde</h2>`;
+  Object.keys(TOPICS).filter(k=>st.settings.topics[k]).forEach(k=>{
+    const it=all.filter(i=>i.topic===k); const seen=it.filter(i=>st.items[i.id]).length; const m=it.filter(i=>boxOf(i.id)>=4).length;
+    h+=`<div class="tp"><span>${esc(TOPICS[k])}</span><div class="bar" title="viděno ${seen}, naučeno ${m}"><i style="width:${seen/it.length*100}%"></i><i class="m" style="width:${m/it.length*100}%"></i></div><small>${m}/${it.length}</small></div>`;
+  });
+  const errs=ITEMS.filter(i=>st.items[i.id]&&st.items[i.id].wrong>0).sort((a,b)=>st.items[b.id].wrong-st.items[a.id].wrong||boxOf(a.id)-boxOf(b.id)).slice(0,12);
+  h+=`<h3><span class="mark">Nejčastější chyby</span></h3>`;
+  const vocab=k=>ITEMS.filter(i=>i.kind==="v"&&i.topic===k);
+  const col=i=>boxOf(i.id)>=3?"var(--green)":st.items[i.id]?(st.items[i.id].box<=1&&st.items[i.id].wrong?"var(--red)":"var(--ink)"):"var(--muted)";
+  const slov=`<details><summary>Slovníček s tím, co už umí</summary><p class="muted" style="font-size:.85rem">Zeleně umí jistě, červeně zrovna chyboval, šedě ještě nebylo.</p>${["fam","look","free","rout","act","place"].map(k=>`<h3>${TOPICS[k]}</h3><div class="tw"><table>${vocab(k).map(i=>`<tr><td style="color:${col(i)};font-weight:800">${esc(i.en)}</td><td>${esc(i.cz)}</td></tr>`).join("")}</table></div>`).join("")}</details>`;
+  h+=errs.length?`<ul class="errs">${errs.map(i=>`<li><span>${esc(promptText(i))} <small class="muted">(${st.items[i.id].wrong}×)</small></span><span class="a">${esc(answerText(i))}</span></li>`).join("")}</ul>`:`<p class="muted">Zatím žádné. Tady se budou objevovat úlohy, ve kterých chybuje nejčastěji.</p>`;
+  h+=slov+`</section>`;
+
+  // tahák + nastavení
+  h+=`<section class="sheet"><details class="rules"><summary>Tahák s pravidly</summary>
+  <p><b>be</b>: <em>I am (I'm), you are (you're), he / she / it is (he's), we / they are (we're)</em>. Zápor: <em>I'm not, isn't, aren't</em>. Otázka: <em>Is he…? Are you…?</em> Krátká odpověď: <em>Yes, I am. / No, she isn't.</em></p>
+  <p><b>a / an</b> = jedna věc. <b>an</b> před samohláskou: <em>an ice rink, an apple</em>, jinak <em>a cat</em>.</p>
+  <p><b>some</b> = nějaké, jen v kladných větách: <em>There are some books.</em> <b>any</b> v záporu a otázkách: <em>There aren't any books. Are there any books?</em></p>
+  <div class="tw"><table><tr><th></th><th>jedna věc</th><th>víc věcí</th></tr>
+  <tr><td>✓</td><td><em>There is a / an …</em></td><td><em>There are some …</em></td></tr>
+  <tr><td>✗</td><td><em>There isn't a / an …</em></td><td><em>There aren't any …</em></td></tr>
+  <tr><td>?</td><td><em>Is there a / an …?</em></td><td><em>Are there any …?</em></td></tr></table></div>
+  <p><b>have got</b>: <em>I / you / we / they have got ('ve got)</em>, <em>he / she / it has got ('s got)</em>. Zápor: <em>haven't got, hasn't got</em>. Otázka: <em>Has Dan got a cat? Yes, he has.</em></p>
+  <p><b>can</b>: stejné pro všechny osoby, bez -s: <em>She can swim. He can't sing. Can you read? Yes, I can.</em></p>
+  <p><b>Zájmena</b>: <em>I – my, you – your, he – his, she – her, it – its, we – our, they – their</em>.</p>
+  <p><b>Přítomný čas prostý</b> (lekce 2): u <em>he / she / it</em> přidáme <b>-s</b>: <em>I play, she plays</em>. Pozor: <em>watch – watches, go – goes, do – does, study – studies, have – has</em>.</p>
+  <p>Zápor: <em>I / you / we / they <b>don’t</b> play</em>, <em>he / she / it <b>doesn’t</b> play</em> (bez -s!). Otázka: <em>Do you play…? Does she play…?</em> Krátká odpověď: <em>Yes, I do. / No, she doesn’t.</em></p>
+  <p><b>Jak často</b>: <em>always</em> (vždycky), <em>usually</em> (obvykle), <em>often</em> (často), <em>sometimes</em> (někdy), <em>never</em> (nikdy). Dáváme je před sloveso: <em>I always get up at 7.</em> Ale za <em>be</em>: <em>She is often late.</em> S <em>never</em> nikdy nepíšeme zápor.</p>
+  <p><b>Otázky s tázacím slovem</b>: <em>What / Where / When / What time / How / Why + do / does + osoba + sloveso?</em> <em>Where do you live? What time does she get up?</em></p>
+  <p>V úlohách znamená ✓ kladnou větu a ✗ zápornou.</p>
+  </details>
+  <details><summary>Nastavení (pro rodiče)</summary>
+    <p class="muted" style="font-size:.9rem">Co procvičovat:</p>
+    ${Object.keys(TOPICS).map(k=>`<label class="ck"><input type="checkbox" data-t="${k}" ${st.settings.topics[k]?"checked":""}> ${esc(TOPICS[k])}</label>`).join("")}
+    <label class="ck"><input type="checkbox" id="snd" ${st.settings.sound!==false?"checked":""}> Zvuk při správné a špatné odpovědi</label>
+    <p><label>Nových úloh za den: <select id="npd">${[5,8,12,16,20].map(n=>`<option ${n===st.settings.newPerDay?"selected":""}>${n}</option>`).join("")}</select></label></p>
+    <p class="muted" style="font-size:.9rem">Hlas pro poslech. Když angličtina nezní anglicky, vyberte jiný:</p>
+    <div class="vrow"><select id="vsel" aria-label="Hlas pro poslech"></select><button class="btn" id="vtest">Vyzkoušet</button></div>
+    <p class="muted" style="font-size:.9rem">Pokrok se ukládá jen v tomhle prohlížeči. Před přechodem na nový soubor nebo jiné zařízení si ho zkopírujte jako zálohu.</p>
+    <div class="row"><button class="btn" id="exp">Zkopírovat zálohu</button><button class="btn" id="imp">Nahrát zálohu</button><button class="btn" id="rst" style="border-color:var(--red);color:var(--red)">Smazat pokrok</button></div>
+    <div id="bk"></div>
+  </details></section>`;
+  app.innerHTML=h;
+
+  const go=document.getElementById("go"); if(go) go.onclick=()=>start(p,false);
+  const mk=document.getElementById("mock"); if(mk) mk.onclick=()=>start(mockIds(),false,true);
+  const rs=document.getElementById("resume"); if(rs) rs.onclick=()=>{ S=JSON.parse(JSON.stringify(ses)); delete S.date; next(); };
+  const more=document.getElementById("more"); if(more) more.onclick=()=>{ const q=plan(true); if(q.length) start(q,true); };
+  app.querySelectorAll("input[data-t]").forEach(c=>c.onchange=()=>{ st.settings.topics[c.dataset.t]=c.checked; save(); home(); });
+  document.getElementById("npd").onchange=e=>{ st.settings.newPerDay=+e.target.value; save(); home(); };
+  document.getElementById("snd").onchange=e=>{ st.settings.sound=e.target.checked; save(); if(e.target.checked) beep(true); };
+  const vsel=document.getElementById("vsel"); fillVoices(vsel);
+  vsel.onchange=()=>{ voice=enVoices.find(v=>v.name===vsel.value)||voice; st.settings.voice=voice&&voice.name; save(); speak(DEMO,false); };
+  document.getElementById("vtest").onclick=()=>speak(DEMO,false);
+  const bk=document.getElementById("bk");
+  document.getElementById("exp").onclick=()=>{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(st)))); bk.innerHTML=`<p class="muted" style="font-size:.85rem">Záloha je níž. Uložte si ji třeba do poznámek nebo e-mailu.</p><textarea readonly>${code}</textarea>`; const ta=bk.querySelector("textarea"); ta.select(); try{ navigator.clipboard&&navigator.clipboard.writeText(code); }catch(e){} };
+  document.getElementById("imp").onclick=()=>{ bk.innerHTML=`<p class="muted" style="font-size:.85rem">Vložte zálohu a potvrďte.</p><textarea></textarea><div class="row"><button class="btn solid">Nahrát</button></div>`; bk.querySelector("button").onclick=()=>{ try{ const o=JSON.parse(decodeURIComponent(escape(atob(bk.querySelector("textarea").value.trim())))); if(!o.items) throw 0; st=o; st.settings=Object.assign({},DEF.settings,st.settings||{}); save(); home(); }catch(e){ bk.querySelector("p").textContent="Tohle není platná záloha. Zkopírujte celý text znovu."; } }; };
+  document.getElementById("rst").onclick=()=>{ if(confirm("Opravdu smazat celý pokrok?")){ st=JSON.parse(JSON.stringify(DEF)); save(); home(); } };
+}
+
+/* ---------- kolo procvičování ---------- */
+let S=null;
+// rozdělané kolo se průběžně ukládá, aby šlo přerušit a později pokračovat
+function persist(){ st.session=S?Object.assign({date:today()},JSON.parse(JSON.stringify(S))):null; save(); }
+function start(ids,extra,mock){
+  if(!ids.length) return;
+  S={queue:ids.map(id=>({id,again:false})),total:ids.length,pos:0,first:{},errors:[],extra,mock:!!mock};
+  persist();
+  next();
+}
+function makeMask(word,ratio){
+  const idx=[...word].map((c,i)=>/[a-z]/i.test(c)&&i>0?i:-1).filter(i=>i>=0);
+  const n=Math.max(1,Math.min(idx.length,Math.round(idx.length*ratio)));
+  const hide=new Set(shuffle(idx.slice()).slice(0,n));
+  return [...word].map((c,i)=>hide.has(i)?"_":c).join("");
+}
+function next(){
+  window.scrollTo({top:0});
+  if(!S.queue.length) return finish();
+  const cur=S.queue[0]; const it=BYID[cur.id];
+  const done=S.total-S.queue.filter(q=>!q.again).length;
+  const box=boxOf(it.id);
+  let mode=it.kind;
+  if(it.kind==="v") mode=(S.mock||(box>=2&&!cur.again))?"type":"spell";
+  const ratio=box===0?0.4:0.6;
+  document.body.classList.add("practice");
+  let h=`<div class="ptop"><button class="xbtn" id="quit" aria-label="Přerušit a uložit" title="Přerušit a uložit">✕</button><div class="bar"><i style="width:${done/S.total*100}%"></i></div><small class="muted">${done}/${S.total}</small></div>
+    <section class="pmain"><span class="chip ${cur.again?"again":""}">${S.mock?"Zkušební písemka":cur.again?"Oprava chyby":esc(TOPICS[it.topic])}${!S.mock&&!st.items[it.id]&&!cur.again?", nové":""}</span>`;
+  if(it.kind==="l"){
+    h+=`<div class="listen"><button class="play" id="play" aria-label="Přehrát znovu">${SPK}</button>
+      <div class="ltools"><button class="lt" id="slow">Pomalu</button>${it.topic==="lw"?'<button class="lt" id="hint">Ukázat česky</button>':""}</div>
+      <div class="lcz" id="lcz"></div>${voiceWarn()}</div>`;
+    if(it.topic==="ls") h+=`<div class="q">${esc(it.q.replace(/'/g,"’")).replace("___",'<span class="gap" id="gap">&nbsp;</span>')}</div>`;
+    else h+=`<p class="muted" style="text-align:center;margin:0 0 8px">Napiš, co slyšíš.</p>`;
+  }else if(it.kind==="v"){
+    h+=`<div class="q"><span class="muted">Napiš anglicky:</span><br><span class="cz">${esc(it.cz)}</span></div>`;
+  }else{
+    h+=`<div class="q">${esc(it.q)}</div>`;
+  }
+  if(mode==="c"){
+    h+=`<div class="opts">${it.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+  }else if(mode==="spell"){
+    const mask=makeMask(it.spell,ratio);
+    h+=`<div class="spell" data-mask="${esc(mask)}">${[...mask].map((c,k)=>c==="_"?`<input maxlength="1" data-k="${k}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="chybějící písmeno">`:`<span class="${c===" "?"sp":""}">${c===" "?"&nbsp;":esc(c)}</span>`).join("")}</div>`;
+  }else{
+    h+=`<input class="ans" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Napiš odpověď" aria-label="Odpověď">`;
+  }
+  if(/[✓✗]/.test(it.q||"")) h+=`<p class="hint">✓ kladná věta, ✗ záporná</p>`;
+  h+=`</section><div class="pbar" id="pbar"><div class="in"><button class="btn3d ghost" id="skip" ${S.queue.length>1?"":"disabled"} title="Úloha se vrátí na konci kola">Přeskočit</button>${mode==="c"?"":`<button class="btn3d" id="chk">Zkontrolovat</button>`}</div></div>`;
+  app.innerHTML=h; fitBar(); focusIntoView();
+  document.getElementById("quit").onclick=()=>{ persist(); S=null; if("speechSynthesis" in window) speechSynthesis.cancel(); home(); };
+  document.getElementById("skip").onclick=()=>{ if(S.queue.length<2) return; S.queue.push(S.queue.shift()); persist(); if("speechSynthesis" in window) speechSynthesis.cancel(); next(); };
+  if(it.kind==="l"){
+    document.getElementById("play").onclick=()=>speak(it.say,false);
+    document.getElementById("slow").onclick=()=>speak(it.say,true);
+    const hb=document.getElementById("hint"); if(hb) hb.onclick=()=>{ document.getElementById("lcz").textContent=it.cz; };
+    speak(it.say,false);
+  }
+
+  if(mode==="c"){
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k, ok=k===it.a;
+      app.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; if(+x.dataset.k===it.a) x.classList.add("right"); });
+      if(!ok) b.classList.add("wrong");
+      result(it,cur,ok,false);
+    });
+    app.querySelector(".opt").focus();
+  }else if(mode==="spell"){
+    const box=app.querySelector(".spell"); const ins=[...box.querySelectorAll("input")];
+    ins.forEach((x,j)=>{
+      x.oninput=()=>{ x.value=x.value.slice(-1).toLowerCase(); if(x.value&&ins[j+1]) ins[j+1].focus(); };
+      x.onkeydown=e=>{ if(e.key==="Backspace"&&!x.value&&ins[j-1]){ ins[j-1].value=""; ins[j-1].focus(); e.preventDefault(); } if(e.key==="Enter") check(); };
+    });
+    ins[0].focus();
+    const check=()=>{
+      if(document.getElementById("chk").disabled) return;
+      let ok=true; ins.forEach(x=>{ const g=x.value.toLowerCase()===it.spell[+x.dataset.k].toLowerCase(); x.classList.add(g?"good":"bad"); x.readOnly=true; if(!g) ok=false; });
+      document.getElementById("chk").disabled=true;
+      result(it,cur,ok,true);
+    };
+    document.getElementById("chk").onclick=check;
+  }else{
+    const inp=document.getElementById("in"); inp.focus();
+    const check=()=>{
+      if(document.getElementById("chk").disabled||!inp.value.trim()) return;
+      const ok=matches(inp.value,it.a); inp.classList.add(ok?"right":"wrong"); inp.readOnly=true;
+      document.getElementById("chk").disabled=true;
+      result(it,cur,ok,it.kind==="v"||it.kind==="l");
+    };
+    inp.onkeydown=e=>{ if(e.key==="Enter") check(); };
+    document.getElementById("chk").onclick=check;
+  }
+}
+function result(it,cur,ok,needCopy){
+  const firstTime=!cur.again&&!(it.id in S.first);
+  if(firstTime&&S.mock){
+    S.first[it.id]=ok;
+    if(!ok){ grade(it.id,false); S.errors.push(it.id); }
+    else if(!st.items[it.id]) grade(it.id,true);
+    save();
+  }else if(firstTime){
+    S.first[it.id]=ok; grade(it.id,ok);
+    const lg=logToday(); lg.done++; ok?lg.ok++:lg.bad++;
+    if(!ok) S.errors.push(it.id);
+    save();
+  }
+  S.queue.shift();
+  if(!ok&&!S.mock){ const pos=Math.min(3,S.queue.length); S.queue.splice(pos,0,{id:it.id,again:true}); }
+  persist();
+  const sk=document.getElementById("skip"); if(sk) sk.disabled=true;
+  const fb=document.getElementById("pbar"); S.shownAt=Date.now();
+  S.combo=ok?(S.combo||0)+1:0;
+  const ans=answerText(it);
+  if(it.kind==="l"){ const lc=document.getElementById("lcz"); if(lc) lc.textContent=it.cz; const g=document.getElementById("gap"); if(g) g.textContent=ans; if(!ok) speak(it.say,true); }
+  if(ok){
+    const praise=["Správně!","Výborně!","Super!","Přesně tak!","Paráda!"][Math.floor(Math.random()*5)];
+    fb.className="pbar ok";
+    fb.innerHTML=`<div class="in"><div class="fbmsg"><span class="ok">${praise}</span>${S.combo>=3?`<span class="combo">🔥 ${S.combo} v řadě</span>`:""}</div><button class="btn3d g" id="nx">Pokračovat</button></div>`;
+  }else if(needCopy){
+    fb.className="pbar no";
+    fb.innerHTML=`<div class="in"><div class="fbmsg"><span class="no">Správně je:</span><span class="corr">${esc(it.kind==="v"?it.spell:ans)}</span></div>
+      <input class="ans" id="cp" placeholder="Opiš si to jednou správně" aria-label="Opiš správnou odpověď" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      <button class="btn3d r" id="nx" disabled>Pokračovat</button><p class="hint">${S.mock?"Zítra to přijde v procvičování.":"Za chvíli to přijde znovu."}</p></div>`;
+    const cp=document.getElementById("cp"), nx=document.getElementById("nx");
+    cp.focus();
+    cp.oninput=()=>{ const g=matches(cp.value,it.a); nx.disabled=!g; cp.classList.toggle("right",g); };
+    cp.onkeydown=e=>{ if(e.key==="Enter"&&!nx.disabled) next(); };
+  }else{
+    fb.className="pbar no";
+    fb.innerHTML=`<div class="in"><div class="fbmsg"><span class="no">Správně je:</span><span class="corr">${esc(ans)}</span></div><button class="btn3d r" id="nx">Pokračovat</button><p class="hint">${S.mock?"Zítra to přijde v procvičování.":"Za chvíli to přijde znovu."}</p></div>`;
+  }
+  fitBar(); beep(ok);
+  const nx=document.getElementById("nx"); nx.onclick=next;
+  if(!nx.disabled){ nx.focus(); }
+}
+function finish(){
+  st.session=null; save(); document.body.classList.remove("practice");
+  const n=Object.keys(S.first).length, ok=Object.values(S.first).filter(Boolean).length;
+  const pct=n?Math.round(ok/n*100):0;
+  if(S.mock){
+    const g=pct>=90?"1":pct>=75?"2":pct>=50?"3":pct>=30?"4":"5";
+    st.mocks.push({date:today(),ok,n,g}); save();
+    let h=`<section class="sheet"><h2>Zkušební písemka</h2><div class="ring">${ok}/${n}</div><p><b>${pct} %, odhad známky ${g}.</b> Školní hodnocení může být jiné, ale je to dobrý ukazatel.</p>`;
+    if(S.errors.length) h+=`<h3><span class="mark">Chyby</span></h3><p class="muted" style="font-size:.9rem">Všechny se od zítřka objeví v procvičování.</p><ul class="errs">${S.errors.map(id=>{const i=BYID[id];return `<li><span>${esc(promptText(i))}</span><span class="a">${esc(answerText(i))}</span></li>`}).join("")}</ul>`;
+    h+=`<div class="row"><button class="btn solid" id="hm">Zpět na přehled</button></div></section>`;
+    app.innerHTML=h; S=null; document.getElementById("hm").onclick=home; return;
+  }
+  const lg=logToday(); lg.finished=true; save(); renderStreak();
+  const msg=pct>=90?"Výborně!":pct>=75?"Moc dobře.":pct>=50?"Dobrá práce, chyby se vrátí.":"Nevadí, právě proto to opakujeme.";
+  let h=`<section class="sheet"><h2>Hotovo</h2><div class="ring">${ok}/${n}</div><p><b>${msg}</b> Napoprvé správně ${pct} %.</p>`;
+  if(S.errors.length){
+    h+=`<h3><span class="mark">Dnešní chyby</span></h3><p class="muted" style="font-size:.9rem">Tyhle úlohy přijdou znovu zítra.</p><ul class="errs">${S.errors.map(id=>{const i=BYID[id];return `<li><span>${esc(promptText(i))}</span><span class="a">${esc(answerText(i))}</span></li>`}).join("")}</ul>`;
+  }
+  h+=`<div class="row"><button class="btn solid" id="hm">Zpět na přehled</button></div></section>`;
+  app.innerHTML=h; S=null;
+  document.getElementById("hm").onclick=home;
+}
+
+/* ---------- pomocníci pro mobil: lišta nad klávesnicí, Enter, zvuk ---------- */
+function fitBar(){ const b=document.getElementById("pbar"); if(b) document.documentElement.style.setProperty("--pb",b.offsetHeight+"px"); }
+function focusIntoView(){ setTimeout(()=>{ const a=document.activeElement; if(a&&a.tagName==="INPUT"&&document.body.classList.contains("practice")) a.scrollIntoView({block:"center",behavior:"smooth"}); },350); }
+function kbFix(){ const vv=window.visualViewport; if(!vv) return; const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)); document.documentElement.style.setProperty("--kb",kb+"px"); fitBar(); focusIntoView(); }
+if(window.visualViewport){ visualViewport.addEventListener("resize",kbFix); visualViewport.addEventListener("scroll",kbFix); }
+window.addEventListener("resize",fitBar);
+document.addEventListener("keydown",e=>{ if(e.key!=="Enter"||!S||!S.shownAt||Date.now()-S.shownAt<300) return; const nx=document.getElementById("nx"); if(nx&&!nx.disabled&&(!document.activeElement||document.activeElement.id!=="cp")){ e.preventDefault(); next(); } });
+let AC=null;
+function beep(ok){
+  if(st.settings.sound===false) return;
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume();
+    const t=AC.currentTime, notes=ok?[660,990]:[260,200];
+    notes.forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(), t0=t+i*.1;
+      o.type=ok?"sine":"triangle"; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.18,t0+.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+.2);
+      o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+.22); });
+  }catch(e){}
+}
+
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+home();
+</script>
+<script>
+// ---------- napojení na Fandovu školu: XP, krystaly, řada dní, pokrok na rozcestníku ----------
+(function(){
+  var H=window.HRA; if(!H) return;
+  var g0=grade;
+  grade=function(id,ok){ g0(id,ok); if(ok){ var el=document.getElementById("chk")||document.querySelector(".opt.right"); H.addXP(S&&S.mock?5:10,el); } };
+  var f0=finish;
+  finish=function(){
+    var mock=S&&S.mock, n=S?Object.keys(S.first).length:0;
+    f0();
+    if(mock){ var m=st.mocks[st.mocks.length-1]; if(m&&n>=10){ if(m.g==="1") H.addGems(2,"Výborná písemka!"); else if(m.g==="2") H.addGems(1,"Pěkná písemka"); } }
+    else if(H.dayDone()){ H.addXP(20); H.addGems(1,"Angličtina splněna"); }
+    report();
+  };
+  var h0=home;
+  home=function(){ h0(); report(); };
+  function report(){
+    try{ var all=pool(), m=all.filter(function(i){return boxOf(i.id)>=4}).length, seen=all.filter(function(i){return st.items[i.id]}).length;
+      localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(m/Math.max(1,all.length)*100),txt:"naučeno "+m+" z "+all.length+" · procvičeno "+seen})); }catch(e){}
+  }
+  report();
+  // když synchronizace přinese novější pokrok z jiného zařízení
+  window.addEventListener("load",function(){ if(window.uceniSync) window.uceniSync.onChange(function(){
+    try{ var raw=localStorage.getItem(KEY); if(!S&&raw&&raw!==JSON.stringify(st)){ st=JSON.parse(raw); st.settings=Object.assign({},DEF.settings,st.settings||{}); if(!st.mocks) st.mocks=[]; home(); } }catch(e){}
+  }); });
+  try{ var hb=document.getElementById("homebtn"); if(/github\.io$|netlify\.app$|^localhost$|^127\./.test(location.hostname)){ hb.hidden=false; hb.onclick=function(){ location.href="./"; }; } }catch(e){}
+  try{ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
+})();
+</script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

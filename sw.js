@@ -1,7 +1,7 @@
 // Vždy zkusí načíst nejnovější verzi z internetu; bez signálu použije poslední uloženou.
-const CACHE = 'fanda-v3';
+const CACHE = 'fanda-v4';
 const FILES = ['./', './index.html', './herni.css', './hra.js', './tema.js', './sync.js', './manifest.webmanifest',
-  './cestina-podstatna-jmena.html', './prirodopis-viry-bakterie.html', './prirodopis-bunka.html', './prirodopis-planeta-zeme.html', './matematika-diktat.html',
+  './cestina-podstatna-jmena.html', './prirodopis-viry-bakterie.html', './prirodopis-bunka.html', './prirodopis-planeta-zeme.html', './matematika-diktat.html', './anglictina.html',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './font-lexend-latin.woff2', './font-lexend-latin-ext.woff2', './font-rubik-latin.woff2', './font-rubik-latin-ext.woff2', './font-pixel.woff2'];
 self.addEventListener('install', e => {
