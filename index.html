@@ -35,7 +35,7 @@
 </head>
 <body>
 <div class="top"><div class="in">
- <h1 class="ttl">⛏ Fandova škola<small>Vyber předmět. Každý den jedna výprava.</small></h1>
+ <h1 class="ttl">⛏ Fandova škola<small>Každý den angličtina a výprava na písemku.</small></h1>
  <div class="hud" data-hud></div>
  <nav class="tabs" id="tabs" aria-label="Předměty"></nav>
 </div></div>
@@ -103,6 +103,16 @@ function card(t,sub){
  else if(t.kdy)when=`<span class="when">psalo se: ${esc(t.kdy)}</span>`;
  return `<button class="topic" style="--tc:${c}" data-file="${esc(t.file)}">${when}<b>${esc(t.title)}</b><p>${esc(t.desc)}</p><div class="xpbar"><i style="width:${pct}%"></i></div><div class="pr"><span>${p?esc(p.txt):'zatím nezačato'}</span><span>${pct} %</span></div></button>`;
 }
+function todayBox(){
+ const up=upcoming(),p=up[0];
+ try{const v=p?JSON.stringify({datum:p.datum,title:p.title}):'null';if(localStorage.getItem('f-pisemka')!==v)localStorage.setItem('f-pisemka',v)}catch(e){}
+ const k=H.tasks(),row=(ok,ic,t,file)=>`<button type="button" class="dtask${ok?' done':''}" data-file="${file}"><span class="ck2">${ok?'✓':''}</span><span>${ic} ${t}</span><span class="go">${ok?'hotovo':'▶'}</span></button>`;
+ const all=k.aj&&(!p||k.vy);
+ return `<div class="today${all?' done':''}"><h3>${all?'Dnešní úkoly splněny! 🔥':'Dnešní úkoly'}</h3>`+
+  row(k.aj,'🇬🇧','Angličtina – jedno kolo','anglictina.html')+
+  (p?row(k.vy,'⛏','Výprava: '+esc(p.title)+' <small>(písemka '+dtxt(p.datum)+')</small>',esc(p.file)):'')+
+  `</div>`;
+}
 function draw(){
  document.getElementById('tabs').innerHTML=TABS.map(t=>`<button type="button" data-tab="${t.id}"${t.id===tab?' aria-current="page"':''} style="--c:${t.color}">${esc(t.name)}</button>`).join('');
  const L=document.getElementById('list'),N=document.getElementById('nast');
@@ -110,11 +120,11 @@ function draw(){
  if(tab==='hrac'){L.innerHTML=''}
  else if(tab==='pisemky'){
   const up=upcoming();
-  L.innerHTML=`<h2 style="margin:0 3px 12px">Nejbližší písemky</h2>`+(up.length?up.map(t=>card(t,t.sub)).join(''):'<div class="empty">Teď žádná písemka nečeká. Pošli mamce, co se bude psát, a objeví se tady.</div>')+
-   `<p class="lead" style="margin:4px 3px">Angličtinu procvičuj každý den, i když se zrovna nepíše.</p>`+card(SUBJECTS[0].topics[0],SUBJECTS[0]);
+  L.innerHTML=todayBox()+`<h2 style="margin:0 3px 12px">Nejbližší písemky</h2>`+(up.length?up.map(t=>card(t,t.sub)).join(''):'<div class="empty">Teď žádná písemka nečeká. Pošli mamce, co se bude psát, a objeví se tady.</div>')+
+   `<p class="lead" style="margin:4px 3px">Angličtina je každý den, i když se zrovna nepíše.</p>`+card(SUBJECTS[0].topics[0],SUBJECTS[0]);
  }else{
   const s=TABS.find(t=>t.id===tab),ts=s.topics.slice().sort((a,b)=>(b.datum||'')+(b.ord||0)>(a.datum||'')+(a.ord||0)?1:-1);
-  L.innerHTML=`<h2 style="margin:0 3px 12px">${esc(s.name)}</h2>`+(ts.length?ts.map(t=>card(t,s)).join(''):'<div class="empty">Zatím tu nic není. Až se bude psát písemka, přibude tady.</div>');
+  L.innerHTML=todayBox()+`<h2 style="margin:0 3px 12px">${esc(s.name)}</h2>`+(ts.length?ts.map(t=>card(t,s)).join(''):'<div class="empty">Zatím tu nic není. Až se bude psát písemka, přibude tady.</div>');
  }
  const st=H.state(),lv=H.level(st.xp);
  document.getElementById('hrac').innerHTML=`<h3>Hráč</h3><div class="player"><div class="lv">${lv}</div><p><b>Level ${lv}</b> · ${st.xp||0} XP<br><span class="gem">${st.gems||0}</span> ${pl(st.gems||0,'krystal','krystaly','krystalů')} · 🔥 ${H.streak()} ${pl(H.streak(),'den','dny','dní')} v řadě</p></div>

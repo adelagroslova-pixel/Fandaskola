@@ -203,7 +203,8 @@ function finishRound(){
   if(n>=10){const best=load('best',{}),k=String(R.sk);if(!(best[k]>=p)){best[k]=p;save('best',best)}if(z===1)gems=2;else if(z===2)gems=1}
   html=`<div class="res">${R.ok} / ${n}</div><p style="font-size:20px"><b>${p} % · známka ${z}</b> – ${msg}</p>`;
  }else{
-  if(H.dayDone()){gems=1;H.addXP(20)}
+  if(H.task('vy')){gems=1;H.addXP(20)}
+  if(H.dayDone())H.addXP(20);
   html=`<h2>Výprava dokončena!</h2>${blocksHtml(-1)}<p>Napoprvé správně ${R.ok} z ${n}.${R.wrong.length?' Úlohy s chybou se ti vrátí zítra.':' Bez chyby, paráda!'}</p>`;
  }
  html+=`<div class="reward"><span class="x">+${R.xp} XP</span>${gems?`<span class="d">+${gems} ${gems===1?'krystal':'krystaly'}</span>`:''}<span>🔥 ${H.streak()} ${H.streak()===1?'den':H.streak()>=2&&H.streak()<=4?'dny':'dní'} v řadě</span></div>`;

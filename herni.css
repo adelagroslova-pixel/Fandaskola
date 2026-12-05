@@ -230,3 +230,18 @@ button,summary,label,.opt,.btn{-webkit-tap-highlight-color:transparent;touch-act
 .ck input{width:26px;height:26px;flex:none;accent-color:var(--grass);color-scheme:light}
 .ck select{font:600 16px var(--tx);min-height:40px;padding:4px 8px;border:3px solid;border-color:#555 #eee #eee #555;background:#fff;color:var(--ink)}
 .warn-box{background:#fff6c9;border:3px solid #c9a227;color:#3b2f1a;padding:8px 10px;margin:8px 0}
+
+/* dnešní úkoly na rozcestníku */
+.today{margin:0 3px 20px;padding:12px 14px;background:#3a3a40;border:3px solid #000;box-shadow:inset 0 0 0 3px #6b6b6b}
+.today h3{color:#fff;text-shadow:2px 2px 0 #000;margin:0 0 8px;font-size:19px}
+.today.done{background:#2d5a22}
+.dtask{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;padding:8px 12px;text-align:left;cursor:pointer;
+ background:var(--panel);color:var(--ink);border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);font:700 16px var(--tx)}
+.dtask:last-child{margin-bottom:0}
+.dtask>span:nth-child(2){flex:1}
+.dtask small{font-weight:500;color:var(--mute)}
+.dtask .ck2{flex:none;width:28px;height:28px;display:grid;place-items:center;background:#8b8b8b;border:3px solid;border-color:#373737 #fff #fff #373737;color:#fff;font:700 18px var(--px);text-shadow:1px 1px 0 #000}
+.dtask.done .ck2{background:#3d8a2c}
+.dtask.done>span:nth-child(2){color:#555}
+.dtask .go{flex:none;font:700 15px var(--px);color:var(--grassd)}
+.dtask.done .go{color:#2f7d32}

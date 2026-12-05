@@ -35,6 +35,8 @@ function pop(text,el){
   p.style.left=Math.max(8,Math.min(window.innerWidth-120,r.left+r.width/2-40))+'px';p.style.top=(r.top-8)+'px';
   document.body.appendChild(p);setTimeout(function(){p.remove()},1000)}catch(e){}
 }
+// čeká nějaká písemka? (rozcestník ukládá nejbližší do f-pisemka)
+function needVy(){try{const p=JSON.parse(localStorage.getItem('f-pisemka')||'null');return !!(p&&p.datum&&dayNo(new Date(p.datum+'T12:00:00'))>=dayNo())}catch(e){return false}}
 function streakNow(s){const t=dayNo();return (s.last===t||s.last===t-1)?(s.streak||0):0}
 
 function render(){
@@ -60,10 +62,18 @@ window.HRA={
   const s=ld();s.gems=(s.gems||0)+n;sv(s);beep('gem');
   toast(why||'Odměna','<span class="gem"></span>+'+n+(n===1?' krystal':n<5?' krystaly':' krystalů'));render();
  },
- // první dokončená výprava dne: počítá řadu dní; vrací true jen poprvé za den
+ // Denní úkoly: aj = jedno kolo angličtiny (vždy), vy = výprava v jiném předmětu (jen když čeká písemka).
+ // task(k) zapíše splnění úkolu a vrací true jen poprvé za den.
+ task:function(k){const s=ld(),t=dayNo();if(s[k]===t)return false;s[k]=t;sv(s);return true},
+ needVy:needVy,
+ tasks:function(){const s=ld(),t=dayNo();return {aj:s.aj===t,vy:s.vy===t,needVy:needVy()}},
+ // když jsou splněné všechny dnešní úkoly: počítá řadu dní; vrací true jen poprvé za den
  dayDone:function(){
   const s=ld(),t=dayNo();if(s.last===t)return false;
-  s.streak=(s.last===t-1)?(s.streak||0)+1:1;s.last=t;sv(s);render();return true;
+  if(s.aj!==t||(needVy()&&s.vy!==t))return false;
+  s.streak=(s.last===t-1)?(s.streak||0)+1:1;s.last=t;sv(s);render();
+  setTimeout(function(){toast('Dnešní úkoly splněny!','🔥 '+s.streak+(s.streak===1?' den':s.streak<5?' dny':' dní')+' v řadě · +20 XP')},2600);
+  return true;
  }
 };
 document.addEventListener('DOMContentLoaded',render);

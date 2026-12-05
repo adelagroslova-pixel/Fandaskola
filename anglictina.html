@@ -711,8 +711,8 @@ function home(){
       <div class="row"><button class="btn3d" style="flex:0 1 auto;min-width:220px" id="resume">Pokračovat</button></div>`;
   }else if(!finished){
     h+=`<h2>Dnešní procvičování</h2>
-      <p>${p.length?`Čeká tě ${p.length} ${cz(p.length,"úloha","úlohy","úloh")}. Chyby se vrátí ještě dnes a znovu v dalších dnech.`:"Na dnešek nic nečeká, všechno je zopakované."}</p>
-      <div class="row"><button class="btn3d" style="flex:0 1 auto;min-width:220px" id="go" ${p.length?"":"disabled"}>Začít procvičovat</button><button class="btn" id="mock">Zkušební písemka</button></div>`;
+      <p>${p.length?`Čeká tě ${p.length} ${cz(p.length,"úloha","úlohy","úloh")}. Chyby se vrátí ještě dnes a znovu v dalších dnech.`:"Všechno je zopakované. Dej si krátké opakovací kolo, ať máš dnešní angličtinu splněnou."}</p>
+      <div class="row"><button class="btn3d" style="flex:0 1 auto;min-width:220px" id="go">Začít procvičovat</button><button class="btn" id="mock">Zkušební písemka</button></div>`;
   }else{
     h+=`<h2>Dnes hotovo</h2>
       <p>Napoprvé správně ${lg.ok} z ${lg.ok+lg.bad}. Zítra přijdou na řadu další slovíčka a chyby z dneška.</p>
@@ -769,7 +769,7 @@ function home(){
   </details></section>`;
   app.innerHTML=h;
 
-  const go=document.getElementById("go"); if(go) go.onclick=()=>start(p,false);
+  const go=document.getElementById("go"); if(go) go.onclick=()=>{ const q=p.length?p:plan(true); if(q.length) start(q,!p.length); };
   const mk=document.getElementById("mock"); if(mk) mk.onclick=()=>start(mockIds(),false,true);
   const rs=document.getElementById("resume"); if(rs) rs.onclick=()=>{ S=JSON.parse(JSON.stringify(ses)); delete S.date; next(); };
   const more=document.getElementById("more"); if(more) more.onclick=()=>{ const q=plan(true); if(q.length) start(q,true); };
@@ -990,7 +990,7 @@ home();
     var mock=S&&S.mock, n=S?Object.keys(S.first).length:0;
     f0();
     if(mock){ var m=st.mocks[st.mocks.length-1]; if(m&&n>=10){ if(m.g==="1") H.addGems(2,"Výborná písemka!"); else if(m.g==="2") H.addGems(1,"Pěkná písemka"); } }
-    else if(H.dayDone()){ H.addXP(20); H.addGems(1,"Angličtina splněna"); }
+    else { if(H.task("aj")){ H.addXP(20); H.addGems(1,"Angličtina na dnes splněna"); } if(H.dayDone()) H.addXP(20); }
     report();
   };
   var h0=home;
