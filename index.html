@@ -44,15 +44,17 @@
 <main>
  <div id="list"></div>
 
+ <div id="nast" hidden>
  <div class="panel" id="hrac"></div>
 
- <div class="panel"><h3>Synchronizace</h3><div id="syncBox"></div></div>
+ <div class="panel"><h3>Přihlášení a synchronizace</h3><p class="note">Stačí se přihlásit jednou – platí pro všechny předměty a aplikace si přihlášení pamatuje.</p><div id="syncBox"></div></div>
 
  <div class="panel"><h3>Záloha všeho</h3>
   <p class="lead">Pokrok, krystaly, level i poznámky ze všech předmětů. Jednou za čas zkopíruj a ulož do Poznámek.</p>
   <div class="row"><button class="btn" id="bkCopy" type="button">Zkopírovat zálohu</button><button class="btn" id="bkShow" type="button">Obnovit ze zálohy</button></div>
   <div id="bkBox" hidden><textarea id="bkText" placeholder="Sem vlož zálohu (začíná FANDA1:)"></textarea><div class="row"><button class="btn go" id="bkLoad" type="button">Obnovit</button></div></div>
   <p class="msg" id="bkMsg" aria-live="polite"></p>
+ </div>
  </div>
 </main>
 <script src="hra.js"></script>
@@ -88,7 +90,7 @@ function dnum(iso){return H.today(new Date(iso+'T12:00:00'))}
 function dtxt(iso){const d=new Date(iso+'T12:00:00');return ['ne','po','út','st','čt','pá','so'][d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.'}
 const ALL=SUBJECTS.concat(SPECIAL);
 const upcoming=()=>ALL.flatMap(s=>s.topics.map(t=>Object.assign({sub:s},t))).filter(t=>t.datum&&dnum(t.datum)>=H.today()).sort((a,b)=>a.datum<b.datum?-1:1);
-const TABS=[{id:'pisemky',name:'⏰ Písemky',color:'#c99a1d'}].concat(SPECIAL,SUBJECTS);
+const TABS=[{id:'pisemky',name:'⏰ Písemky',color:'#c99a1d'}].concat(SPECIAL,SUBJECTS,[{id:'hrac',name:'👤 Hráč',color:'#6b6b6b'}]);
 let tab=localStorage.getItem('f-hubtab')||(upcoming().length?'pisemky':'aj');
 if(!TABS.some(t=>t.id===tab))tab='pisemky';
 
@@ -103,8 +105,10 @@ function card(t,sub){
 }
 function draw(){
  document.getElementById('tabs').innerHTML=TABS.map(t=>`<button type="button" data-tab="${t.id}"${t.id===tab?' aria-current="page"':''} style="--c:${t.color}">${esc(t.name)}</button>`).join('');
- const L=document.getElementById('list');
- if(tab==='pisemky'){
+ const L=document.getElementById('list'),N=document.getElementById('nast');
+ L.hidden=tab==='hrac';N.hidden=tab!=='hrac';
+ if(tab==='hrac'){L.innerHTML=''}
+ else if(tab==='pisemky'){
   const up=upcoming();
   L.innerHTML=`<h2 style="margin:0 3px 12px">Nejbližší písemky</h2>`+(up.length?up.map(t=>card(t,t.sub)).join(''):'<div class="empty">Teď žádná písemka nečeká. Pošli mamce, co se bude psát, a objeví se tady.</div>')+
    `<p class="lead" style="margin:4px 3px">Angličtinu procvičuj každý den, i když se zrovna nepíše.</p>`+card(SUBJECTS[0].topics[0],SUBJECTS[0]);
