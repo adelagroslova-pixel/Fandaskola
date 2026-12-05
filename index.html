@@ -47,6 +47,8 @@
 
  <div class="panel"><h3>Přihlášení a synchronizace</h3><p class="note">Stačí se přihlásit jednou – platí pro všechny předměty a aplikace si přihlášení pamatuje.</p><div id="syncBox"></div></div>
 
+ <div class="panel" id="rodice"></div>
+
  <div class="panel"><h3>Záloha všeho</h3>
   <p class="lead">Pokrok, krystaly, level i poznámky ze všech předmětů včetně angličtiny. Jednou za čas zkopíruj a ulož do Poznámek.</p>
   <div class="row"><button class="btn" id="bkCopy" type="button">Zkopírovat zálohu</button><button class="btn" id="bkShow" type="button">Obnovit ze zálohy</button></div>
@@ -121,8 +123,33 @@ function draw(){
  document.getElementById('snd').onclick=()=>{H.setSound(!H.soundOn());draw()};
  H.render();
 }
-draw();
-window.addEventListener('pageshow',draw);
+// ---------- pro rodiče: lekce angličtiny (lze měnit z jakéhokoli zařízení s Fandovým účtem) ----------
+function jl(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function drawParent(note){
+ const el=document.getElementById('rodice'),T=jl('f-aj-temata');
+ if(!T){el.innerHTML=`<h3>Pro rodiče: angličtina</h3><p class="lead">Seznam lekcí se tu objeví, až se angličtina aspoň jednou otevře na zařízení s tímto účtem (stačí na Fandově telefonu) a proběhne synchronizace.</p>`;return}
+ const nk=jl('f-aj-nastaveni'),pr=jl('harmonize1-srs'),src=(nk&&nk.topics)||(pr&&pr.settings&&pr.settings.topics)||{};
+ const npd=(nk&&nk.newPerDay)||(pr&&pr.settings&&pr.settings.newPerDay)||12;
+ const on=k=>k in src?!!src[k]:true;
+ const logged=localStorage.getItem('sync:uid')&&window.uceniSync&&window.uceniSync.state()==='ok';
+ el.innerHTML=`<h3>Pro rodiče: angličtina</h3>
+ <p class="lead">Co se má Fanda v angličtině procvičovat. Změna se mu projeví, až si příště otevře aplikaci.</p>
+ ${logged?'':'<p class="warn-box">Tady nejste přihlášená Fandovým účtem (viz Přihlášení výš), takže se změna k Fandovi nepřenese.</p>'}
+ <div class="ckgrid">${Object.keys(T).map(k=>`<label class="ck"><input type="checkbox" data-aj="${esc(k)}"${on(k)?' checked':''}> ${esc(T[k])}</label>`).join('')}</div>
+ <div class="row"><button class="btn" type="button" id="ajAll">Zapnout vše</button><button class="btn" type="button" id="ajNone">Vypnout vše</button></div>
+ <p><label class="ck">Nových úloh za den: <select id="ajNpd">${[5,8,12,16,20].map(n=>`<option${n===npd?' selected':''}>${n}</option>`).join('')}</select></label></p>
+ <p class="msg" id="ajMsg" aria-live="polite">${note||''}</p>`;
+ const saveP=()=>{const t={};el.querySelectorAll('[data-aj]').forEach(c=>t[c.dataset.aj]=c.checked);
+  try{localStorage.setItem('f-aj-nastaveni',JSON.stringify({topics:t,newPerDay:+document.getElementById('ajNpd').value,t:Date.now()}))}catch(e){}
+  drawParent(logged?'Uloženo. Fandovi se to projeví při příštím otevření aplikace.':'Uloženo jen v tomhle zařízení.')};
+ el.querySelectorAll('[data-aj]').forEach(c=>c.onchange=saveP);
+ document.getElementById('ajNpd').onchange=saveP;
+ document.getElementById('ajAll').onclick=()=>{el.querySelectorAll('[data-aj]').forEach(c=>c.checked=true);saveP()};
+ document.getElementById('ajNone').onclick=()=>{el.querySelectorAll('[data-aj]').forEach(c=>c.checked=false);saveP()};
+}
+draw();drawParent();
+window.addEventListener('pageshow',()=>{draw();drawParent()});
+window.addEventListener('load',()=>{if(window.uceniSync)window.uceniSync.onChange(()=>drawParent())});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;try{localStorage.setItem('f-hubtab',tab)}catch(x){}draw()}});
 document.getElementById('list').addEventListener('click',e=>{const t=e.target.closest('[data-file]');if(t)location.href=t.dataset.file});
 

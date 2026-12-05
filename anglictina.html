@@ -969,6 +969,20 @@ home();
 // ---------- napojení na Fandovu školu: XP, krystaly, řada dní, pokrok na rozcestníku ----------
 (function(){
   var H=window.HRA; if(!H) return;
+  // Nastavení lekcí je ve vlastním záznamu f-aj-nastaveni, aby ho šlo měnit z jiného zařízení
+  // (záložka 👤 Hráč → Pro rodiče) bez rizika, že se přepíše Fandův pokrok.
+  var NK="f-aj-nastaveni", TK="f-aj-temata";
+  function readNK(){ try{ return JSON.parse(localStorage.getItem(NK)||"null"); }catch(e){ return null; } }
+  function sameNK(o){ if(!o||!o.topics||o.newPerDay!==st.settings.newPerDay) return false; return Object.keys(TOPICS).every(function(k){ return (k in o.topics?!!o.topics[k]:true)===!!st.settings.topics[k]; }); }
+  function applyNK(){ var o=readNK(), ch=false; if(!o||!o.topics) return false;
+    Object.keys(TOPICS).forEach(function(k){ if(k in o.topics&&!!st.settings.topics[k]!==!!o.topics[k]){ st.settings.topics[k]=!!o.topics[k]; ch=true; } });
+    if(o.newPerDay&&st.settings.newPerDay!==o.newPerDay){ st.settings.newPerDay=o.newPerDay; ch=true; }
+    return ch; }
+  function writeNK(){ if(sameNK(readNK())) return; try{ localStorage.setItem(NK,JSON.stringify({topics:st.settings.topics,newPerDay:st.settings.newPerDay,t:Date.now()})); }catch(e){} }
+  try{ var tj=JSON.stringify(TOPICS); if(localStorage.getItem(TK)!==tj) localStorage.setItem(TK,tj); }catch(e){}
+  var applied=applyNK();
+  var s0=save;
+  save=function(){ s0(); writeNK(); };
   var g0=grade;
   grade=function(id,ok){ g0(id,ok); if(ok){ var el=document.getElementById("chk")||document.querySelector(".opt.right"); H.addXP(S&&S.mock?5:10,el); } };
   var f0=finish;
@@ -988,9 +1002,10 @@ home();
       localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(m/Math.max(1,all.length)*100),txt:"naučeno "+m+" z "+all.length+" · procvičeno "+seen+(st.session&&st.session.queue&&st.session.queue.length?" · ⏸ rozdělané":"")})); }catch(e){}
   }
   report();
+  if(applied) home();
   // když synchronizace přinese novější pokrok z jiného zařízení
   window.addEventListener("load",function(){ if(window.uceniSync) window.uceniSync.onChange(function(){
-    try{ var raw=localStorage.getItem(KEY); if(!S&&raw&&raw!==JSON.stringify(st)){ st=JSON.parse(raw); st.settings=Object.assign({},DEF.settings,st.settings||{}); if(!st.mocks) st.mocks=[]; home(); } }catch(e){}
+    try{ var raw=localStorage.getItem(KEY); if(!S&&raw&&raw!==JSON.stringify(st)){ st=JSON.parse(raw); st.settings=Object.assign({},DEF.settings,st.settings||{}); st.settings.topics=Object.assign({},DEF.settings.topics,st.settings.topics||{}); if(!st.mocks) st.mocks=[]; applyNK(); home(); } }catch(e){}
   }); });
   try{ var hb=document.getElementById("homebtn"); if(/github\.io$|netlify\.app$|^localhost$|^127\./.test(location.hostname)){ hb.hidden=false; hb.onclick=function(){ location.href="./"; }; } }catch(e){}
   try{ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
