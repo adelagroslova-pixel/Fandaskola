@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Planeta Země a život na Zemi – Fandova škola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="herni.css">
+</head>
+<body>
+<script>
+{
+// TITLE: Planeta Země a život na Zemi
+const SKP=['Planeta Země','Vznik života','Projevy života','Podmínky života','Rozmanitost','Vztahy','Mikroskop'];
+const CARDS=[
+ ["Planeta Země","Jak stará je Země?","asi 4,6 miliardy let","15 miliard je vesmír, 3,5 miliardy je život.",["asi 15 miliard let","asi 3,5 miliardy let","asi 1 miliarda let"]],
+ ["Planeta Země","Která teorie vysvětluje vznik vesmíru?","teorie velkého třesku","Asi před 15 miliardami let proběhla silná exploze (big bang).",["teorie koacervátů","teorie fotosyntézy","teorie potravní pyramidy"]],
+ ["Planeta Země","Jaké planety patří do sluneční soustavy?","Merkur, Venuše, Země, Mars, Jupiter, Saturn, Uran, Neptun","Pomůcka: Moje Velice Zajímavá Maminka Jí Sam Upečené Nudle.",["Merkur, Venuše, Země, Měsíc, Jupiter, Saturn","Země, Mars, Jupiter, Slunce, Saturn, Uran","Venuše, Země, Mars, Pluto, Jupiter, Saturn"]],
+ ["Planeta Země","Co způsobuje střídání dne a noci?","otáčení Země kolem osy","Oběh Země kolem Slunce způsobuje roční období.",["oběh Země kolem Slunce","oběh Měsíce kolem Země","vzdálenost od Slunce"]],
+ ["Planeta Země","Pořadí vrstev Země od středu?","jádro, plášť, kůra","Jádro: vnitřní tuhé, vnější tekuté. Broskev: pecka = jádro, dužnina = plášť, slupka = kůra.",["kůra, plášť, jádro","jádro, kůra, plášť","plášť, jádro, kůra"]],
+ ["Planeta Země","Co je litosféra?","zemská kůra + svrchní část pláště","Pevný horninový obal Země, sahá do hloubky až 150 km.",["plynný obal Země","vodní obal Země","zemské jádro"]],
+ ["Planeta Země","Jak se jmenuje vodní obal Země?","hydrosféra","Atmosféra = vzduch, litosféra = pevné horniny, biosféra = kde žijí organismy.",["atmosféra","biosféra","litosféra"]],
+ ["Planeta Země","Jak se na Zemi objevila voda?","Země chladla, páry se srážely v kapky a pršelo","Voda se hromadila v prohlubních – vznikly řeky, jezera a moře.",["vznikla fotosyntézou","vytekla ze zemského jádra","vznikla při velkém třesku"]],
+ ["Vznik života","Kdy vznikl život na Zemi?","asi před 3,5 miliardami let","Vznikl v praoceánu.",["asi před 4,6 miliardy let","asi před 15 miliardami let","asi před 1 milionem let"]],
+ ["Vznik života","Jak se jmenují shluky organických látek, předchůdci buněk?","koacerváty","Vznikly v praoceánu.",["trilobiti","producenti","sinice"]],
+ ["Vznik života","Proč se život začal vyvíjet ve vodě?","voda chránila před silným UV zářením","Atmosféra ještě neměla kyslík. Ve vodě se také hromadily organické látky.",["ve vodě bylo nejvíc kyslíku","na souši byla tma","ve vodě byla zima"]],
+ ["Vznik života","Co bylo rozhodující pro vznik složitějších organismů?","vznik fotosyntézy a kyslíku","Do vzduchu se uvolňoval kyslík a ubývalo oxidu uhličitého.",["velký třesk","vznik mikroskopu","vyhynutí dinosaurů"]],
+ ["Vznik života","Období vývoje života od nejstaršího?","prahory, starohory, prvohory, druhohory, třetihory, čtvrtohory","Dnes žijeme ve čtvrtohorách.",["prvohory, prahory, starohory, druhohory, třetihory, čtvrtohory","starohory, prahory, prvohory, druhohory, čtvrtohory, třetihory","prahory, prvohory, starohory, druhohory, třetihory, čtvrtohory"]],
+ ["Vznik života","Ve kterém období žil Stegosaurus?","druhohory","Prvohory: trilobit, plavuň. Čtvrtohory: mamut, člověk.",["prvohory","třetihory","čtvrtohory"]],
+ ["Projevy života","Co tvoří látkovou a energetickou přeměnu (metabolismus)?","výživa, dýchání, vylučování","Tyto tři děje spolu úzce souvisejí.",["pohyb, růst, dědičnost","rozmnožování a dráždivost","jen fotosyntéza"]],
+ ["Projevy života","Co je dráždivost?","reakce organismu na podněty z okolí","Např. kýchnutí na prach, rostlina se otáčí za světlem.",["podobnost potomků rodičům","odstraňování odpadních látek","výměna plynů"]],
+ ["Projevy života","Který děj je projevem života?","klíčení semen","Další: let ptáka, lov kořisti, fotosyntéza, dělení buněk.",["růst krystalů soli","hoření dřeva","dešťové srážky"]],
+ ["Projevy života","Jaký je rozdíl mezi pohlavním a nepohlavním rozmnožováním?","nepohlavní = z jednoho organismu, pohlavní = dva rodiče","Nepohlavně se množí kvasinky, pohlavně ryby.",["pohlavní = z jednoho organismu, nepohlavní = dva rodiče","nepohlavní mají jen rostliny","žádný rozdíl není"]],
+ ["Podmínky života","Jak se liší fotosyntéza a dýchání?","fotosyntéza spotřebuje CO₂ a uvolní kyslík, dýchání naopak","Jsou to opačné děje.",["obojí spotřebovává kyslík","obojí uvolňuje CO₂","je to totéž"]],
+ ["Podmínky života","Proč rostliny nepřijímají organické látky?","vyrábějí si je samy fotosyntézou","Z vody a oxidu uhličitého pomocí světla.",["jsou pro ně jedovaté","nemají ústa","potřebují jen kyslík"]],
+ ["Podmínky života","Jak se ježek přizpůsobuje zimě?","zimním spánkem","Stěhují se ptáci (vlaštovka, čáp), strnulost mají hmyz, obojživelníci a plazi.",["stěhováním","strnulostí","hustou srstí jako lední medvěd"]],
+ ["Vztahy","Kdo jsou producenti?","zelené rostliny a sinice","Fotosyntézou vyrábějí živiny. Konzumenti = živočichové, rozkladači = houby a bakterie.",["houby a bakterie","masožraví živočichové","všežravci"]],
+ ["Vztahy","Do které skupiny patří člověk podle potravy?","všežravci","Jí rostliny i živočichy.",["býložravci","masožravci","producenti"]],
+ ["Vztahy","Tasemnice v těle člověka je příklad…","parazitismu","Symbióza prospívá oběma, predace je lov kořisti.",["symbiózy","predace","fotosyntézy"]],
+ ["Vztahy","Kdo je na spodním patře potravní pyramidy?","zelené rostliny","Kdyby vymizely, vymřou i býložravci a masožravci.",["dravci","býložravci","houby"]],
+ ["Mikroskop","Jaký je rozdíl mezi pozorováním a pokusem?","při pokusu do děje záměrně zasahujeme","Při pozorování jen sledujeme.",["pozorování se dělá jen mikroskopem","pokus se dělá jen v přírodě","žádný rozdíl není"]],
+ ["Mikroskop","Okulár 10×, objektiv 6×. Celkové zvětšení?","60×","Celkové zvětšení = okulár × objektiv = 10 × 6.",["16×","4×","106×"]],
+ ["Mikroskop","Celkem 225×, okulár 5×. Kolik zvětšuje objektiv?","45×","225 : 5 = 45.",["220×","1125×","25×"]],
+ ["Mikroskop","Čím pozorovat virus chřipky?","elektronovým mikroskopem","Zvětšuje až statisíckrát.",["lupou","dalekohledem","pouhým okem"]],
+ ["Mikroskop","Kdo jako první pozoroval bakterie?","Antony van Leeuwenhoek","Nizozemský přírodovědec-samouk.",["Isaac Newton","Charles Darwin","Galileo Galilei"]],
+ ["Planeta Země","Kolik planet má sluneční soustava?","8","Merkur, Venuše, Země, Mars, Jupiter, Saturn, Uran, Neptun.",["7","9","10"]],
+ ["Planeta Země","Co způsobuje střídání ročních období?","oběh Země kolem Slunce","Otáčení kolem osy způsobuje den a noc.",["otáčení Země kolem osy","oběh Měsíce kolem Země","sopečná činnost"]],
+ ["Planeta Země","V jaké galaxii je naše Slunce?","v Mléčné dráze","Slunce je jednou ze 150 miliard hvězd této galaxie.",["v Andromedě","ve Velkém vozu","v Orionu"]],
+ ["Planeta Země","Jaké je zemské jádro?","vnější část tekutá, vnitřní tuhá","V jádře jsou těžké látky, pravděpodobně ryzí kovy.",["celé tekuté","celé plynné","vnější tuhé, vnitřní tekuté"]],
+ ["Planeta Země","Jakou teplotu má vnitřní jádro Země?","až 4 500 °C","Podobně jako povrch Slunce.",["asi 100 °C","asi 1 000 °C","asi 15 000 °C"]],
+ ["Planeta Země","Do jaké hloubky sahá litosféra?","až do 150 km","Litosféra = kůra + svrchní část pláště.",["do 10 km","do 2 900 km","do 6 378 km"]],
+ ["Planeta Země","Z čeho vznikla atmosféra?","z plynů unikajících ze zemského pláště","Zpočátku obsahovala jen nepatrné stopy kyslíku.",["z vodních par z oceánů","z plynů ze Slunce","z dýchání rostlin"]],
+ ["Planeta Země","Kterou vrstvu Země představuje dužnina broskve?","zemský plášť","Pecka = jádro, slupka = kůra.",["zemské jádro","zemskou kůru","atmosféru"]],
+ ["Planeta Země","Jak se jmenuje plynný obal Země?","atmosféra","Hydrosféra je vodní, litosféra pevný obal.",["hydrosféra","litosféra","biosféra"]],
+ ["Planeta Země","Co je seizmograf?","přístroj, který zaznamenává otřesy Země","Podle šíření zemětřesných vln zjistíme vlastnosti látek v nitru Země.",["přístroj na měření teploty","dalekohled na hvězdy","přístroj na měření deště"]],
+ ["Vznik života","Co pomohlo přeměnit anorganické látky na organické?","silné ultrafialové (UV) záření","Spolu se složitými fyzikálními a chemickými ději.",["fotosyntéza","kyslík","mikroskop"]],
+ ["Vznik života","Jak se živily první nedokonalé buňky?","přijímaly hotové organické látky z okolí","Teprve později vznikla fotosyntéza.",["fotosyntézou","lovem jiných buněk","nepřijímaly nic"]],
+ ["Vznik života","Co se začalo uvolňovat do vzduchu s fotosyntézou?","kyslík","Zároveň ubývalo oxidu uhličitého.",["oxid uhličitý","dusík","vodní pára"]],
+ ["Vznik života","Ve kterém období žil trilobit?","prvohory","V prvohorách rostla i stromovitá plavuň.",["starohory","druhohory","čtvrtohory"]],
+ ["Vznik života","Ve kterém období žil mamut?","čtvrtohory","Ve čtvrtohorách žije i současný člověk.",["druhohory","třetihory","prvohory"]],
+ ["Vznik života","Který předchůdce člověka je nejstarší?","Australopithecus","Pořadí: Australopithecus → člověk vzpřímený → člověk současný.",["člověk vzpřímený","člověk současný","mamut"]],
+ ["Vznik života","Ve kterém období ještě nebyl život?","prahory","První buněčné organismy jsou ze starohor.",["starohory","prvohory","druhohory"]],
+ ["Projevy života","Co je dědičnost?","potomci se podobají rodičům","Rodiče jim předávají své vlastnosti.",["reakce na podněty","růst těla","odstraňování odpadních látek"]],
+ ["Projevy života","Čím dýchají ryby?","žábrami","Berou kyslík rozpuštěný ve vodě.",["plícemi","vzdušnicemi","průduchy"]],
+ ["Projevy života","Čím dýchá hmyz?","vzdušnicemi","Savci dýchají plícemi, rostliny průduchy.",["žábrami","plícemi","kůží"]],
+ ["Projevy života","Čím se pohybuje trepka?","brvami","Pláštěnka se pohybuje bičíky.",["bičíky","nohama","ploutvemi"]],
+ ["Projevy života","Jaké jsou změny při růstu a vývinu?","nevratné","Organismus se nemůže vrátit do dřívějšího stavu.",["vratné","jen dočasné","jen u rostlin"]],
+ ["Projevy života","Která skupina organismů má jméno podle růstu?","rostliny","Rostou celý život.",["živočichové","houby","bakterie"]],
+ ["Projevy života","Co se stane s pokojovou rostlinou daleko od světla?","ohýbá se a natahuje ke světlu","Stonek je dlouhý a tenký, listy blednou.",["začne rychleji kvést","nic se nezmění","ztmavne a zkrátí se"]],
+ ["Podmínky života","Co tvoří převážnou část těl organismů?","voda","Voda je nezbytnou podmínkou života.",["kyslík","bílkoviny","minerální látky"]],
+ ["Podmínky života","Co je základním zdrojem energie pro život na Zemi?","sluneční záření","Rostliny ho využívají při fotosyntéze.",["zemské jádro","vítr","oxid uhličitý"]],
+ ["Podmínky života","Které látky patří mezi organické živiny?","cukry, tuky, bílkoviny","Anorganické jsou např. oxid uhličitý a minerální látky.",["voda a kyslík","oxid uhličitý a minerální látky","jen vitamíny"]],
+ ["Podmínky života","Jak se vlaštovka přizpůsobuje zimě?","stěhováním do teplých krajin","Stejně tak špaček a čáp.",["zimním spánkem","strnulostí","hustším peřím"]],
+ ["Podmínky života","Jak přežívají želvušky velké teploty?","ve stavu strnulosti","Přežijí teploty od −271 °C do +100 °C.",["stěhováním","zimním spánkem","hlubokým potápěním"]],
+ ["Rozmanitost","Kolik druhů organismů vědci popsali?","asi 1 800 000","Nejvíce druhů mají živočichové.",["asi 18 000","asi 180 000","asi 18 milionů"]],
+ ["Rozmanitost","Do jakých skupin dělíme organismy?","rostliny, živočichové, prvoci, houby, bakterie","Je to projev rozmanitosti živé přírody.",["jen rostliny a živočichové","producenti a konzumenti","savci, ptáci a ryby"]],
+ ["Rozmanitost","Jak se jmenuje největší dnes žijící ještěr?","varan komodský","Měří až 3 m, váží až 100 kg, žije v Indonésii.",["leguán zelený","krajta tygrovitá","ještěrka obecná"]],
+ ["Rozmanitost","Proč tučňáci nemohou žít v tropech?","jsou přizpůsobeni chladu","Naopak leguáni a krajty nemohou žít v polárních oblastech.",["neumí plavat","nemají tam potravu vůbec žádnou","jsou moc malí"]],
+ ["Vztahy","Kdo jsou rozkladači?","hlavně houby a bakterie","Rozkládají mrtvá těla na jednoduché látky pro producenty.",["zelené rostliny","dravci","býložravci"]],
+ ["Vztahy","Co je symbióza?","soužití, které prospívá oběma organismům","Parazitismus škodí hostiteli, predace prospívá jen lovci.",["lov kořisti","soužití, které škodí hostiteli","boj o potravu"]],
+ ["Vztahy","Kde se v potravní pyramidě hromadí nejvíc škodlivých látek?","nahoře, u dravců","Škodlivé látky přecházejí potravou směrem nahoru.",["dole, u rostlin","u býložravců","nikde, rozloží se"]],
+ ["Vztahy","Který příklad je predace?","slunéčko loví mšice","Predátor loví a požírá kořist.",["tasemnice v těle prasete","houba rozkládá list","rostlina provádí fotosyntézu"]],
+ ["Vztahy","Který potravní řetězec je správně?","tráva → zajíc → liška","Na začátku je vždy producent (rostlina).",["liška → zajíc → tráva","zajíc → tráva → liška","tráva → liška → zajíc"]],
+ ["Mikroskop","Které části mikroskopu jsou optické?","okulár a objektiv","Další části: tubus, stolek, zaostřovací šroub, osvětlení, stativ.",["tubus a stativ","stolek a svorky","zaostřovací šroub a osvětlení"]],
+ ["Mikroskop","Co je metoda?","promyšlený postup, kterým získáváme nové poznatky","Metody jsou např. pozorování a pokus.",["přístroj na zvětšování","druh mikroskopu","zkamenělina"]],
+ ["Mikroskop","Čím pozorovat pasoucího se srnce?","dalekohledem","Tykadla brouka lupou, chlup psa mikroskopem.",["mikroskopem","lupou","elektronovým mikroskopem"]],
+ ["Mikroskop","Na co pokládáme preparát?","na podložní sklíčko","Shora ho přikryjeme krycím sklíčkem.",["na stativ","na okulár","do tubusu"]],
+ ["Mikroskop","Čím sloupneme blanku z cibule?","pinzetou","Pipetou kápneme vodu, preparační jehlou blanku rozprostřeme.",["pipetou","skalpelem","nůžkami"]]];
+window.TEMA={
+ id:'pr-zeme',soubor:'prirodopis-planeta-zeme',predmet:'Přírodopis',nazev:'Planeta Země a život na Zemi',kdy:'písemka v září',barva:'#14505c',
+ zdroj:'Převedeno z kartiček k písemce z biologie, učebnice str. 8–19.',
+ skupiny:SKP,
+ ulohy:CARDS.map(c=>['v',SKP.indexOf(c[0]),c[1],c[2],c[4],c[3]]),
+ karticky:CARDS.map(c=>[c[1],c[2]+'<div style="font-weight:400;color:#5a4a2a;margin-top:6px;font-size:16px">'+c[3]+'</div>',SKP.indexOf(c[0])]),
+ tahak:`<div class="sh"><b>Země</b><p>4,6 mld. let · jádro → plášť → kůra · litosféra do 150 km</p><p>otáčení = den a noc · oběh = roční období</p></div><div class="sh"><b>Život</b><p>3,5 mld. let v praoceánu · <mark>koacerváty</mark> · fotosyntéza → kyslík</p><p>prahory, starohory, prvohory, druhohory, třetihory, čtvrtohory</p></div><div class="sh"><b>Vztahy</b><p>producenti → konzumenti → rozkladači · symbióza, parazitismus, predace</p></div><div class="sh"><b>Mikroskop</b><p>okulár × objektiv = zvětšení (10 × 6 = 60×)</p></div>`
+};
+
+}
+</script>
+<script src="hra.js"></script>
+<script src="tema.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

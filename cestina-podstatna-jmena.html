@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Podstatná jména – Fandova škola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="herni.css">
+</head>
+<body>
+<script>
+{
+const VZ=[['pán','předseda','muž','soudce'],['hrad','stroj'],['žena','růže','píseň','kost'],['město','moře','kuře','stavení']];
+const VSE=VZ.flat();
+const ROD=['mužský životný','mužský neživotný','ženský','střední'];
+function pick(a,n){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+// [věta, pád, číslo (j/m), rod 0–3, vzor, 1. pád j. č., pádová otázka]
+const KAT=[
+['Babička upekla <b>koláče</b>.',4,'m',1,'stroj','koláč','upekla (koho, co?) koláče'],
+['Na <b>zahradě</b> rostou jabloně.',6,'j',2,'žena','zahrada','rostou (na kom, na čem?) na zahradě'],
+['V lese jsme viděli <b>jelena</b>.',4,'j',0,'pán','jelen','viděli (koho, co?) jelena'],
+['<b>Moře</b> bylo klidné.',1,'j',3,'moře','moře','(kdo, co?) moře bylo klidné'],
+['Povídali jsme si o <b>učitelích</b>.',6,'m',0,'muž','učitel','povídali si (o kom, o čem?) o učitelích'],
+['Dědeček nasypal <b>kuřatům</b> zrní.',3,'m',3,'kuře','kuře','nasypal (komu, čemu?) kuřatům'],
+['Na <b>louce</b> se pásly krávy.',6,'j',2,'žena','louka','pásly se (na kom, na čem?) na louce'],
+['Zeptali jsme se <b>lékařů</b>.',2,'m',0,'muž','lékař','zeptali se (koho, čeho?) lékařů'],
+['Psali jsme <b>tužkou</b>.',7,'j',2,'žena','tužka','psali (kým, čím?) tužkou'],
+['Mezi <b>stromy</b> běhala veverka.',7,'m',1,'hrad','strom','běhala (mezi kým, mezi čím?) mezi stromy'],
+['Bez <b>písně</b> to není ono.',2,'j',2,'píseň','píseň','bez (koho, čeho?) písně'],
+['Pane <b>správce</b>, otevřete!',5,'j',0,'soudce','správce','oslovujeme: pane správce!'],
+['Dej to <b>sluhovi</b>.',3,'j',0,'předseda','sluha','dej to (komu, čemu?) sluhovi'],
+['Poklekl jsem na obě <b>kolena</b>.',4,'m',3,'město','koleno','poklekl na (koho, co?) kolena'],
+['Nejsem bez <b>radosti</b>.',2,'j',2,'kost','radost','bez (koho, čeho?) radosti'],
+['Vypadly mi klíče z <b>kapsy</b>.',2,'j',2,'žena','kapsa','z (koho, čeho?) kapsy']];
+const TEN=['ten','ten','ta','to'],KDO=[' (člověk nebo zvíře)',' (věc)','',''];
+const U=[];
+KAT.forEach(([v,p,c,r,vz,sg,ot])=>{
+ const slovo=v.match(/<b>(.*?)<\/b>/)[1];
+ U.push(['v',0,v+' Jaký je to <i>pád</i>?',p+'. pád',pick([1,2,3,4,5,6,7].filter(x=>x!==p),3).map(x=>x+'. pád'),'Ptáme se: <i>'+ot+'</i> → '+p+'. pád.',
+  'Najdi slovo, ke kterému tučné slovo patří (sloveso nebo předložku), a zeptej se: 1. kdo/co · 2. koho/čeho · 3. komu/čemu · 4. koho/co · 5. oslovení · 6. o kom/o čem · 7. s kým/s čím.']);
+ U.push(['v',0,v+' Jaké je to <i>číslo</i>?',c==='j'?'jednotné':'množné',[c==='j'?'množné':'jednotné'],slovo+(c==='j'?' = jeden (jedna, jedno).':' = víc kusů.'),'Je to jedna věc, nebo víc?']);
+ U.push(['v',0,v+' Jaký je to <i>rod</i>?',ROD[r],ROD.filter((x,i)=>i!==r),TEN[r]+' '+sg+KDO[r]+' → '+ROD[r]+'.',
+  'Řekni slovo v 1. pádě jednotného čísla a dej před něj <b>ten / ta / to</b>. Ten + člověk nebo zvíře = mužský životný, ten + věc = mužský neživotný, ta = ženský, to = střední.']);
+ const same=VZ[r].filter(x=>x!==vz),other=VSE.filter(x=>x!==vz&&!same.includes(x));
+ U.push(['v',0,v+' Podle jakého je to <i>vzoru</i>?',vz,same.concat(pick(other,3-Math.min(3,same.length))).slice(0,3),
+  sg+' se skloňuje jako '+vz+(vz==='píseň'?' (bez písně, bez '+slovo+')':vz==='kost'?' (bez kosti, bez '+slovo+')':'')+'.',
+  'Nejdřív rod: '+TEN[r]+' '+sg+' → '+ROD[r]+'. Vzory tohoto rodu: '+VZ[r].join(', ')+'. Porovnej konec slova '+sg+' se vzory.']);
+});
+// rod u slov v množném čísle (pracovní list, cvičení 23)
+const ROD_MN=[['cévy',2,'ta céva'],['klouby',1,'ten kloub'],['kyčle',2,'ta kyčel'],['oči',2,'Oko je střední (to oko), ale oči v množném čísle mají rod ženský: ty krásné oči byly.'],['šlachy',2,'ta šlacha'],['hýždě',2,'ta hýždě'],['kolena',3,'to koleno'],['ledviny',2,'ta ledvina'],['plíce',2,'ta plíce'],['uši',2,'Ucho je střední (to ucho), ale uši v množném čísle mají rod ženský.'],['játra',3,'Játra jsou pomnožná a skloňují se jako města → střední.'],['kosti',2,'ta kost'],['lokty',1,'ten loket'],['střeva',3,'to střevo'],['zuby',1,'ten zub'],['prsty',1,'ten prst'],['vlasy',1,'ten vlas'],['ruce',2,'ta ruka'],['nohy',2,'ta noha'],['ramena',3,'to rameno'],['žebra',3,'to žebro'],['svaly',1,'ten sval'],['nehty',1,'ten nehet']];
+// 6. pád mn. č. (cvičení 23c)
+[['lokty','loktech'],['uši','uších'],['kyčle','kyčlích'],['hýždě','hýždích'],['ledviny','ledvinách'],['klouby','kloubech'],['šlachy','šlachách'],['zuby','zubech'],['střeva','střevech'],['plíce','plicích'],['kosti','kostech'],['oči','očích'],['kolena','kolenou','kolenech']]
+ .forEach(([z,...a])=>U.push(['p',4,'Při výuce o lidském těle se učíme o … (<b>'+z+'</b>). Napiš 6. pád množného čísla.',a,'o '+a.join(' i o '),'Zeptej se <b>o kom? o čem?</b> a nech slovo v množném čísle, jako v ukázce: o cévách.']));
+// tvoření abstraktních jmen
+[['veselý',['veselost','veselí']],['běhat',['běh']],['silný',['síla']],['mladý',['mládí']],['smát se',['smích']],['chudý',['chudoba']],['dobrý',['dobrota']],['moudrý',['moudrost']],['plavat',['plavání','plavba']],['bát se',['strach','bázeň']]]
+ .forEach(([z,a])=>U.push(['p',1,'Utvoř abstraktní podstatné jméno: <b>'+z+'</b>',a,'Abstraktní jména jsou názvy vlastností, činností a vztahů.','Jak se jmenuje ta vlastnost nebo činnost? Kdo je veselý, má… veselost.']));
+// číslo u pomnožných a hromadných
+U.push(['v',2,'Jaké číslo určíme u slova <b>záda</b> ve větě „Lehl si na záda“?','množné',['jednotné'],'U pomnožných jmen určujeme vždy číslo množné.']);
+U.push(['v',2,'Jaké číslo určíme u slova <b>zrní</b> ve větě „Slepice zobaly zrní“?','jednotné',['množné'],'U hromadných jmen určujeme vždy číslo jednotné.']);
+U.push(['v',2,'Jaké číslo určíme u slova <b>housle</b> ve větě „Koupil mi nové housle“?','množné',['jednotné'],'Housle jsou pomnožné – vždy množné číslo.']);
+U.push(['v',2,'Jaké číslo určíme u slova <b>kamení</b>?','jednotné',['množné'],'Kamení je hromadné – vždy jednotné číslo.']);
+[['Papoušek si čechral ___.','peří',['pera'],'Peří = hodně per najednou, hromadné jméno.'],
+ ['Ve váze měla dvě paví ___.','pera',['peří'],'Dvě pera – počítáme jednotlivé kusy, proto množné číslo.'],
+ ['Na podzim padá ze stromů ___.','listí',['listy'],'Listí = všechny listy dohromady, hromadné jméno.'],
+ ['Vypadly mu z učebnice dva ___.','listy',['listí'],'Dva listy papíru – počítáme kusy.'],
+ ['U cesty leželo na hromadě ___.','kamení',['kameny'],'Hromada kamení – hromadné jméno.'],
+ ['Ze dna řeky vyčnívaly dva velké ___.','kameny',['kamení'],'Dva kameny – počítáme kusy.'],
+ ['Po cvičišti pochodovali ___.','vojáci',['vojsko'],'Pochodovali → množné číslo, vojáci.'],
+ ['K útoku se připravovalo pozemní ___.','vojsko',['vojáci'],'Připravovalo → jednotné číslo, hromadné vojsko.'],
+ ['Jana umyla ___ od oběda.','nádobí',['nádoby'],'Nádobí = všechny talíře a hrnce dohromady.'],
+ ['Na zahradě máme vodu ve velkých ___.','nádobách',['nádobí'],'Velké nádoby – jednotlivé kusy.']]
+ .forEach(([q,a,o,x])=>U.push(['v',2,'Doplň: '+q,a,o,x]));
+[['(2) ___ kalhoty',['dvoje']],['(3) ___ dveře',['troje']],['(1) ___ nůžky',['jedny']],['(4) ___ housle',['čtvery']],['(5) ___ ponožky',['patery']]]
+ .forEach(([q,a])=>U.push(['p',2,'Pomnožná jména počítáme druhovými číslovkami. Doplň: <b>'+q+'</b>',a,'jedny, dvoje, troje, čtvery, patery…','Neříkáme dva kalhoty, ale dvoje kalhoty. Řada: jedny, dvoje, troje, čtvery, patery.']));
+// koncovky i/y a spisovné tvary
+[['Na dvoře štěkali ps_.','psi',['psy'],'Vzor pán, 1. pád mn. č.: ti psi.'],
+ ['Šli jsme na procházku se ps_.','psy',['psi'],'7. pád mn. č.: s pány → se psy.'],
+ ['Kluc_ hráli fotbal.','kluci',['kluky'],'1. pád mn. č.: ti kluci.'],
+ ['Viděl jsem kluk_ na hřišti.','kluky',['kluci'],'4. pád mn. č.: vidím pány → kluky.'],
+ ['Za hrad_ teče řeka.','hrady',['hradi'],'Vzor hrad má v mn. č. vždy y.'],
+ ['Dělníci pracovali se stroj_.','stroji',['strojy'],'Vzor stroj je měkký: se stroji.'],
+ ['Rybář_ chytali ryby.','rybáři',['rybáře'],'Vzor muž, 1. pád mn. č.: ti muži → rybáři.'],
+ ['Holub_ sedí na střeše.','holubi',['holuby'],'1. pád mn. č. vzoru pán: ti holubi.'],
+ ['Ve městě jsme potkali policist_.','policisty',['policisti'],'Vzor předseda, 4. pád mn. č.: vidím předsedy → policisty.'],
+ ['Před dom_ rostly lípy.','domy',['domi'],'Vzor hrad: před domy.'],
+ ['Obránci hrál_ v modrých teplácích.','hráli',['hrály'],'Obránci = mužský životný → hráli.'],
+ ['Vrcholy hor byl_ ukryté v mracích.','byly',['byli'],'Vrcholy = mužský neživotný → byly.'],
+ ['Lodě proplouval_ mezi průplavy.','proplouvaly',['proplouvali'],'Lodě = ženský rod → proplouvaly.'],
+ ['Ve vašich (pracích / pracech) je znát zlepšení.','pracích',['pracech'],'Spisovně: v pracích.'],
+ ['Co tu děláš v těch (botách / botech)?','botách',['botech'],'Spisovně: v botách.'],
+ ['Už dej (slepicím / slepicům).','slepicím',['slepicům'],'Vzor růže: slepicím.'],
+ ['Už si zase hrají na (vojáky / vojáci).','vojáky',['vojáci'],'Hrají si na koho? 4. pád: vojáky.'],
+ ['Mávají (pistolemi / pistolema).','pistolemi',['pistolema'],'Spisovně -emi, tvar -ema je hovorový.'],
+ ['Co budeš dělat s těmi (nitěmi / niťmi)?','nitěmi',['niťmi'],'Spisovně: s nitěmi.'],
+ ['Nechci tam jít s (učiteli / učitelema).','učiteli',['učitelema'],'Spisovně: s učiteli.'],
+ ['S (kamarády / kamarádama) bych šel rád.','kamarády',['kamarádama'],'Spisovně: s kamarády.']]
+ .forEach(([q,a,o,x])=>U.push(['v',4,q,a,o,x]));
+[['Dopis jsem poslal (kamarád Petr).',['kamarádu Petrovi','kamarádovi Petrovi'],'Koncovku -ovi má ve spojení obvykle jen poslední jméno.'],
+ ['Přinesli jsme to (pan Novák).',['panu Novákovi'],'Vlastní jméno ve 3. pádě: -ovi.'],
+ ['Povídali jsme si o (pan Okýnko).',['panu Okýnkovi'],'Příjmení na -o se skloňuje jako pán.'],
+ ['Čeští (hokejista) vyhráli zápas.',['hokejisté'],'Slova na -ista, -ita mají v 1. pádě mn. č. -é. Hokejisti je hovorové.'],
+ ['Na obraze stáli (husita) s cepy.',['husité'],'Spisovně husité, husiti je hovorové.'],
+ ['Mluvili jsme o (hokejista).',['hokejistovi'],'Vzor předseda má v 6. pádě jen -ovi.'],
+ ['Děda vyprávěl o (voják).',['vojácích'],'Slova na -k mají v 6. pádě mn. č. -ích.'],
+ ['Psali o (hoch) z Rychlých šípů.',['hoších'],'Slova na -ch: o hoších.'],
+ ['Vrcholy hor byly ukryty v (mraky).',['mracích'],'v mracích'],
+ ['Pane (správce), máte klíče?',['správce'],'Vzor soudce: 5. pád je stejný jako 1. pád.'],
+ ['Ty (zrádce), co jsi jí řekl?',['zrádce'],'Vzor soudce: 5. pád = 1. pád.'],
+ ['(otec), pojď sem!',['otče'],'Vzor muž na -ec: otče, letče, chlapče.'],
+ ['(chlapec), nechoď tam!',['chlapče'],'chlapec → chlapče'],
+ ['Pane (velvyslanec), pojďte se mnou.',['velvyslanče'],'velvyslanec → velvyslanče'],
+ ['Pane (lovec), musíš se dívat na cestu!',['lovče'],'lovec → lovče'],
+ ['Vážený (tvůrce), popište nám svůj záměr.',['tvůrce'],'Vzor soudce: 5. pád = 1. pád.'],
+ ['Vlak odjíždí z (Poděbrady).',['Poděbrad'],'Jména na -y, -any mají ve 2. pádě tvar bez koncovky.'],
+ ['Z (Rokycany) jede autobus.',['Rokycan'],'z Rokycan'],
+ ['Babička bydlí v (Dejvice).',['Dejvicích'],'Jména na -ice se skloňují jako růže.'],
+ ['Nad (Sušice) se vypíná rozhledna.',['Sušicí'],'Sušice jako růže: nad Sušicí.'],
+ ['V (Jeseníky) se ještě lyžovalo.',['Jesenících'],'v Jesenících']]
+ .forEach(([q,a,x])=>U.push(['p',4,'Napiš správný tvar: '+q,a,x]));
+// odchylky
+[['Díval se na mě velkýma (oko).',['očima'],'Oči: 7. pád očima.'],
+ ['Tleskali jsme (ruka).',['rukama'],'Ruce: 7. pád rukama.'],
+ ['Kopal do míče oběma (noha).',['nohama'],'Nohy: 7. pád nohama.'],
+ ['Bez (ucho) by nic neslyšel.',['uší'],'Uši: 2. pád uší.'],
+ ['Držel krabici v obou (ruka).',['rukou','rukách'],'Ruce: 6. pád rukou i rukách.'],
+ ['Lezl po (koleno) a něco hledal.',['kolenou'],'Kolena: 6. pád kolenou i kolenech.'],
+ ['Svíčka je stoj na (rameno).',['ramenou','ramenech'],'Ramena: 6. pád ramenou i ramenech.'],
+ ['Chytil ji kolem (rameno).',['ramen','ramenou'],'Ramena: 2. pád ramenou i ramen.'],
+ ['Klečel s pokrčenými (koleno).',['koleny'],'Kolena a ramena mají v 7. pádě koleny, rameny.'],
+ ['Vezmi tu tašku s dlouhými (ucho).',['uchy'],'Ucho u tašky není část těla → pravidelně: s uchy.'],
+ ['Rybářská síť má velká (oko).',['oka'],'Oko u sítě není část těla → oka.'],
+ ['Koš přenesete díky pevným (ucho).',['uchům'],'Ucho koše → uchům.'],
+ ['Holčička s modrýma (očko).',['očkama','očičkama'],'Zdrobněliny částí těla mají taky -ma.'],
+ ['Lékaři mluvili o nakažlivých (nemoc).',['nemocích','nemocech'],'Nemoc: o nemocích i nemocech.'],
+ ['Na chatě zápasili s mnoha (myš).',['myšmi'],'Myš jako kost: myšmi.'],
+ ['Měj pořádek ve svých (věc).',['věcech'],'Věc se skloňuje podle kost.'],
+ ['S jejich neustálými (řeč) se nedá vydržet.',['řečmi'],'Řeč podle kost: řečmi.'],
+ ['Eva pomáhala s domácími (práce).',['pracemi'],'Práce krátí samohlásku: pracemi.'],
+ ['Švédové odvezli mnoho uměleckých (dílo).',['děl'],'Dílo: 2. pád mn. č. děl.'],
+ ['Nad (brána) vlály vlajky.',['branami','bránami'],'Brána: branami i bránami.'],
+ ['Po (skála) lezli horolezci.',['skalách','skálách'],'Skála: po skalách i skálách.'],
+ ['Na táboře jsme prožili mnoho příjemných (chvíle).',['chvil'],'Chvíle: 2. pád mn. č. chvil.'],
+ ['K obědu kup kousek (játra).',['jater'],'Játra: 2. pád jater.'],
+ ['Ujeli mnoho (míle).',['mil'],'Míle: 2. pád mil.'],
+ ['To jídlo nebude bez (sůl) dobré.',['soli'],'Sůl: bez soli.'],
+ ['Za (mráz) se teple obléknem.',['mrazu'],'Mráz krátí samohlásku: mrazu.'],
+ ['Horolezec nesl na (záda) zavazadlo.',['zádech'],'Záda: na zádech.'],
+ ['S (Velikonoce) je spjato mnoho zvyků.',['Velikonocemi'],'s Velikonocemi'],
+ ['O (prázdniny) jsme byli v Německu.',['prázdninách'],'o prázdninách'],
+ ['V (brýle) vypadáš starší.',['brýlích'],'v brýlích']]
+ .forEach(([q,a,x])=>U.push(['p',5,'Napiš správný tvar: '+q,a,x]));
+
+window.TEMA={
+ id:'cj-pj',soubor:'cestina-podstatna-jmena',predmet:'Čeština',nazev:'Podstatná jména',datum:'2026-12-11',barva:'#3f86c9',
+ zdroj:'Podle učebnice Fraus Čeština 6 (str. 15–31) a pracovního sešitu (str. 13–21).',
+ skupiny:['Mluvnické kategorie','Konkrétní × abstraktní','Pomnožná, hromadná, látková','Vzory','Tvary a koncovky','Odchylky'],
+ velikost:10,noveDenne:8,
+ napovedy:['Podívej se do Výpisků → 💡 Jak na to.','Dá se na to sáhnout nebo to nakreslit? → konkrétní. Je to vlastnost, činnost nebo pocit? → abstraktní.','Pomnožné = jen množné číslo (jedny dveře). Hromadné = skupina v jednotném čísle (listí, ptactvo). Látkové = látka (voda, papír).','Urči rod (ten/ta/to), pak porovnej konec slova se vzory.','Zeptej se pádovou otázkou a urči vzor. Pravidla jsou ve Výpiscích → Tvary a koncovky.','Části těla (oči, uši, ruce, nohy) mají v 7. pádě -ma: očima, rukama. Ucho u hrnce a oko u sítě se skloňují normálně: s uchy, oka.'],
+ ulohy:U,
+ trideni:[
+  {s:0,q:'jaký je to rod?',m:ROD,w:ROD_MN,h:'Převeď slovo do jednotného čísla a řekni před něj <b>ten / ta / to</b>: klouby → ten kloub → mužský neživotný. Pozor: oči a uši jsou v množném čísle rodu ženského.'},
+  {s:2,q:'má jen množné číslo, nebo i jednotné?',m:['jen množné (pomnožné)','má i jednotné číslo'],h:'Zkus říct <b>jeden / jedna / jedno</b> … Jde to? (jeden zub) → má jednotné číslo. Nejde to? (jedna játra ✗) → pomnožné.',w:[['játra',0,'Jedna játra neexistuje – játra jsou pomnožná.'],['zuby',1,'jeden zub'],['plíce',1,'jedna plíce'],['ledviny',1,'jedna ledvina'],['oči',1,'jedno oko'],['kalhoty',0],['nůžky',0],['brýle',0],['dveře',0],['prsa',0],['vrata',0],['záda',0],['ústa',0],['kamna',0],['boty',1,'jedna bota'],['klouby',1,'jeden kloub'],['lyže',1,'jedna lyže'],['housle',0]]},
+  {s:1,q:'konkrétní, nebo abstraktní?',h:'Dá se na to sáhnout nebo to nakreslit? Ano → konkrétní (i drak nebo cukr). Je to vlastnost, činnost, pocit nebo vztah? → abstraktní.',m:['konkrétní','abstraktní'],w:[['strach',1],['stůl',0],['odvaha',1],['kočka',0],['zpěv',1],['sníh',0],['přátelství',1],['učitel',0],['zdraví',1],['cukr',0,'Látky jsou konkrétní.'],['spánek',1],['drak',0,'Pohádkové bytosti jsou konkrétní.'],['krása',1],['kniha',0],['lež',1],['hruška',0],['únava',1],['pták',0],['vítězství',1],['radost',1],['běh',1,'Běh je činnost → abstraktní.'],['moudrost',1],['víla',0,'Pohádkové bytosti jsou konkrétní.'],['mrkev',0],['zlost',1],['paměť',1],['slon',0],['porážka',1],['chytrost',1],['netopýr',0],['plavání',1],['vděk',1],['řezník',0],['ozvěna',1],['bída',1],['šroubovák',0]]},
+  {s:2,q:'pomnožné, hromadné, nebo látkové?',m:['pomnožné','hromadné','látkové'],h:'1) Dá se říct „jedny …“? → pomnožné. 2) Končí na -í, -stvo, -ctvo a znamená skupinu? → hromadné. 3) Je to látka, kterou můžu dělit? → látkové.',w:[
+   ['varhany',0,'Jedny varhany – jen množné číslo.'],['dělnictvo',1,'-ctvo = skupina dělníků.'],['papír',2,'Papír je látka, můžu ho trhat a pořád je to papír.'],['neštovice',0,'Nemoc, má jen množné číslo.'],['rákosí',1,'-í = hodně rákosu dohromady.'],['svalstvo',1,'-stvo = všechny svaly dohromady.'],['obilí',1,'-í = hodně obilnin dohromady.'],['záda',0],['cukr',2],['kleště',0],['peří',1],['písek',2],['Pardubice',0,'Místní jméno jen v množném čísle.'],['mládež',1],['máslo',2],
+   ['nůžky',0],['listí',1],['mouka',2],['brýle',0],['ptactvo',1],['mléko',2],['sáně',0],['nádobí',1],['zlato',2],['ústa',0],['kamení',1],['sůl',2],['housle',0],['hmyz',1],['dveře',0],['zrní',1],['loďstvo',1],['obyvatelstvo',1],['prádlo',1],['voda',2],['dřevo',2],['káva',2],['mýdlo',2],['vrata',0],['kalhoty',0],['narozeniny',0],['Hradčany',0],['Vánoce',0],['plavky',0],['krupice',2],['víno',2],['minerálka',2],['sloupoví',1],['vojsko',1],['křoví',1],['příušnice',0],['kamna',0],['pivo',2],['dříví',1],['tepláky',0],['nábytek',1],['lidstvo',1],['výzbroj',1],['játra',0],['povidla',0],['Čechy',0]]},
+  {s:3,q:'podle jakého vzoru? (mužský životný)',m:VZ[0],h:'Končí na <b>-a</b> → předseda. Na <b>-ce</b> → soudce. Na <b>-ec, -č, -ř, -ž, -j, -l</b> (měkce) → muž. Jinak (tvrdě) → pán.',w:[['lesník',0],['holub',0],['soused',0],['husita',1],['starosta',1],['sluha',1],['hokejista',1],['poslanec',2],['rytíř',2],['princ',2],['chlapec',2],['kůň',2],['lékař',2],['obhájce',3],['správce',3],['strážce',3],['zrádce',3]]},
+  {s:3,q:'podle jakého vzoru? (mužský neživotný)',m:VZ[1],h:'Řekni 2. pád: bez hradu (-u, tvrdé) × bez stroje (-e, měkké). Na č, ř, š, ž, c, j → stroj.',w:[['most',0],['kedluben',0],['nábytek',0],['film',0],['led',0],['večer',0],['pohled',0],['míč',1],['meč',1],['počítač',1],['klíč',1],['koláč',1],['řetěz',1]]},
+  {s:3,q:'podle jakého vzoru? (ženský)',m:VZ[2],h:'Na <b>-a</b> → žena. Na <b>-e/-ě</b> → růže. Na souhlásku → řekni 2. pád: bez písn<b>ě</b> → píseň, bez kost<b>i</b> → kost. Na -ost vždy kost.',w:[['sova',0],['babička',0],['vosa',0],['houba',0],['želva',0],['ulice',1],['práce',1],['slepice',1],['číslice',1],['dlaň',2,'2. pád: bez dlaně → píseň.'],['lázeň',2,'bez lázně → píseň'],['loď',2,'bez lodě → píseň'],['labuť',2,'bez labutě → píseň'],['hůl',2,'bez hole → píseň'],['noc',3,'bez noci → kost'],['pleť',3,'bez pleti → kost'],['obuv',3,'bez obuvi → kost'],['radost',3,'-ost → vždy kost'],['řeč',3,'řeč a věc → kost'],['věc',3],['myš',3,'bez myši → kost'],['nit',3,'bez niti → kost']]},
+  {s:3,q:'podle jakého vzoru? (střední)',m:VZ[3],h:'Na <b>-o</b> → město. Na <b>-e/-ě</b>: mládě (kotě, hříbě) → kuře, jinak → moře. Na <b>-í</b> → stavení.',w:[['kolo',0],['jablko',0],['křeslo',0],['jídlo',0],['Německo',0],['umyvadlo',0],['pole',1],['vejce',1],['letiště',1],['srdce',1],['kotě',2],['káně',2],['děvče',2],['kůzle',2],['hříbě',2],['náměstí',3],['znamení',3],['zelí',3],['století',3]]},
+  {s:5,q:'sklonné, nebo nesklonné?',m:['nesklonné','sklonné'],h:'Dej slovo do věty „bez …“ nebo „s …“. Změní se konec (bez auta)? → sklonné. Zůstane stejné (bez kiwi)? → nesklonné.',w:[['kiwi',0],['menu',0],['iglú',0],['latté',0],['kupé',0],['ragú',0],['smoothie',0],['angažmá',0],['týpí',0],['Peru',0],['avokádo',1,'avokáda, s avokádem – skloňuje se.'],['espresso',1,'espressa, s espressem – skloňuje se.'],['kino',1],['auto',1]]}
+ ],
+ karticky:[
+  ['Jaké 4 mluvnické kategorie určujeme u podstatného jména?','rod, číslo, pád, vzor',0],
+  ['Pádové otázky','1. kdo/co · 2. koho/čeho · 3. komu/čemu · 4. koho/co · 5. oslovujeme · 6. o kom/o čem · 7. s kým/s čím',0],
+  ['Konkrétní podstatná jména','názvy osob, zvířat a věcí (i látky a pohádkové bytosti): učitel, pes, stůl, drak',1],
+  ['Abstraktní podstatná jména','názvy vlastností, činností a vztahů: radost, běh, přátelství',1],
+  ['Pomnožná jména','jen tvar mn. č., i pro jednu věc (dveře, housle, záda); číslo vždy množné; jedny, dvoje, troje',2],
+  ['Hromadná jména','jen tvar j. č., ale znamenají hodně věcí stejného druhu (listí, ptactvo, hmyz); číslo vždy jednotné',2],
+  ['Látková jména','samotná látka bez ohledu na množství (voda, sůl, káva); mn. č. = druhy nebo kusy (dvě kávy)',2],
+  ['Typické konce hromadných jmen','-í (listí, rákosí, obilí) a -stvo/-ctvo (svalstvo, dělnictvo, ptactvo)',2],
+  ['Vzory mužského rodu životného','tvrdé: pán, předseda · měkké: muž, soudce',3],
+  ['Vzory mužského rodu neživotného','hrad (tvrdý), stroj (měkký)',3],
+  ['Vzory ženského rodu','žena (tvrdý) · růže, píseň, kost (měkké)',3],
+  ['Vzory středního rodu','město · moře, kuře, stavení',3],
+  ['Píseň, nebo kost?','podle 2. pádu: bez písně × bez kosti; -ost, řeč, věc, noc, nemoc, myš → kost',3],
+  ['Vlastní jména osob ve 3. a 6. pádě','-ovi (Milanovi); ve spojení jen poslední jméno: kamarádu Petrovi',4],
+  ['1. pád mn. č. slov na -ista, -ita','-é: hokejisté, husité (hokejisti je hovorové)',4],
+  ['6. pád mn. č. slov na -h, -ch, -k','-ích: o vojácích, o hoších, v mracích',4],
+  ['5. pád vzoru soudce','stejný jako 1. pád: pane správce! (ale otče, chlapče)',4],
+  ['Místní jména na -y, -any (Poděbrady)','jako hrad, ve 2. pádě bez koncovky: z Poděbrad',4],
+  ['Místní jména na -ice (Dejvice)','jako růže: v Dejvicích, k Dejvicím',4],
+  ['Oči, uši, ruce, nohy v 7. pádě','očima, ušima, rukama, nohama',5],
+  ['Ruce, nohy, kolena, ramena ve 2. a 6. pádě','rukou, nohou, kolenou, ramenou (i rukách, nohách, kolenech, ramenech)',5],
+  ['Kolena, ramena v 7. pádě','koleny, rameny',5],
+  ['Ucho u hrnce, oko u sítě','nejsou části těla → pravidelně: s uchy, oka, s oky',5],
+  ['Nesklonná podstatná jména','v každém pádě stejně: kiwi, menu, iglú, latté, kupé, ragú',5],
+  ['Krácení samohlásky','mráz – mrazu, práce – pracemi, dílo – děl, brána – bran',5]
+ ],
+ plan:[
+  {den:'Den 1 – pá 4. 12.',datum:'2026-12-04',ukoly:[['Výpisky: Mluvnické kategorie','vypisky',0],['Test: Mluvnické kategorie, 10 otázek','test',0]]},
+  {den:'Den 2 – so 5. 12.',datum:'2026-12-05',ukoly:[['Výpisky: Konkrétní × abstraktní','vypisky',1],['Test: Konkrétní × abstraktní','test',1],['Výprava','vyprava']]},
+  {den:'Den 3 – ne 6. 12.',datum:'2026-12-06',ukoly:[['Výpisky: Pomnožná, hromadná, látková – pozor na chyby ze sešitu','vypisky',2],['Test: Pomnožná, hromadná, látková, 20 otázek','test',2],['Výprava','vyprava']]},
+  {den:'Den 4 – po 7. 12.',datum:'2026-12-07',ukoly:[['Výpisky: Vzory','vypisky',3],['Test: Vzory, 20 otázek','test',3],['Výprava','vyprava']]},
+  {den:'Den 5 – út 8. 12.',datum:'2026-12-08',ukoly:[['Výpisky: Tvary a koncovky','vypisky',4],['Test: Tvary a koncovky','test',4],['Výprava','vyprava']]},
+  {den:'Den 6 – st 9. 12.',datum:'2026-12-09',ukoly:[['Výpisky: Odchylky','vypisky',5],['Test: Odchylky','test',5],['Výprava','vyprava']]},
+  {den:'Den 7 – čt 10. 12.',datum:'2026-12-10',ukoly:[['Test: Vše, 20 otázek','test',-1],['Zopakovat jen chyby (tlačítko po testu)','test',-1],['Tahák před spaním','tahak']]}
+ ],
+ prehled:`<h2>V kostce</h2>
+ <p>Na písemce bude to, co je na tabuli: <b>mluvnické kategorie</b>, <b>konkrétní × abstraktní</b>, <b>pomnožná, hromadná, látková</b> a <b>skloňování</b>.</p>
+ <ul>
+  <li><b>Mluvnické kategorie:</b> rod, číslo, pád, vzor.</li>
+  <li><b>Konkrétní</b> = osoby, zvířata, věci (dá se na to sáhnout). <b>Abstraktní</b> = vlastnosti, činnosti, vztahy.</li>
+  <li><b>Pomnožné</b> = jen množné číslo (dveře, varhany). <b>Hromadné</b> = jen jednotné, ale znamená skupinu (listí, dělnictvo). <b>Látkové</b> = látka (papír, voda).</li>
+  <li><b>Vzory:</b> pán, předseda, muž, soudce · hrad, stroj · žena, růže, píseň, kost · město, moře, kuře, stavení.</li>
+  <li><b>Odchylky:</b> očima, rukama, na kolenou, s uchy (u tašky), myšmi, pracemi, z Poděbrad.</li>
+ </ul>
+ <div class="warn"><b>Pozor – chyby ze sešitu</b>Nejvíc se pletou pomnožná, hromadná a látková. Konec <b>-stvo/-ctvo</b> nebo <b>-í</b> skoro vždy znamená hromadné (dělnictvo, rákosí, obilí, svalstvo). Papír je látka. Varhany a neštovice jsou pomnožné.</div>
+ <p>Každý den: <b>jedna výprava</b> (5 minut) a <b>jeden úkol z plánu</b>.</p>
+ <p>Nevíš si rady? V každé otázce je tlačítko <b>💡 Nápověda</b> (dá trochu méně XP) a postupy najdeš tady:</p><button class="btn gold" type="button" data-go="vypisky" data-arg="6">💡 Jak na to</button>`,
+ vypisky:[
+  {nazev:'Mluvnické kategorie',html:`<p>U každého podstatného jména určujeme <b>rod, číslo, pád a vzor</b>.</p>
+   <p class="lead">Vzor zápisu: <i>Veličenstvo – 1. p., č. j., r. stř., vz. město</i></p>
+   <h3>Pády</h3><div class="tw"><table><tr><th>Pád</th><th>Otázka</th><th>Příklad</th></tr>
+   <tr><td>1.</td><td>kdo, co</td><td>pes</td></tr><tr><td>2.</td><td>koho, čeho</td><td>bez psa</td></tr><tr><td>3.</td><td>komu, čemu</td><td>ke psovi</td></tr><tr><td>4.</td><td>koho, co</td><td>vidím psa</td></tr><tr><td>5.</td><td>oslovujeme, voláme</td><td>pse!</td></tr><tr><td>6.</td><td>o kom, o čem</td><td>o psovi</td></tr><tr><td>7.</td><td>s kým, s čím</td><td>se psem</td></tr></table></div>
+   <h3>Rod</h3><ul><li><b>mužský životný</b> – lidé a zvířata: ten pán, ten pes</li><li><b>mužský neživotný</b> – věci: ten hrad</li><li><b>ženský</b> – ta žena</li><li><b>střední</b> – to město</li></ul>
+   <h3>Číslo</h3><p><b>jednotné</b> (jeden) a <b>množné</b> (více). Pomnožná jména mají vždy množné, hromadná vždy jednotné.</p>`},
+  {nazev:'Konkrétní × abstraktní',html:`<div class="ex"><div><b>Konkrétní</b> jsou názvy <mark>osob, zvířat a věcí</mark>: učitel, pes, stůl. Patří sem i látky (cukr, sníh) a pohádkové bytosti (drak, víla).</div><div><b>Abstraktní</b> jsou názvy <mark>vlastností, činností a vztahů</mark>: krása, běh, přátelství. Patří sem i pocity a stavy (strach, únava).</div></div>
+   <div class="tip"><b>Fígl</b>Můžu si to nakreslit nebo dát do krabice? Ano → konkrétní. Ne → abstraktní.</div>
+   <h3>Abstraktní jméno se dá utvořit</h3><p>veselý → veselost · silný → síla · mladý → mládí · chudý → chudoba · běhat → běh · smát se → smích</p>`},
+  {nazev:'Pomnožná, hromadná, látková',html:`<div class="tw"><table><tr><th>Druh</th><th>Příklady</th><th>Jak poznat</th></tr>
+   <tr><td><b>pomnožná</b></td><td>dveře, záda, housle, Hradčany, narozeniny</td><td>Mají <mark>jen tvary množného čísla</mark>, i když jde o jednu věc (ve dveřích, s houslemi). Číslo určujeme <b>vždy množné</b>: Lehl si na záda (mn. č.).</td></tr>
+   <tr><td><b>hromadná</b></td><td>zrní, loďstvo, obyvatelstvo, hmyz, prádlo</td><td>Mají <mark>jen tvar jednotného čísla</mark>, ale znamenají hodně věcí stejného druhu (o hmyzu, s loďstvem). Číslo určujeme <b>vždy jednotné</b>: Slepice zobaly zrní (j. č.).</td></tr>
+   <tr><td><b>látková</b></td><td>voda, dřevo, káva, sůl, mýdlo</td><td>Označují <mark>samotnou látku</mark> bez ohledu na množství (kapka i plná sklenice vody). V množném čísle mění význam: dvě kávy = dva šálky.</td></tr></table></div>
+   <div class="warn"><b>Chyby ze sešitu (str. 14)</b>dělnictvo a papír nejsou pomnožná · varhany nejsou hromadné · rákosí, obilí, svalstvo nejsou látková · neštovice jsou pomnožné</div>
+   <div class="tip"><b>Tři testy</b>1. Dá se říct <i>jedny ___</i>? → pomnožné (jedny dveře, jedny varhany).<br>2. Končí na <b>-í</b> nebo <b>-stvo/-ctvo</b> a znamená skupinu? → hromadné.<br>3. Je to látka, kterou můžu dělit? → látkové.</div>
+   <h3>Pomnožná počítáme jinak</h3><p>jedny, dvoje, troje, čtvery, patery: <b>dvoje kalhoty</b>, <b>troje dveře</b>.</p>
+   <h3>Hromadné × obyčejné množné číslo</h3><p>listí × listy · kamení × kameny · peří × pera · vojsko × vojáci · nádobí × nádoby</p>`},
+  {nazev:'Vzory',html:`<div class="tw"><table><tr><th>Rod</th><th>tvrdé</th><th>měkké</th></tr>
+   <tr><td>mužský životný</td><td>pán, předseda</td><td>muž, soudce</td></tr><tr><td>mužský neživotný</td><td>hrad</td><td>stroj</td></tr>
+   <tr><td>ženský</td><td>žena</td><td>růže, píseň, kost</td></tr><tr><td>střední</td><td>město</td><td>moře, kuře, stavení</td></tr></table></div>
+   <ol class="steps"><li>Urči rod (ten, ta, to; životný = lidé a zvířata).</li><li>Podívej se na konec slova v 1. pádě.</li><li>Když váháš, zkus 2. pád: bez písn<b>ě</b> × bez kost<b>i</b>.</li></ol>
+   <div class="tip"><b>Fígle</b>na <b>-ec</b> → muž (poslanec, chlapec) · na <b>-ce</b> → soudce (obhájce, správce) · mužský na <b>-a</b> → předseda (husita, starosta) · na <b>-ost</b> a slova řeč, věc → kost · na <b>-e/-ě</b> u mláďat → kuře (kotě, hříbě) · na <b>-í</b> → stavení</div>`},
+  {nazev:'Tvary a koncovky',html:`<h3>Vzory pán a muž</h3><ul><li>Vlastní jména osob mají ve 3. a 6. pádě <mark>-ovi</mark>: Milanovi, o Pavlovi.</li><li>Ve spojení má -ovi obvykle jen poslední jméno: <i>o Miloši Macourkovi, k řediteli Janu Dolejšovi</i>.</li><li>Slova na -h, -ch, -k mají v 6. pádě mn. č. <mark>-ích</mark>: o vojácích, o hoších, v mracích.</li></ul>
+   <h3>Vzor předseda</h3><ul><li>6. pád j. č. jen <mark>-ovi</mark>: o hokejistovi Jirkovi Hrdinovi.</li><li>Na -ista, -ita v 1. pádě mn. č. <mark>-é</mark>: hokejisté, husité. (hokejisti je hovorové)</li></ul>
+   <h3>Vzor soudce</h3><p>5. pád = 1. pád: <i>pane správce! pane zástupce!</i> Pozor, vzor muž na -ec: <i>otče, letče, chlapče</i>.</p>
+   <h3>Příjmení</h3><ul><li>na -o (Okýnko) jako pán, ale 5. pád = 1. pád: pane Okýnko!</li><li>Kníže, Hrabě jako soudce (bez Knížete i Kníže).</li><li>Černý jako mladý, Hořejší jako jarní.</li><li>Petrů zůstává nesklonné (nebo pana Petra, panu Petrovi).</li></ul>
+   <h3>Místní pomnožná jména</h3><ul><li>na -y, -any (Poděbrady, Rokycany) jako hrad, 2. pád <mark>bez koncovky</mark>: z Poděbrad, z Rokycan</li><li>na -ky (Benátky, Čechy) jako žena</li><li>na -e, -ice (Dejvice, Vršovice) jako růže: v Dejvicích</li></ul>
+   <h3>Shoda přísudku</h3><p>psi štěkal<b>i</b> (m. živ.) · hrady stál<b>y</b> (m. neživ.) · lodě plul<b>y</b> (ž.) · města stál<b>a</b> (stř.)</p>`},
+  {nazev:'Odchylky',html:`<h3>Části těla</h3><div class="tw"><table><tr><th>Pád</th><th>ruce, nohy</th><th>oči, uši</th><th>kolena, ramena</th></tr>
+   <tr><td>2.</td><td>rukou, nohou</td><td>očí, uší</td><td>kolenou, ramenou</td></tr><tr><td>6.</td><td>o rukou i rukách</td><td>o očích, uších</td><td>o kolenou i kolenech</td></tr><tr><td>7.</td><td><mark>rukama, nohama</mark></td><td><mark>očima, ušima</mark></td><td><mark>koleny, rameny</mark></td></tr></table></div>
+   <p>Taky zdrobněliny a přídavná jména: <i>s modrýma očkama, se zlatýma rukama, mezi čtyřma očima</i>.</p>
+   <div class="warn"><b>Chyták</b>Ucho u hrnce a oko u sítě nejsou části těla → pravidelně: <b>s uchy, velká oka, s oky</b>.</div>
+   <h3>Píseň × kost</h3><ul><li>Podle <b>kost</b>: všechna na -ost, řeč, věc. Podle 2. pádu taky myš, noc, nemoc (bez myši, noci).</li><li>Ve 3. a 6. pádě mn. č. mají často tvary podle píseň: myším, o myších, o nemocích (i nemocech). 7. pád: myšmi, nocemi.</li><li>Podle <b>píseň</b>: na měkké souhlásky (stráž, tvář, dlaň, báseň).</li></ul>
+   <h3>Krácení samohlásky</h3><p>mráz – mrazu · vítr – větru · kámen – kamene · rána – ranou · brána – bran · skála – skal · práce – prací, pracemi · chvíle – chvil · dílo – děl · záda – zad</p>
+   <h3>Nesklonná slova</h3><p>V každém pádě stejně: kiwi, menu, iglú, latté, kupé, ragú, smoothie, Peru. (Avokádo a espresso se skloňují.)</p>`}
+,
+  {nazev:'💡 Jak na to',html:`<div class="howto">
+   <h3>Jak určit pád</h3><ol class="steps"><li>Najdi slovo, ke kterému podstatné jméno patří (sloveso nebo předložku).</li><li>Zeptej se pádovou otázkou: <i>upekla (koho, co?) koláče</i> → 4. pád.</li><li>Když jsou dvě otázky stejné (koho? je 2. i 4. pád), zkus druhou: <i>bez (čeho?)</i> → 2. pád, <i>vidím (co?)</i> → 4. pád.</li></ol>
+   <h3>Jak určit rod</h3><ol class="steps"><li>Převeď slovo do 1. pádu jednotného čísla: <i>klouby → kloub</i>.</li><li>Řekni před něj <b>ten / ta / to</b>: ten kloub, ta céva, to koleno.</li><li>Ten + člověk nebo zvíře = mužský životný · ten + věc = mužský neživotný · ta = ženský · to = střední.</li></ol>
+   <div class="warn"><b>Chyták z pracovního listu</b>oko a ucho jsou střední (to oko), ale <b>oči a uši</b> v množném čísle jsou rodu <b>ženského</b>: ty krásné oči byly. Šlachy → ta šlacha → ženský.</div>
+   <h3>Jak poznat pomnožné jméno</h3><p>Zkus říct <b>jeden / jedna / jedno</b>. Jeden zub, jedna plíce → mají jednotné číslo, nejsou pomnožné. <b>Jedna játra</b>, jedny dveře se neřekne → játra a dveře jsou pomnožné.</p>
+   <h3>Jak určit vzor</h3><ol class="steps"><li>Urči rod.</li><li>Podívej se na konec slova v 1. pádě a porovnej se vzory toho rodu.</li><li>Když váháš, řekni 2. pád: bez hrad<b>u</b> × bez stroj<b>e</b>, bez písn<b>ě</b> × bez kost<b>i</b>.</li></ol>
+   <h3>6. pád množného čísla</h3><p>Zeptej se <b>o kom? o čem?</b> a nech slovo v množném čísle: o cévách, o loktech, o uších, o kyčlích, o ledvinách.</p>
+   <h3>Konkrétní × abstraktní</h3><p>Dá se na to sáhnout nebo to nakreslit? → konkrétní. Vlastnost, činnost, pocit, vztah → abstraktní (úmysl, radost, běh).</p>
+   </div>`}
+ ],
+ tahak:`<div class="sh"><b>Kategorie</b><p>rod · číslo · pád · vzor</p></div>
+ <div class="sh"><b>Konkrétní × abstraktní</b><p>sáhnu na to → konkrétní (i drak, cukr)</p><p>vlastnost, činnost, vztah → abstraktní</p></div>
+ <div class="sh"><b>Pomnožná</b><p>jen mn. č.: dveře, varhany, neštovice · <mark>jedny, dvoje</mark></p></div>
+ <div class="sh"><b>Hromadná</b><p><mark>-í, -stvo, -ctvo</mark>: listí, obilí, dělnictvo · vždy j. č.</p></div>
+ <div class="sh"><b>Látková</b><p>papír, voda, sůl · dvě kávy = šálky</p></div>
+ <div class="sh"><b>Vzory</b><p>pán předseda muž soudce · hrad stroj</p><p>žena růže píseň kost · město moře kuře stavení</p></div>
+ <div class="sh"><b>Koncovky</b><p>Petrovi · hokejisté · o vojácích · pane správce · otče</p><p>z Poděbrad · v Dejvicích</p></div>
+ <div class="sh"><b>Odchylky</b><p><mark>očima, rukama, nohama</mark> · koleny · na kolenou</p><p>s uchy (taška) · myšmi · pracemi · děl</p></div>`
+};
+}
+</script>
+<script src="hra.js"></script>
+<script src="tema.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

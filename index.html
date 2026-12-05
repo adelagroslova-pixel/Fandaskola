@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Fandova škola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="herni.css">
+<style>
+.topic{display:block;width:calc(100% - 6px);text-align:left;cursor:pointer;margin:0 3px 16px;padding:14px 16px;color:var(--ink);background:var(--panel);
+ border:4px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:0 0 0 3px var(--edge);text-decoration:none;position:relative}
+.topic:before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--tc)}
+.topic>*{margin-left:10px}
+.topic b{display:block;font:700 21px/1.2 var(--px)}
+.topic p{margin:4px 0 10px;color:var(--mute);font-size:16px}
+.topic .pr{display:flex;justify-content:space-between;gap:8px;font:700 13px var(--px);color:var(--mute);margin-top:6px}
+.topic .when{display:inline-block;font:700 13px var(--px);background:#3a3a40;color:#fff;padding:2px 8px;margin-bottom:6px}
+.topic .when.soon{background:var(--red)}
+.topic .xpbar{height:12px}
+.empty{margin:0 3px 16px;padding:16px;border:3px dashed #6b6b6b;color:#cfcfd6}
+.player{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.player .lv{font:700 44px/1 var(--px);color:var(--xp);text-shadow:3px 3px 0 #000}
+.player p{margin:0;color:var(--ink)}
+.sg{display:grid;gap:10px;max-width:420px}.sg label{display:grid;gap:4px;font:700 15px var(--px)}
+.sg input{font:16px var(--tx);padding:12px;min-height:48px;border:3px solid;border-color:#555 #eee #eee #555;background:#fff;color:var(--ink);border-radius:0}
+.msg{font:700 14px var(--px);color:var(--ok);min-height:1.4em;margin-top:8px}
+#syncBox .lead{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+ <h1 class="ttl">⛏ Fandova škola<small>Vyber předmět. Každý den jedna výprava.</small></h1>
+ <div class="hud" data-hud></div>
+ <nav class="tabs" id="tabs" aria-label="Předměty"></nav>
+</div></div>
+<main>
+ <div id="list"></div>
+
+ <div class="panel" id="hrac"></div>
+
+ <div class="panel"><h3>Synchronizace</h3><div id="syncBox"></div></div>
+
+ <div class="panel"><h3>Záloha všeho</h3>
+  <p class="lead">Pokrok, krystaly, level i poznámky ze všech předmětů. Jednou za čas zkopíruj a ulož do Poznámek.</p>
+  <div class="row"><button class="btn" id="bkCopy" type="button">Zkopírovat zálohu</button><button class="btn" id="bkShow" type="button">Obnovit ze zálohy</button></div>
+  <div id="bkBox" hidden><textarea id="bkText" placeholder="Sem vlož zálohu (začíná FANDA1:)"></textarea><div class="row"><button class="btn go" id="bkLoad" type="button">Obnovit</button></div></div>
+  <p class="msg" id="bkMsg" aria-live="polite"></p>
+ </div>
+</main>
+<script src="hra.js"></script>
+<script>
+{
+// Nový předmět, téma nebo písemka = nový řádek tady (+ nový soubor tématu).
+// datum = den písemky (RRRR-MM-DD), kdy = text u starších písemek bez přesného data.
+const SUBJECTS=[
+ {id:'aj',name:'Angličtina',color:'#d64541',topics:[
+  {link:'https://velvety-hamster-aab744.netlify.app/',title:'Angličtina každý den',desc:'Harmonize 1 – slovíčka, gramatika, poslech a zkušební písemka. Opakuje se pořád dokola, proto je celá v jednom.'}
+ ]},
+ {id:'cj',name:'Čeština',color:'#3f86c9',topics:[
+  {file:'cestina-podstatna-jmena.html',title:'Podstatná jména',desc:'mluvnické kategorie, konkrétní × abstraktní, pomnožná, hromadná, látková, skloňování',datum:'2026-12-11'}
+ ]},
+ {id:'pr',name:'Přírodopis',color:'#2f8b43',topics:[
+  {file:'prirodopis-viry-bakterie.html',title:'Viry, bakterie, sinice, řasy',desc:'stavba, nemoci, vodní květ, zelené řasy, srovnávací tabulky',kdy:'listopad',ord:3},
+  {file:'prirodopis-bunka.html',title:'Buňka',desc:'popis rostlinné a živočišné buňky, co dělá organela',kdy:'listopad',ord:2},
+  {file:'prirodopis-planeta-zeme.html',title:'Planeta Země a život na Zemi',desc:'vznik Země a života, projevy a podmínky života, vztahy, mikroskop',kdy:'září',ord:1}
+ ]},
+ {id:'ma',name:'Matematika',color:'#2456a6',topics:[
+  {file:'matematika-diktat.html',title:'Matematický diktát',desc:'slovo → znak, závorky, pořadí výpočtu',kdy:'září',ord:1}
+ ]},
+ {id:'ze',name:'Zeměpis',color:'#b8742a',topics:[]}
+];
+// Speciální záložky jen na jednu písemku (třeba pololetka): {id:'pol',name:'Pololetka',color:'#c99a1d',topics:[…]}
+const SPECIAL=[];
+
+const H=window.HRA;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function pl(n,a,b,c){return n===1?a:n>=2&&n<=4?b:c}
+function dnum(iso){return H.today(new Date(iso+'T12:00:00'))}
+function dtxt(iso){const d=new Date(iso+'T12:00:00');return ['ne','po','út','st','čt','pá','so'][d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.'}
+const ALL=SUBJECTS.concat(SPECIAL);
+const upcoming=()=>ALL.flatMap(s=>s.topics.map(t=>Object.assign({sub:s},t))).filter(t=>t.datum&&dnum(t.datum)>=H.today()).sort((a,b)=>a.datum<b.datum?-1:1);
+const TABS=[{id:'pisemky',name:'⏰ Písemky',color:'#c99a1d'}].concat(SPECIAL,SUBJECTS);
+let tab=localStorage.getItem('f-hubtab')||(upcoming().length?'pisemky':'aj');
+if(!TABS.some(t=>t.id===tab))tab='pisemky';
+
+function card(t,sub){
+ const c=sub.color;
+ if(t.link)return `<a class="topic" style="--tc:${c}" href="${esc(t.link)}"><b>${esc(t.title)} ↗</b><p>${esc(t.desc)}</p><span class="note" style="color:var(--mute)">Otevře se samostatná aplikace se svým vlastním pokrokem.</span></a>`;
+ const p=load('hub:'+t.file.replace(/\.html$/,'')),pct=p&&p.pct||0;
+ let when='';
+ if(t.datum){const d=dnum(t.datum)-H.today();when=`<span class="when${d>=0&&d<=3?' soon':''}">${d>1?'písemka za '+d+' dní · '+dtxt(t.datum):d===1?'písemka zítra!':d===0?'písemka dnes!':'psalo se '+dtxt(t.datum)}</span>`}
+ else if(t.kdy)when=`<span class="when">psalo se: ${esc(t.kdy)}</span>`;
+ return `<button class="topic" style="--tc:${c}" data-file="${esc(t.file)}">${when}<b>${esc(t.title)}</b><p>${esc(t.desc)}</p><div class="xpbar"><i style="width:${pct}%"></i></div><div class="pr"><span>${p?esc(p.txt):'zatím nezačato'}</span><span>${pct} %</span></div></button>`;
+}
+function draw(){
+ document.getElementById('tabs').innerHTML=TABS.map(t=>`<button type="button" data-tab="${t.id}"${t.id===tab?' aria-current="page"':''} style="--c:${t.color}">${esc(t.name)}</button>`).join('');
+ const L=document.getElementById('list');
+ if(tab==='pisemky'){
+  const up=upcoming();
+  L.innerHTML=`<h2 style="margin:0 3px 12px">Nejbližší písemky</h2>`+(up.length?up.map(t=>card(t,t.sub)).join(''):'<div class="empty">Teď žádná písemka nečeká. Pošli mamce, co se bude psát, a objeví se tady.</div>')+
+   `<p class="lead" style="margin:4px 3px">Angličtinu procvičuj každý den, i když se zrovna nepíše.</p>`+card(SUBJECTS[0].topics[0],SUBJECTS[0]);
+ }else{
+  const s=TABS.find(t=>t.id===tab),ts=s.topics.slice().sort((a,b)=>(b.datum||'')+(b.ord||0)>(a.datum||'')+(a.ord||0)?1:-1);
+  L.innerHTML=`<h2 style="margin:0 3px 12px">${esc(s.name)}</h2>`+(ts.length?ts.map(t=>card(t,s)).join(''):'<div class="empty">Zatím tu nic není. Až se bude psát písemka, přibude tady.</div>');
+ }
+ const st=H.state(),lv=H.level(st.xp);
+ document.getElementById('hrac').innerHTML=`<h3>Hráč</h3><div class="player"><div class="lv">${lv}</div><p><b>Level ${lv}</b> · ${st.xp||0} XP<br><span class="gem">${st.gems||0}</span> ${pl(st.gems||0,'krystal','krystaly','krystalů')} · 🔥 ${H.streak()} ${pl(H.streak(),'den','dny','dní')} v řadě</p></div>
+ <p class="note">XP dostaneš za každou správnou odpověď. Krystal za dokončenou denní výpravu a za jedničku nebo dvojku z testu.</p>
+ <div class="row"><button class="btn" id="snd" type="button">${H.soundOn()?'🔊 Zvuk zapnutý':'🔇 Zvuk vypnutý'}</button></div>`;
+ document.getElementById('snd').onclick=()=>{H.setSound(!H.soundOn());draw()};
+ H.render();
+}
+draw();
+window.addEventListener('pageshow',draw);
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;try{localStorage.setItem('f-hubtab',tab)}catch(x){}draw()}});
+document.getElementById('list').addEventListener('click',e=>{const t=e.target.closest('[data-file]');if(t)location.href=t.dataset.file});
+
+const msg=document.getElementById('bkMsg'),txt=document.getElementById('bkText');
+function backup(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(f-|hub:)/.test(k))o[k]=localStorage.getItem(k)}return 'FANDA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+document.getElementById('bkCopy').onclick=async()=>{let s;try{s=backup()}catch(e){msg.textContent='Zálohu se nepodařilo vytvořit.';return}
+ try{await navigator.clipboard.writeText(s);msg.textContent='Záloha je zkopírovaná. Vlož ji do Poznámek.'}
+ catch(e){document.getElementById('bkBox').hidden=false;txt.value=s;txt.select();msg.textContent='Označ text v poli a zkopíruj ho ručně.'}};
+document.getElementById('bkShow').onclick=()=>{const b=document.getElementById('bkBox');b.hidden=!b.hidden;if(!b.hidden){txt.value='';txt.focus()}};
+document.getElementById('bkLoad').onclick=()=>{try{const s=txt.value.trim();if(!s.startsWith('FANDA1:'))throw 0;
+ const o=JSON.parse(decodeURIComponent(escape(atob(s.slice(7)))));Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]));
+ msg.textContent='Hotovo, pokrok je obnovený.';draw()}catch(e){msg.textContent='Tohle nevypadá jako záloha.'}};
+
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

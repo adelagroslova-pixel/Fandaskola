@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Matematický diktát – Fandova škola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="herni.css">
+</head>
+<body>
+<script>
+{
+// TITLE: Matematický diktát
+const A=[["Součet trojnásobku čísla 15 a rozdílu čísel 20 a 8.","3 · 15 + (20 − 8)",57],["Rozdíl dvojnásobku čísla 25 a součtu čísel 12 a 9.","2 · 25 − (12 + 9)",29],["Podíl součtu čísel 28 a 20 a rozdílu čísel 15 a 7.","(28 + 20) : (15 − 7)",6],["Součin rozdílu čísel 17 a 9 a součtu čísel 3 a 2.","(17 − 9) · (3 + 2)",40],["Rozdíl součinu čísel 8 a 6 a podílu čísel 36 a 4.","8 · 6 − 36 : 4",39],["Součet podílu čísel 56 a 7 a součinu čísel 4 a 5.","56 : 7 + 4 · 5",28],["Součin součtu čísel 7 a 5 a rozdílu čísel 11 a 8.","(7 + 5) · (11 − 8)",36],["Podíl rozdílu čísel 60 a 24 a součtu čísel 5 a 4.","(60 − 24) : (5 + 4)",4],["Rozdíl součtu čísel 42 a 18 a trojnásobku čísla 11.","(42 + 18) − 3 · 11",27],["Součet dvojnásobku čísla 19 a podílu čísel 45 a 9.","2 · 19 + 45 : 9",43],["Podíl součinu čísel 9 a 8 a rozdílu čísel 15 a 9.","9 · 8 : (15 − 9)",12],["Součin čísla 6 a součtu čísel 13 a 7.","6 · (13 + 7)",120]];
+const B=[["Číslo 48 zmenšené o součet čísel 15 a 9.","48 − (15 + 9)",24],["Polovina součtu čísel 26 a 38.","(26 + 38) : 2",32],["Třetina rozdílu čísel 50 a 23.","(50 − 23) : 3",9],["Součin čísel 7 a 8 zvětšený o 14.","7 · 8 + 14",70],["Rozdíl čísel 90 a 35 zmenšený pětkrát.","(90 − 35) : 5",11],["Součet čísel 12 a 6 zvětšený čtyřikrát.","(12 + 6) · 4",72],["Dvojnásobek rozdílu čísel 31 a 17.","2 · (31 − 17)",28],["Číslo 100 zmenšené o trojnásobek čísla 18.","100 − 3 · 18",46],["Polovina čísla 64 zvětšená o čtvrtinu čísla 36.","64 : 2 + 36 : 4",41],["Podíl čísla 84 a součtu čísel 5 a 7.","84 : (5 + 7)",7],["Trojnásobek součtu čísel 8 a 9 zmenšený o 11.","3 · (8 + 9) − 11",40],["Součet čísla 25 a podílu čísel 72 a 8.","25 + 72 : 8",34]];
+const C=[["Součet čísla 10 a součinu čísla 3 a rozdílu čísel 14 a 6.","10 + 3 · (14 − 6)",34],["Rozdíl čísla 80 a dvojnásobku součtu čísel 12 a 8.","80 − 2 · (12 + 8)",40],["Podíl součtu čísel 45 a 27 a součinu čísel 3 a 4.","(45 + 27) : (3 · 4)",6],["Součin rozdílu čísel 20 a 13 a podílu čísel 54 a 6.","(20 − 13) · (54 : 6)",63],["Polovina součtu trojnásobku čísla 12 a čísla 14.","(3 · 12 + 14) : 2",25],["Rozdíl součinu čísel 9 a 7 a součtu čísel 18 a 15.","9 · 7 − (18 + 15)",30],["Součet podílu čísel 96 a 8 a rozdílu čísel 30 a 17.","96 : 8 + (30 − 17)",25],["Podíl rozdílu čísel 100 a 28 a rozdílu čísel 17 a 9.","(100 − 28) : (17 − 9)",9]];
+const R=[["(16 + 4) · 3","Součin součtu čísel 16 a 4 a čísla 3.",60],["50 − 6 · 7","Rozdíl čísla 50 a součinu čísel 6 a 7.",8],["(35 − 11) : (2 + 4)","Podíl rozdílu čísel 35 a 11 a součtu čísel 2 a 4.",4],["2 · 13 + 81 : 9","Součet dvojnásobku čísla 13 a podílu čísel 81 a 9.",35]];
+const O=[["2 · 24 + (15 − 7)",56],["3 · 18 − (10 + 6)",38],["(30 + 18) : (12 − 6)",8],["(25 − 9) · (4 + 2)",96],["(2 · 30 − (8 + 4)) : 6",8],["7 · 5 − 24 : 6",31],["48 : 8 + 3 · 6",24],["(9 + 6) · (14 − 5)",135],["(50 − 14) : (4 + 2)",6],["(35 + 17) − 2 · 9",34],["3 · 12 + (20 − 8)",48],["6 · 8 : (10 − 6)",12]];
+const DICT=[['součet','+'],['rozdíl','−'],['součin','·'],['podíl',':'],['dvojnásobek','2 ·'],['trojnásobek','3 ·'],['polovina',': 2'],['třetina',': 3'],['čtvrtina',': 4'],['zvětšit o 5','+ 5'],['zmenšit o 5','− 5'],['zvětšit 5krát','· 5'],['zmenšit 5krát',': 5']];
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function val(e){try{return Function('return ('+e.replace(/−/g,'-').replace(/·/g,'*').replace(/:/g,'/')+')')()}catch(x){return NaN}}
+function join(t){return t.join(' ').replace(/\( /g,'(').replace(/ \)/g,')')}
+// chybné zápisy: bez závorek nebo se závorkou jinde, jen ty, které dají jiný výsledek
+function wrong(expr){
+ const toks=expr.match(/\d+|[+−·:()]/g),flat=toks.filter(t=>t!=='('&&t!==')'),good=val(expr),out=new Set([join(flat)]);
+ for(let i=0;i<flat.length-2;i+=2)for(let j=i+2;j<flat.length;j+=2){if(i===0&&j===flat.length-1)continue;const a=flat.slice();a.splice(j+1,0,')');a.splice(i,0,'(');out.add(join(a))}
+ return shuf([...out].filter(v=>v!==expr&&Math.abs(val(v)-good)>1e-9)).slice(0,3);
+}
+const U=[];
+[[A,0],[B,1],[C,2]].forEach(([L,s])=>L.forEach(([t,e,r])=>{
+ const w=wrong(e);if(w.length)U.push(['v',s,'Zapiš výraz: <i>'+t+'</i>',e,w,'Výsledek: '+r+'. Nejdřív závorky, pak násobení a dělení, nakonec sčítání a odčítání.']);
+ U.push(['p',s,'Kolik vyjde? <i>'+t+'</i>',[String(r)],e+' = '+r]);
+}));
+R.forEach(([e,t,r])=>U.push(['v',3,'Jak se čte výraz <b>'+e+'</b>?',t,shuf(A.concat(B).map(x=>x[0])).slice(0,2).concat(R.filter(x=>x[1]!==t).map(x=>x[1]).slice(0,1))]));
+DICT.forEach(([w,z])=>U.push(['v',4,'Jaký znak patří ke slovu <b>'+w+'</b>?',z,shuf(DICT.filter(d=>d[1]!==z).map(d=>d[1])).slice(0,3)]));
+O.forEach(([e,r])=>U.push(['p',5,'Vypočítej: <b>'+e+'</b>',[String(r)],e+' = '+r]));
+window.TEMA={
+ id:'ma-diktat',soubor:'matematika-diktat',predmet:'Matematika',nazev:'Matematický diktát',kdy:'procvičování ze září',barva:'#2456a6',
+ zdroj:'Převedeno z pracovních listů Matematický diktát (6. třída).',
+ skupiny:['Základ','Nová slova','Pro pokročilé','Čtení výrazů','Slovníček','Diktát ze školy'],
+ ulohy:U,
+ karticky:DICT.map(d=>[d[0],d[1],4]).concat([['Pořadí výpočtu','1. závorky · 2. násobení a dělení · 3. sčítání a odčítání',0],['Hlavní trik','Slovo v 1. pádě (součet, rozdíl…) je hlavní operace – počítá se nakonec. Slova ve 2. pádě jsou části.',0]]),
+ prehled:`<h2>Jak na matematický diktát</h2><div class="tip"><b>Hlavní trik – poslouchej pády</b>Slovo v 1. pádě (<i>součet, rozdíl, podíl</i>) je hlavní operace – počítá se až nakonec. Slova ve 2. pádě (<i>součtu, rozdílu, dvojnásobku</i>) jsou jen části.</div>
+ <ol class="steps"><li><b>Najdi první slovo.</b> To je hlavní znaménko uprostřed výrazu.</li><li><b>Rozděl zbytek na dvě části.</b> Hledej spojku „a“, za kterou začíná druhá část.</li><li><b>Zapiš obě části a přidej závorky</b>, kde by se jinak počítalo ve špatném pořadí.</li></ol>
+ <div class="ex"><div><b>Součet</b> dvojnásobku čísla 24 a rozdílu čísel 15 a 7 → <b>2 · 24 + (15 − 7)</b></div><div><b>Podíl</b> součtu čísel 30 a 18 a rozdílu čísel 12 a 6 → <b>(30 + 18) : (12 − 6)</b></div></div>
+ <h3>Kdy musí být závorka</h3><p>Když část obsahuje + nebo − a hlavní operace je · nebo : → (17 − 9) · (3 + 2). Taky když je složená část až druhá za − nebo : → 48 − (15 + 9). Závorka navíc chybou není.</p>`,
+ vypisky:[{nazev:'Slovníček',html:`<div class="tw"><table><tr><th>Slovo</th><th>Znak</th></tr>${DICT.map(d=>`<tr><td>${d[0]}</td><td><b>${d[1]}</b></td></tr>`).join('')}</table></div>`}],
+ tahak:`<div class="sh"><b>Slovníček</b><p>součet + · rozdíl − · součin · · podíl :</p><p>dvojnásobek 2 · · polovina : 2 · zvětšit o 5 + 5 · zvětšit 5krát · 5</p></div><div class="sh"><b>Trik</b><p>1. pád = hlavní operace, počítá se <mark>nakonec</mark></p></div><div class="sh"><b>Pořadí</b><p>závorky → · a : → + a −</p></div>`
+};
+
+}
+</script>
+<script src="hra.js"></script>
+<script src="tema.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

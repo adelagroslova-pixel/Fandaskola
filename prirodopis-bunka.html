@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Buňka – Fandova škola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="herni.css">
+<style>
+svg.cell{display:block;width:100%;height:auto;max-height:300px;background:#fff}
+.q svg.cell{max-height:230px;border:2px solid #d9cba3;margin-bottom:6px}
+.cell .wall{fill:none;stroke:#2a3140;stroke-width:6}.cell .memb{fill:none;stroke:#2a3140;stroke-width:1.6}
+.cell .vac{fill:#f7a8b4;stroke:#d9534f;stroke-width:1.4}.cell .nuc{fill:#f4e76a;stroke:#a89700;stroke-width:1.4}.cell .nucl{fill:#a89700;opacity:.6}
+.cell .chl{fill:#8fd19a;stroke:#2f8b43;stroke-width:1.4}.cell .chl-in{stroke:#2f8b43;stroke-width:1.6}
+.cell .mit{fill:#f9d7e1;stroke:#c2407a;stroke-width:1.4}.cell .mit-in{fill:none;stroke:#c2407a;stroke-width:1.3}
+.cell .er{fill:none;stroke:#6b7486;stroke-width:1.8}.cell .rib{fill:#6b7486}.cell .gol{fill:none;stroke:#2f6fd6;stroke-width:3.2;stroke-linecap:round}
+.cell .leader{stroke:#2a3140;stroke-width:1.2}.cell .dot{fill:#2a3140}
+.cell .pin circle{fill:#fff;stroke:#2a3140;stroke-width:2}.cell .pin text{fill:#1c2333;font:700 15px "Pixelify Sans",monospace;text-anchor:middle;dominant-baseline:central}
+.cell .pin.hot circle{fill:#f6c744;stroke:#000;stroke-width:3}
+</style>
+</head>
+<body>
+<script>
+{
+// TITLE: Buňka
+const CELLS={
+ plant:{name:'Rostlinná buňka',view:'165 62 430 290',pins:[[1,'buněčná stěna',188,100,220,100],[2,'vakuola',188,150,268,150],[3,'plazmatická membrána',188,205,232,205],[4,'chloroplast',188,255,244,250],[5,'mitochondrie',188,310,312,300],[6,'cytoplazma',572,135,430,140],[7,'jádro',572,200,482,200],[8,'endoplazmatické retikulum',572,270,515,266],[9,'Golgiho komplex',572,330,440,302]],
+  shapes:'<rect class="wall" x="220" y="72" width="320" height="272" rx="16"/><rect class="memb" x="232" y="84" width="296" height="248" rx="10"/><ellipse class="vac" cx="330" cy="150" rx="80" ry="45"/><circle class="nuc" cx="440" cy="200" r="42"/><circle class="nucl" cx="450" cy="190" r="9"/><ellipse class="chl" cx="272" cy="250" rx="28" ry="13"/><line class="chl-in" x1="256" y1="246" x2="288" y2="246"/><line class="chl-in" x1="256" y1="254" x2="288" y2="254"/><ellipse class="chl" cx="480" cy="112" rx="26" ry="12"/><line class="chl-in" x1="466" y1="108" x2="494" y2="108"/><line class="chl-in" x1="466" y1="116" x2="494" y2="116"/><ellipse class="mit" cx="340" cy="300" rx="28" ry="13"/><path class="mit-in" d="M318 300l5.5 -6l5.5 12l5.5 -12l5.5 12l5.5 -12l5.5 12l5.5 -12l5.5 6"/><path class="er" d="M455 254q15 -6 30 0t30 0"/><path class="er" d="M455 266q15 -6 30 0t30 0"/><path class="er" d="M455 278q15 -6 30 0t30 0"/><path class="er" d="M455 290q15 -6 30 0t30 0"/>'+[[462,251],[478,252],[494,263],[470,264],[486,276],[502,275],[464,288],[496,289]].map(p=>`<circle class="rib" cx="${p[0]}" cy="${p[1]}" r="2.2"/>`).join('')+'<path class="gol" d="M395 292q22.5 -10 45 0"/><path class="gol" d="M395 302q22.5 -10 45 0"/><path class="gol" d="M395 312q22.5 -10 45 0"/><path class="gol" d="M395 322q22.5 -10 45 0"/>'},
+ animal:{name:'Živočišná buňka',view:'165 72 430 266',pins:[[1,'plazmatická membrána',188,115,250,125],[2,'mitochondrie',188,165,255,150],[3,'cytoplazma',188,240,290,230],[4,'jádro',572,170,435,205],[5,'Golgiho komplex',572,235,510,235],[6,'endoplazmatické retikulum',572,300,435,280]],
+  shapes:'<ellipse class="memb" cx="380" cy="205" rx="170" ry="125" style="stroke-width:2.2"/><circle class="nuc" cx="390" cy="205" r="45"/><circle class="nucl" cx="400" cy="195" r="10"/><ellipse class="mit" cx="285" cy="150" rx="30" ry="14"/><path class="mit-in" d="M262 150l5.75 -6l5.75 12l5.75 -12l5.75 12l5.75 -12l5.75 12l5.75 -12l5.75 6"/><ellipse class="mit" cx="480" cy="145" rx="28" ry="13"/><path class="mit-in" d="M458 145l5.5 -6l5.5 12l5.5 -12l5.5 12l5.5 -12l5.5 12l5.5 -12l5.5 6"/><path class="gol" d="M465 215q22.5 -10 45 0"/><path class="gol" d="M465 225q22.5 -10 45 0"/><path class="gol" d="M465 235q22.5 -10 45 0"/><path class="gol" d="M465 245q22.5 -10 45 0"/><path class="er" d="M345 268q15 -6 30 0t30 0t30 0"/><path class="er" d="M345 280q15 -6 30 0t30 0t30 0"/><path class="er" d="M345 292q15 -6 30 0t30 0t30 0"/>'+[[352,265],[368,266],[384,265],[400,266],[416,265],[360,278],[392,278],[424,278],[352,290],[384,290],[416,290]].map(p=>`<circle class="rib" cx="${p[0]}" cy="${p[1]}" r="2.2"/>`).join('')}
+};
+function cellSvg(k,mark){const c=CELLS[k];
+ return `<svg class="cell" viewBox="${c.view}" role="img" aria-label="${c.name} s očíslovanými částmi">${c.shapes}${c.pins.map(([n,,cx,cy,tx,ty])=>{const dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1;
+  return `<line class="leader" x1="${cx+dx/d*16}" y1="${cy+dy/d*16}" x2="${tx}" y2="${ty}"/><circle class="dot" cx="${tx}" cy="${ty}" r="2.6"/><g class="pin${n===mark?' hot':''}"><circle cx="${cx}" cy="${cy}" r="16"/><text x="${cx}" y="${cy}">${n}</text></g>`}).join('')}</svg>`}
+const FUNCS=[
+ ['jádro','Řídí všechny životní děje v buňce. Jsou v něm chromozómy, které přenášejí dědičné vlastnosti.'],
+ ['plazmatická membrána','Je polopropustná a zajišťuje výměnu látek mezi buňkou a okolím.'],
+ ['buněčná stěna','Pevný obal, který dává rostlinné buňce stálý tvar.'],
+ ['cytoplazma','Polotekutá hmota, která vyplňuje vnitřek buňky. Plavou v ní organely.'],
+ ['mitochondrie','Probíhá v nich buněčné dýchání – buňka v nich získává energii.'],
+ ['chloroplasty','Obsahují zelené barvivo chlorofyl a probíhá v nich fotosyntéza.'],
+ ['endoplazmatické retikulum','Soustava kanálků a váčků, která propojuje jádro s plazmatickou membránou.'],
+ ['Golgiho komplex','Upravuje a třídí látky, třeba bílkoviny, a pomáhá je dostat z buňky ven.'],
+ ['vakuola','Dutina s buněčnou šťávou, ve které se ukládají zásobní a odpadní látky.']];
+const SORT=[['jádro',2,'Jádro řídí buňku – má ho rostlinná i živočišná buňka.'],['plazmatická membrána',2,'Membránu má každá buňka, hlídá výměnu látek.'],['cytoplazma',2,'Cytoplazma vyplňuje vnitřek každé buňky.'],['mitochondrie',2,'Energii potřebuje každá buňka, proto mají mitochondrie obě.'],['endoplazmatické retikulum',2,'Retikulum mají obě buňky.'],['Golgiho komplex',2,'Golgiho komplex mají obě buňky.'],['buněčná stěna',0,'Stěnu má jen rostlinná buňka. Živočišná má jen tenkou membránu.'],['chloroplasty',0,'Fotosyntézu dělají jen rostliny.'],['velká vakuola',0,'Velkou vakuolu má rostlinná buňka.']];
+function pickN(a,n){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+const U=[];
+['plant','animal'].forEach(k=>{const names=CELLS[k].pins.map(p=>p[1]);CELLS[k].pins.forEach(([n,nm])=>U.push(['v',0,`${cellSvg(k,n)}<br>${CELLS[k].name}: co je číslo <b>${n}</b>?`,nm,pickN(names.filter(x=>x!==nm),3)]))});
+FUNCS.forEach(([nm,f])=>{const names=FUNCS.map(x=>x[0]).filter(x=>x!==nm);U.push(['v',1,f+' Která část buňky to je?',nm,pickN(names,3)])});
+FUNCS.forEach(([nm,f])=>{const other=FUNCS.filter(x=>x[0]!==nm).map(x=>x[1]);U.push(['v',1,`Co dělá <b>${nm}</b>?`,f,pickN(other,2)])});
+const legend=(k,id)=>`<ul class="legend" id="${id}">${CELLS[k].pins.map(([n,nm])=>`<li><span class="no">${n}</span><span class="nm">${nm}</span></li>`).join('')}</ul><div class="row"><button class="btn" type="button" data-legend="${id}">Zakrýt názvy</button></div>`;
+window.TEMA={
+ id:'pr-bunka',soubor:'prirodopis-bunka',predmet:'Přírodopis',nazev:'Buňka',kdy:'test v listopadu',barva:'#2f8b43',
+ zdroj:'Převedeno z procvičování k testu z přírodopisu (listopad 2026).',
+ skupiny:['Popis obrázku','Co dělá organela','Rostlinná × živočišná'],
+ ulohy:U,
+ trideni:[{s:2,q:'má ji rostlinná, živočišná, nebo obě buňky?',m:['jen rostlinná','jen živočišná','obě buňky'],w:SORT}],
+ karticky:FUNCS.map(f=>[f[0],f[1],1]).concat(SORT.map(s=>[`Kdo má: ${s[0]}?`,['jen rostlinná buňka','jen živočišná buňka','obě buňky'][s[1]]+'. '+s[2],2])),
+ prehled:`<h2>V kostce</h2><p>Rostlinná buňka má navíc <mark>buněčnou stěnu, chloroplasty a velkou vakuolu</mark>. Všechno ostatní mají obě.</p>
+ <div class="tw"><table><tr><th>Část</th><th>Co dělá</th></tr>${FUNCS.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td></tr>`).join('')}</table></div>`,
+ vypisky:[
+  {nazev:'Rostlinná buňka',html:`<div class="fig">${cellSvg('plant')}</div>${legend('plant','lgP')}<p class="note" style="color:#7a6a45">Zakryj názvy a zkoušej se. Klepnutím na políčko název ukážeš.</p>`},
+  {nazev:'Živočišná buňka',html:`<div class="fig">${cellSvg('animal')}</div>${legend('animal','lgA')}`},
+  {nazev:'Co dělá organela',html:`<div class="tw"><table><tr><th>Část</th><th>Co dělá</th></tr>${FUNCS.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td></tr>`).join('')}</table></div>`},
+  {nazev:'Rostlinná × živočišná',html:`<div class="tw"><table><tr><th>Část</th><th>Kdo ji má</th></tr>${SORT.map(s=>`<tr><td><b>${s[0]}</b></td><td>${['jen rostlinná','jen živočišná','obě buňky'][s[1]]}</td></tr>`).join('')}</table></div><div class="tip"><b>Pomůcka</b>Rostlina má navíc stěnu, chloroplasty a velkou vakuolu – SCV: Stěna, Chloroplasty, Vakuola.</div>`}
+ ],
+ tahak:`<div class="sh"><b>Obě buňky</b><p>jádro · membrána · cytoplazma · mitochondrie · retikulum · Golgiho komplex</p></div><div class="sh"><b>Jen rostlinná</b><p><mark>stěna · chloroplasty · velká vakuola</mark></p></div><div class="sh"><b>Funkce</b><p>jádro řídí · membrána výměna látek · mitochondrie energie</p><p>chloroplasty fotosyntéza · vakuola zásoby a odpad</p></div>`
+};
+
+}
+</script>
+<script src="hra.js"></script>
+<script src="tema.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>
