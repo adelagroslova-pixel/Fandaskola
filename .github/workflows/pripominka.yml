@@ -1,0 +1,117 @@
+# Připomínka: v 17:00 a v 19:30 (pražského času) zkontroluje Fandovy dnešní úkoly:
+# jedno kolo angličtiny (každý den) a výpravu na nejbližší písemku (když nějaká čeká).
+# Když něco chybí, pošle upozornění přes aplikaci ntfy.
+# Potřebné tajné údaje (Settings → Secrets and variables → Actions):
+#   FANDA_EMAIL, FANDA_HESLO  – Fandův účet do aplikace (stejný jako v synchronizaci)
+#   NTFY_FANDA                – název kanálu, který má Fanda v aplikaci ntfy
+#   NTFY_MAMA                 – (nepovinné) kanál pro mamku
+name: Připomínka výpravy
+on:
+  schedule:
+    # GitHub počítá v UTC: obě varianty kvůli zimnímu a letnímu času, skript si vybere správnou
+    - cron: '0 15 * * *'
+    - cron: '0 16 * * *'
+    - cron: '30 17 * * *'
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+    inputs:
+      zkouska:
+        description: 'Poslat zkušební upozornění hned (ano/ne)'
+        default: 'ano'
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zkontrolovat výpravu
+        env:
+          FANDA_EMAIL: ${{ secrets.FANDA_EMAIL }}
+          FANDA_HESLO: ${{ secrets.FANDA_HESLO }}
+          NTFY_FANDA: ${{ secrets.NTFY_FANDA }}
+          NTFY_MAMA: ${{ secrets.NTFY_MAMA }}
+          ZKOUSKA: ${{ github.event.inputs.zkouska }}
+          UDALOST: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.request
+          from datetime import datetime, date
+          from zoneinfo import ZoneInfo
+          API_KEY = 'AIzaSyC74Gp0b2qgmVPt8wVVc7NfKLywn551xzE'
+          PROJEKT = 'danskola-e8355'
+          APP = 'https://adelagroslova-pixel.github.io/Fandaskola/'
+          ted = datetime.now(ZoneInfo('Europe/Prague'))
+          zkouska = os.environ.get('UDALOST') == 'workflow_dispatch' and os.environ.get('ZKOUSKA', 'ano').strip().lower() != 'ne'
+          m = ted.hour * 60 + ted.minute
+          if os.environ.get('UDALOST') == 'schedule':
+              if 17*60 <= m < 18*60: kolo = 1
+              elif 19*60+30 <= m < 21*60: kolo = 2
+              else:
+                  print('Teď není čas na připomínku (', ted.strftime('%H:%M'), ')'); sys.exit(0)
+          else:
+              kolo = 1
+
+          def post(url, data, headers=None):
+              req = urllib.request.Request(url, data=data, headers=headers or {}, method='POST')
+              with urllib.request.urlopen(req, timeout=30) as r: return r.read()
+
+          def ntfy(tema, titulek, text, tagy):
+              if not tema: return
+              zprava = {'topic': tema, 'title': titulek, 'message': text, 'tags': tagy.split(','), 'priority': 4, 'click': APP}
+              post('https://ntfy.sh/', json.dumps(zprava, ensure_ascii=False).encode('utf-8'), {'Content-Type': 'application/json'})
+
+          # přihlášení Fandovým účtem a načtení jeho pokroku
+          body = json.dumps({'email': os.environ['FANDA_EMAIL'], 'password': os.environ['FANDA_HESLO'], 'returnSecureToken': True}).encode()
+          auth = json.loads(post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + API_KEY, body, {'Content-Type': 'application/json'}))
+          req = urllib.request.Request(f'https://firestore.googleapis.com/v1/projects/{PROJEKT}/databases/(default)/documents/users/{auth["localId"]}',
+                                       headers={'Authorization': 'Bearer ' + auth['idToken']})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r: doc = json.loads(r.read())
+          except urllib.error.HTTPError as e:
+              doc = {}
+          pole = doc.get('fields', {}).get('items', {}).get('mapValue', {}).get('fields', {})
+          try: hra = json.loads(pole['f-hra']['mapValue']['fields']['v']['stringValue'])
+          except Exception: hra = {}
+          dnes = (ted.date() - date(1970, 1, 1)).days
+          rada = hra.get('streak', 0) if hra.get('last') in (dnes, dnes - 1) else 0
+
+          # nejbližší písemka z rozcestníku (pole SUBJECTS v index.html)
+          pis = ''
+          nejbl = None
+          try:
+              html = open('index.html', encoding='utf-8').read()
+              nejbl = None
+              for t, d in re.findall(r"title:'([^']+)'[^}]*?datum:'(\d{4}-\d{2}-\d{2})'", html):
+                  dd = (date.fromisoformat(d) - ted.date()).days
+                  if dd >= 0 and (nejbl is None or dd < nejbl[1]): nejbl = (t, dd)
+              if nejbl:
+                  pis = ' Písemka ' + nejbl[0] + (' je zítra!' if nejbl[1] == 1 else ' je dnes!' if nejbl[1] == 0 else f' je za {nejbl[1]} dní.')
+          except Exception as e:
+              nejbl = None
+              print('Písemky se nepodařilo načíst:', e)
+
+          # dnešní úkoly: angličtina vždy, výprava jen když čeká písemka
+          chybi = []
+          if hra.get('aj') != dnes: chybi.append('angličtina')
+          if nejbl and hra.get('vy') != dnes: chybi.append('výprava na písemku ' + nejbl[0])
+          hotovo = not chybi
+          print('Chybí:', chybi or 'nic', '· řada dní:', rada, '· XP:', hra.get('xp', 0))
+          co = ' a '.join(chybi)
+
+          if zkouska:
+              ntfy(os.environ.get('NTFY_FANDA'), 'Zkouška upozornění', 'Funguje to! Takhle ti připomenu výpravu.' + pis, 'pick,test_tube')
+              ntfy(os.environ.get('NTFY_MAMA'), 'Zkouška upozornění', 'Funguje to. Fandovi dnes ' + ('nic nechybí.' if hotovo else 'ještě chybí: ' + co + '.'), 'test_tube')
+              sys.exit(0)
+          if hotovo:
+              print('Dnešní úkoly jsou hotové, nic neposílám.'); sys.exit(0)
+
+          if rada:
+              ohen = f' Neztrať řadu {rada} ' + ('den' if rada == 1 else 'dny' if rada <= 4 else 'dní') + ' 🔥.'
+          else:
+              ohen = ' Začni novou řadu dní 🔥.'
+          if kolo == 1:
+              ntfy(os.environ.get('NTFY_FANDA'), 'Ještě tě čeká: ' + co, 'Pár minut a máš krystal.' + ohen + pis, 'pick')
+          else:
+              ntfy(os.environ.get('NTFY_FANDA'), 'Poslední šance: ' + co, 'Ještě to stihneš, stačí pár minut.' + ohen + pis, 'pick,warning')
+              ntfy(os.environ.get('NTFY_MAMA'), 'Fandovi dnes ještě chybí: ' + co, 'Ve Fandově škole zatím není hotové: ' + co + '.' + pis, 'warning')
+          print('Upozornění odesláno (kolo', kolo, ')')
+          PY
