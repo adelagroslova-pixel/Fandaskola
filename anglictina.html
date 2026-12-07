@@ -1004,8 +1004,9 @@ home();
   var p0=persist;
   persist=function(){ p0(); report(); };
   function report(){
-    try{ var all=pool(), m=all.filter(function(i){return boxOf(i.id)>=4}).length, seen=all.filter(function(i){return st.items[i.id]}).length;
-      localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(m/Math.max(1,all.length)*100),txt:"naučeno "+m+" z "+all.length+" · procvičeno "+seen+(st.session&&st.session.queue&&st.session.queue.length?" · ⏸ rozdělané":"")})); }catch(e){}
+    try{ var all=pool(), n=Math.max(1,all.length), m=0, part=0, seen=0, w=0;
+      all.forEach(function(i){ if(!st.items[i.id]) return; seen++; var b=boxOf(i.id); w+=Math.min(b,4)/4; if(b>=4) m++; else if(b>=1) part++; });
+      localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(w/n*100),seen:Math.round(seen/n*100),txt:"naučeno "+m+" · zatím dobře "+part+" · procvičeno "+seen+" z "+all.length+(st.session&&st.session.queue&&st.session.queue.length?" · ⏸ rozdělané":"")})); }catch(e){}
   }
   report();
   if(applied) home();

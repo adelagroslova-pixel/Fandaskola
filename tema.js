@@ -325,9 +325,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id||!T.plan)return;if(e.target.checked){DP[id]=1;H.addXP(5,e.target)}else delete DP[id];save('plan',DP);drawPlan();reportHub()});
 
+// Pokrok pro rozcestník: "jistě" = správně ve dvou různých dnech, "zatím dobře" = naposledy správně.
+// Lišta: šedá = procvičeno, zelená = vážený pokrok (jistě 1, zatím dobře 1/2).
 function reportHub(){
- const ok=ITEMS.filter(mastered).length,seen=ITEMS.filter(i=>ST[i.id]).length;
- try{localStorage.setItem('hub:'+T.soubor,JSON.stringify({pct:Math.round(ok/Math.max(1,ITEMS.length)*100),txt:`umíš ${ok} z ${ITEMS.length} · procvičeno ${seen}`+((savedRound('vyprava')||savedRound('test'))?' · ⏸ rozdělané':'')}))}catch(e){}
+ const n=Math.max(1,ITEMS.length);let ok=0,part=0,seen=0;
+ ITEMS.forEach(i=>{const r=ST[i.id];if(!r)return;seen++;if(r.b>=2)ok++;else if(r.b===1)part++});
+ try{localStorage.setItem('hub:'+T.soubor,JSON.stringify({pct:Math.round((ok+part/2)/n*100),seen:Math.round(seen/n*100),
+  txt:`jistě ${ok} · zatím dobře ${part} · procvičeno ${seen} z ${ITEMS.length}`+((savedRound('vyprava')||savedRound('test'))?' · ⏸ rozdělané':'')}))}catch(e){}
 }
 
 drawPrehled();drawPlan();drawVypisky();drawTahak();drawNotes();fcStart();drawTest();

@@ -101,7 +101,7 @@ function card(t,sub){
  let when='';
  if(t.datum){const d=dnum(t.datum)-H.today();when=`<span class="when${d>=0&&d<=3?' soon':''}">${d>1?'písemka za '+d+' dní · '+dtxt(t.datum):d===1?'písemka zítra!':d===0?'písemka dnes!':'psalo se '+dtxt(t.datum)}</span>`}
  else if(t.kdy)when=`<span class="when">psalo se: ${esc(t.kdy)}</span>`;
- return `<button class="topic" style="--tc:${c}" data-file="${esc(t.file)}">${when}<b>${esc(t.title)}</b><p>${esc(t.desc)}</p><div class="xpbar"><i style="width:${pct}%"></i></div><div class="pr"><span>${p?esc(p.txt):'zatím nezačato'}</span><span>${pct} %</span></div></button>`;
+ return `<button class="topic" style="--tc:${c}" data-file="${esc(t.file)}">${when}<b>${esc(t.title)}</b><p>${esc(t.desc)}</p><div class="xpbar"><i class="seen" style="width:${p&&p.seen||0}%"></i><i style="width:${pct}%"></i></div><div class="pr"><span>${p?esc(p.txt):'zatím nezačato'}</span><span>${pct} %</span></div></button>`;
 }
 function todayBox(){
  const up=upcoming(),p=up[0];
