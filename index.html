@@ -70,6 +70,7 @@ const SUBJECTS=[
   {file:'cestina-podstatna-jmena.html',title:'Podstatná jména',desc:'mluvnické kategorie, konkrétní × abstraktní, pomnožná, hromadná, látková, skloňování',datum:'2026-12-11'}
  ]},
  {id:'pr',name:'Přírodopis',color:'#2f8b43',topics:[
+  {file:'prirodopis-houby.html',title:'Poznávačka – houby s plodnicemi',desc:'23 hub z fotek: celé názvy, jedlá × jedovatá, záměny, stavba plodnice',datum:'2027-01-04'},
   {file:'prirodopis-viry-bakterie.html',title:'Viry, bakterie, sinice, řasy',desc:'stavba, nemoci, vodní květ, zelené řasy, srovnávací tabulky',kdy:'listopad',ord:3},
   {file:'prirodopis-bunka.html',title:'Buňka',desc:'popis rostlinné a živočišné buňky, co dělá organela',kdy:'listopad',ord:2},
   {file:'prirodopis-planeta-zeme.html',title:'Planeta Země a život na Zemi',desc:'vznik Země a života, projevy a podmínky života, vztahy, mikroskop',kdy:'září',ord:1}
@@ -123,7 +124,7 @@ function draw(){
   L.innerHTML=todayBox()+`<h2 style="margin:0 3px 12px">Nejbližší písemky</h2>`+(up.length?up.map(t=>card(t,t.sub)).join(''):'<div class="empty">Teď žádná písemka nečeká. Pošli mamce, co se bude psát, a objeví se tady.</div>')+
    `<p class="lead" style="margin:4px 3px">Angličtina je každý den, i když se zrovna nepíše.</p>`+card(SUBJECTS[0].topics[0],SUBJECTS[0]);
  }else{
-  const s=TABS.find(t=>t.id===tab),ts=s.topics.slice().sort((a,b)=>(b.datum||'')+(b.ord||0)>(a.datum||'')+(a.ord||0)?1:-1);
+  const s=TABS.find(t=>t.id===tab),tk=t=>t.datum?'9'+t.datum:'0'+(t.ord||0),ts=s.topics.slice().sort((a,b)=>tk(b)>tk(a)?1:-1);
   L.innerHTML=todayBox()+`<h2 style="margin:0 3px 12px">${esc(s.name)}</h2>`+(ts.length?ts.map(t=>card(t,s)).join(''):'<div class="empty">Zatím tu nic není. Až se bude psát písemka, přibude tady.</div>');
  }
  const st=H.state(),lv=H.level(st.xp);

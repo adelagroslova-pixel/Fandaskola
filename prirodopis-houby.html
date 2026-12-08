@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Poznávačka hub – Fandova škola</title>
+<link rel="stylesheet" href="herni.css">
+<style>
+/* fotka v otázce: celá šířka, aby se dala houba dobře prohlédnout */
+.q img.hf{display:block;width:100%;aspect-ratio:4/3;max-height:40vh;object-fit:cover;border:4px solid #000;box-shadow:0 0 0 3px #555;margin:0 0 12px;background:#3a3a40}
+.miss img.hf{display:block;width:140px;aspect-ratio:4/3;object-fit:cover;border:3px solid #000;margin:4px 0}
+.card .fq img.hf{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:3px solid #000;margin:6px 0 4px}
+.card .fa small{display:block;font:400 15px/1.4 var(--tx);color:#3b2f1a;margin-top:4px}
+/* atlas hub ve výpiscích */
+.book .legend.atlas{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;padding-left:0}
+.legend.atlas li{display:block;background:#fff;border:2px solid var(--bookline);padding:0 0 9px}
+.atlas img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:2px solid var(--bookline)}
+.atlas .nm{display:block;font:700 16px/1.25 var(--px);margin:7px 8px 4px;min-height:1.25em}
+.atlas small{display:block;margin:5px 8px 0;font-size:13px;line-height:1.35;color:#4a3f2a}
+.ed{display:inline-block;font:700 13px var(--px);padding:1px 7px;border:2px solid currentColor;background:#fff}
+.atlas .ed{margin:0 8px}
+.ed.j{color:#1d7a2a}.ed.ne{color:#a8620f}.ed.jd{color:#b23a36}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.pair figure{margin:0;background:#fff;border:2px solid var(--bookline)}
+.pair img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.pair figcaption{padding:5px 7px;font:700 14px/1.25 var(--px)}
+.pair+p{margin-top:4px}
+.sheet .ed{background:none;font-size:12px;padding:0 5px}
+.sheet .ed.j{color:#7cf03a}.sheet .ed.ne{color:#f6c744}.sheet .ed.jd{color:#ff7b73}
+</style>
+</head>
+<body>
+<script>
+{
+// TITLE: Poznávačka – houby s plodnicemi
+// Fotky: houba-<název>.jpg ve stejné složce. Skupiny: 0 lupenaté, 1 rourkaté, 2 zvláštní tvary.
+// jedlost: 0 jedlá, 1 nejedlá, 2 jedovatá
+// [soubor, název, [další uznávané zápisy], skupina, jedlost, poznávací znaky, nápověda]
+const H=[
+ ['muchomurka-ruzovka','muchomůrka růžovka',['muchomůrka růžovka masák','muchomůrka růžovka (masák)'],0,0,'hnědorůžový klobouk se šedobílými bradavkami, <b>rýhovaný prsten</b>, poraněná dužnina <b>zčervená</b>. Lidově masák. Jíst jen dobře tepelně upravenou.','lidově se jí říká masák'],
+ ['muchomurka-cervena','muchomůrka červená',[],0,2,'<b>červený klobouk s bílými tečkami</b> (bradavkami), bílé lupeny, bílý prsten, hlízovitá báze.','červený klobouk s bílými tečkami'],
+ ['muchomurka-tygrovana','muchomůrka tygrovaná',[],0,2,'hnědý klobouk s bílými bradavkami, <b>hladký prsten</b> (bez rýh), dužnina nečervená. Prudce jedovatá, plete se s masákem.','hnědý klobouk s bílými tečkami jako tygří kožich'],
+ ['pecarka-ovci','pečárka ovčí',[],0,0,'bílý klobouk, lupeny <b>růžové, později čokoládově hnědé</b>, voní po anýzu, roste na loukách a pastvinách.','roste na pastvinách, kde se pasou ovce'],
+ ['holubinka-travozelena','holubinka trávozelená',[],0,0,'<b>zelený klobouk</b>, bílé křehké lupeny, bílý třeň <b>bez prstenu a bez pochvy</b>.','zelený klobouk barvy trávy'],
+ ['vaclavka-obecna','václavka obecná',[],0,0,'medově hnědé klobouky s šupinkami, roste <b>v trsech na pařezech a kmenech</b>, má prsten. Parazit stromů. Jíst jen povařenou.','roste v trsech kolem svátku sv. Václava (září)'],
+ ['lakovka-ametystova','lakovka ametystová',[],0,0,'malá houba, <b>celá fialová</b> – klobouk, lupeny i tenký třeň.','celá fialová jako drahokam ametyst'],
+ ['ryzec-pravy','ryzec pravý',[],0,0,'oranžový klobouk se <b>soustřednými kruhy</b>, po poranění roní <b>oranžové mléko</b> a zelená. Roste v mladých smrčinách.','oranžová houba, roní oranžové mléko'],
+ ['bedla-vysoka','bedla vysoká',[],0,0,'velký šupinatý klobouk jako deštník, vysoký třeň s hnědým <b>hadím vzorem</b>, prsten se dá posouvat. Jí se klobouk.','vysoká houba s kloboukem jako deštník'],
+ ['hrib-hnedy','hřib hnědý',['suchohřib hnědý'],1,0,'kaštanově hnědý klobouk, za vlhka lepkavý, <b>žlutozelené rourky na pohmat modrají</b>, třeň bez síťky.','hnědý klobouk, rourky na pohmat zmodrají'],
+ ['hrib-smrkovy','hřib smrkový',[],1,0,'hnědý klobouk, <b>bílý třeň s jemnou bělavou síťkou</b>, rourky bílé, později žlutozelené, nemodrá. Lidově pravák.','pravý hřib, roste pod smrky'],
+ ['hrib-kovar','hřib kovář',[],1,0,'tmavě hnědý klobouk, <b>červené póry</b>, třeň s červenými tečkami, dužnina hned <b>zmodrá</b>. Jíst jen tepelně upravený.','tmavý klobouk a červený třeň, jako rozžhavené železo u kováře'],
+ ['hrib-zlucnik','hřib žlučník',['hořčák žlučník'],1,1,'světle hnědý klobouk, <b>růžové rourky</b>, třeň s <b>hrubou tmavou síťkou</b>. Je hořký jako žluč, zkazí celé jídlo.','je hořký jako žluč'],
+ ['hrib-satan','hřib satan',['hřib satanský'],1,2,'<b>šedobílý klobouk</b>, červené póry, břichatý třeň s <b>červenou síťkou</b>, modrá a nepříjemně páchne. Vzácný, roste v teplých doubravách.','šedobílý klobouk a čertovsky červený třeň'],
+ ['kremenac-osikovy','křemenáč osikový',[],1,0,'<b>oranžovočervený klobouk</b>, bílý třeň s šupinkami, které tmavnou, dužnina na řezu zčerná. Roste pod osikami.','oranžový klobouk, roste pod osikou'],
+ ['kozak-brezovy','kozák březový',[],1,0,'hnědý klobouk, <b>bílý třeň s černými šupinkami</b>. Roste pod břízami.','bílý třeň s černými tečkami jako kůra břízy'],
+ ['klouzek-slicny','klouzek sličný',[],1,0,'<b>slizký, lesklý</b> oranžovohnědý klobouk, žluté rourky, prsten. Roste pod modříny.','klouže, protože má slizký klobouk'],
+ ['liska-obecna','liška obecná',[],2,0,'celá žlutá, nálevkovitý klobouk, místo lupenů má <b>lišty</b>, které sbíhají na třeň.','žlutooranžová jako liška, nálevkovitý tvar'],
+ ['pychavka-obecna','pýchavka obecná',[],2,0,'bílá hruškovitá plodnice s <b>drobnými ostny</b>. Jedlá jen mladá, uvnitř celá bílá. Stará se práší – uvnitř jsou výtrusy.','bílá kulička s ostny, stará se práší'],
+ ['kotrc-kaderavy','kotrč kadeřavý',[],2,0,'vypadá jako <b>květák nebo mořská houba</b>, kadeřavé laloky. Roste u kořenů borovic.','vypadá jako kadeřavý květák'],
+ ['hadovka-smrduta','hadovka smrdutá',[],2,1,'bílý třeň a zelenohnědý <b>slizký klobouk</b>, <b>páchne mršinou</b>, aby přilákala mouchy, které roznášejí výtrusy. Vyrůstá z „vajíčka“.','strašně páchne, láká mouchy'],
+ ['kuratka-zluta','kuřátka žlutá',[],2,0,'žlutá plodnice <b>keříčkovitě rozvětvená jako korál</b>. Snadno se plete s jinými kuřátky.','žlutá, rozvětvená jako korál nebo kuřecí pařátky'],
+ ['kvetnatec-archeruv','květnatec Archerův',['květnatec archerův'],2,1,'<b>červená ramena jako chobotnice</b> nebo květ, páchne. Vyrůstá z „vajíčka“, k nám se dostal z Austrálie.','červená ramena jako chobotnice']
+];
+const ED=['jedlá','nejedlá','jedovatá'],EDC=['j','ne','jd'];
+const img=f=>`<img class="hf" src="houba-${f}.jpg" alt="">`;
+const badge=e=>`<span class="ed ${EDC[e]}">${ED[e]}</span>`;
+function pick3(i){const g=H[i][3],o=H.filter((h,j)=>j!==i&&h[3]===g).map(h=>h[1]);for(let k=o.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[o[k],o[r]]=[o[r],o[k]]}return o.slice(0,3)}
+
+const ulohy=[];
+H.forEach((h,i)=>{
+ ulohy.push(['v',h[3],img(h[0])+'Co je to za houbu?',h[1],pick3(i),badge(h[4])+' '+h[5],h[6]]);
+ ulohy.push(['p',h[3],img(h[0])+'Napiš celý název houby (rodové i druhové jméno).',[h[1]].concat(h[2]),badge(h[4])+' '+h[5],h[6]]);
+});
+// stavba plodnice, záměny, kde houby rostou
+[
+ ['Jak se jmenuje spleť vláken v zemi, ze které houba roste?','podhoubí',['plodnice','třeň','kořen'],'Podhoubí (mycelium) je vlastní tělo houby. Plodnice je jen to, co vidíme nad zemí.'],
+ ['Z čeho se skládá plodnice?','z klobouku a třeně',['z kořene a listu','ze stélky','z podhoubí']],
+ ['Co mají hřiby na spodní straně klobouku?','rourky',['lupeny','lišty','ostny'],'Rourkaté houby: hřiby, kozák, křemenáč, klouzek.'],
+ ['Co mají muchomůrky na spodní straně klobouku?','lupeny',['rourky','lišty','nic'],'Lupenaté houby: muchomůrky, pečárka, holubinka, václavka, bedla, ryzec, lakovka.'],
+ ['Liška obecná má místo lupenů…','lišty',['rourky','ostny','póry']],
+ ['Kde se tvoří výtrusy?','v lupenech nebo rourkách pod kloboukem',['v podhoubí','v třeni','v prstenu'],'Výtrusy roznáší vítr, voda nebo zvířata.'],
+ ['Čím se liší holubinka trávozelená od jedovaté muchomůrky zelené?','holubinka nemá prsten ani pochvu',['holubinka je zelená','holubinka roste v lese','holubinka má rourky'],'Muchomůrka zelená je smrtelně jedovatá! Má bílé lupeny, prsten a pochvu.'],
+ ['Masák od muchomůrky tygrované poznáš podle…','rýhovaného prstenu a dužniny, která zčervená',['velikosti klobouku','bílých teček na klobouku','barvy třeně']],
+ ['Hřib žlučník od hřibu smrkového poznáš podle…','růžových rourek a tmavé síťky na třeni',['bílého třeně','hnědého klobouku','vůně'],'Žlučník je hořký a zkazí celé jídlo.'],
+ ['Pečárku od jedovaté muchomůrky poznáš podle…','lupenů – pečárka je má růžové až hnědé, muchomůrka bílé',['barvy klobouku','toho, že roste na louce','prstenu']],
+ ['Co musíš udělat s mladou pýchavkou před jídlem?','rozkrojit – uvnitř musí být celá bílá',['oloupat','namočit do vody','nic'],'Mladá muchomůrka ve „vajíčku“ může vypadat podobně.'],
+ ['Pod kterým stromem roste klouzek sličný?','pod modřínem',['pod břízou','pod osikou','pod dubem']],
+ ['Pod kterým stromem roste kozák březový?','pod břízou',['pod modřínem','pod osikou','pod smrkem']],
+ ['Pod kterým stromem roste křemenáč osikový?','pod osikou',['pod břízou','pod modřínem','pod bukem']],
+ ['Která houba roste v trsech na pařezech a je parazitem stromů?','václavka obecná',['bedla vysoká','liška obecná','hřib kovář']],
+ ['Proč hadovka smrdutá páchne?','láká mouchy, které roznášejí výtrusy',['chrání se před slimáky','protože je stará','protože hnije'],'Podobně páchne i květnatec Archerův.'],
+ ['Která houba roní při poranění oranžové mléko?','ryzec pravý',['liška obecná','kotrč kadeřavý','křemenáč osikový']],
+ ['Která z těchto hub je jedovatá?','hřib satan',['hřib kovář','hřib smrkový','kozák březový']]
+].forEach(q=>ulohy.push(['v',4,q[0],q[1],q[2],q[3]||'']));
+
+// kartičky: fotka → název, jedlost, znaky
+const karticky=H.map(h=>[img(h[0])+'Co je to?','<b>'+h[1]+'</b> '+badge(h[4])+'<small>'+h[5]+'</small>',h[3]]);
+
+// atlas ve výpiscích, názvy jde zakrýt
+const atlas=(g,id)=>`<p class="lead">Zakryj názvy a zkoušej se. Klepnutím na políčko název ukážeš.</p><div class="row"><button class="btn" type="button" data-legend="${id}">Zakrýt názvy</button></div>
+<ul class="legend atlas" id="${id}">${H.filter(h=>h[3]===g).map(h=>`<li><img src="houba-${h[0]}.jpg" alt="" loading="lazy"><span class="nm">${h[1]}</span>${badge(h[4])}<small>${h[5]}</small></li>`).join('')}</ul>`;
+const byE=e=>H.filter(h=>h[4]===e).map(h=>'<li>'+h[1]+'</li>').join('');
+const pr=(a,b,txt)=>{const f=n=>H.find(h=>h[1]===n);return `<div class="pair"><figure><img src="houba-${f(a)[0]}.jpg" alt="" loading="lazy"><figcaption>${a} ${badge(f(a)[4])}</figcaption></figure><figure><img src="houba-${f(b)[0]}.jpg" alt="" loading="lazy"><figcaption>${b} ${badge(f(b)[4])}</figcaption></figure></div><p>${txt}</p>`};
+
+// plán: denně do písemky (po 4. 1. 2027)
+const plan=[],DN=['ne','po','út','st','čt','pá','so'];
+const den=(d,u)=>plan.push({den:DN[d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.',datum:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),ukoly:u});
+const start=new Date('2026-12-09T12:00:00');
+const prvni=[
+ [['Atlas: Lupenaté – prohlédni a zkoušej se se zakrytými názvy','vypisky',0],['Kartičky: Lupenaté','karticky',0]],
+ [['Atlas: Rourkaté','vypisky',1],['Kartičky: Rourkaté','karticky',1]],
+ [['Atlas: Zvláštní tvary','vypisky',2],['Kartičky: Zvláštní tvary','karticky',2]],
+ [['Výpisky: Jedlá × jedovatá','vypisky',3],['Test: Jedlá / jedovatá','test',3],['Výprava','vyprava']],
+ [['Výpisky: Záměny','vypisky',4],['Výpisky: Stavba plodnice','vypisky',5],['Výprava','vyprava']]
+];
+const kolem=[['Test: Lupenaté, 10 otázek','test',0],['Test: Rourkaté, 10 otázek','test',1],['Test: Zvláštní tvary, 10 otázek','test',2],['Test: Jedlá / jedovatá','test',3],['Test: Stavba a záměny','test',4]];
+for(let i=0;;i++){
+ const d=new Date(start.getTime()+i*864e5);if(d>=new Date('2027-01-04T00:00:00'))break;
+ const left=Math.round((new Date('2027-01-04T12:00:00')-d)/864e5);
+ if(i<prvni.length)den(d,prvni[i]);
+ else if(left<=3)den(d,[['Výprava','vyprava'],['Test: všechno, 20 otázek – piš názvy pečlivě s háčky a čárkami','test',-1],['Tahák: přečti si ho před spaním','tahak']]);
+ else den(d,[['Výprava','vyprava'],kolem[(i-prvni.length)%kolem.length]]);
+}
+
+window.TEMA={
+ id:'pr-houby',soubor:'prirodopis-houby',predmet:'Přírodopis',nazev:'Poznávačka – houby s plodnicemi',datum:'2027-01-04',barva:'#a8620f',
+ zdroj:'Podle prezentace Poznávačka – houby s plodnicemi (třída 1.8, 2025/2026). Fotky z prezentace.',
+ skupiny:['Lupenaté','Rourkaté','Zvláštní tvary','Jedlá / jedovatá','Stavba a záměny'],
+ velikost:10,noveDenne:6,
+ ulohy,
+ trideni:[0,1,2].map(g=>({s:3,q:'jaká je to houba?',m:ED,w:H.filter(h=>h[3]===g).map(h=>[h[1],h[4],h[5]])})),
+ karticky,
+ plan,
+ prehled:`<h2>Jak na poznávačku</h2>
+ <p>Na poznávačce uvidíš fotku a napíšeš <b>celý název</b>: rodové i druhové jméno, třeba <mark>hřib smrkový</mark>. Učitel se může zeptat i na to, jestli je houba <b>jedlá, nejedlá, nebo jedovatá</b>.</p>
+ <ul><li>Celkem <b>23 hub</b>: 9 lupenatých, 8 rourkatých a 6 se zvláštním tvarem.</li>
+ <li>Pozor na <b>háčky a čárky</b>, v psaní názvů je to nejčastější chyba (muchomůrka, kotrč, kuřátka).</li>
+ <li>Každý den jedna <b>výprava</b>: poznávání z fotek, psaní názvů a jedlá × jedovatá.</li>
+ <li>Fotky si prohlížej v <b>Atlasu</b> ve výpiscích. Názvy jde zakrýt.</li></ul>
+ <h3>Jedovaté a nejedlé</h3>
+ <ul class="tags"><li>${badge(2)} muchomůrka červená</li><li>${badge(2)} muchomůrka tygrovaná</li><li>${badge(2)} hřib satan</li><li>${badge(1)} hřib žlučník</li><li>${badge(1)} hadovka smrdutá</li><li>${badge(1)} květnatec Archerův</li></ul>
+ <p>Ostatních 17 hub je jedlých.</p>
+ <div class="warn"><b>V lese</b>Houby nikdy nesbírej a nejez sám bez dospělého, který je dobře zná. Některé jedovaté houby jsou k nerozeznání od jedlých.</div>`,
+ vypisky:[
+  {nazev:'Lupenaté',html:`<p>Pod kloboukem mají <b>lupeny</b> (tenké plátky).</p>${atlas(0,'lg0')}`},
+  {nazev:'Rourkaté',html:`<p>Pod kloboukem mají <b>rourky</b> – zespodu to vypadá jako houbička s dírkami (póry).</p>${atlas(1,'lg1')}`},
+  {nazev:'Zvláštní tvary',html:`<p>Nemají lupeny ani rourky jako ostatní. Liška má lišty, pýchavka je kulička, kotrč a kuřátka jsou rozvětvené, hadovka a květnatec vyrůstají z „vajíčka“.</p>${atlas(2,'lg2')}`},
+  {nazev:'Jedlá × jedovatá',html:`<h3>${badge(2)} Jedovaté</h3><ul>${byE(2)}</ul>
+   <h3>${badge(1)} Nejedlé</h3><ul>${byE(1)}</ul><p class="lead">Nejedlé = nejsou jedovaté, ale nejí se: žlučník je hořký, hadovka a květnatec páchnou.</p>
+   <h3>${badge(0)} Jedlé</h3><ul>${byE(0)}</ul>
+   <div class="tip"><b>Jen tepelně upravené</b>Masák (muchomůrka růžovka), václavka a hřib kovář jsou syrové jedovaté. Pýchavka je jedlá jen mladá.</div>`},
+  {nazev:'Záměny',html:`<p>Tyhle dvojice se pletou nejčastěji. U poznávačky i v lese.</p>
+   ${pr('muchomůrka růžovka','muchomůrka tygrovaná','Masák má <b>rýhovaný prsten</b> a dužnina po poranění <b>zčervená</b>. Tygrovaná má prsten hladký a dužnina zůstane bílá.')}
+   ${pr('hřib smrkový','hřib žlučník','Žlučník má <b>růžové rourky</b> a na třeni <b>hrubou tmavou síťku</b>. Smrkový má rourky bílé až žlutozelené a síťku jemnou bělavou.')}
+   ${pr('hřib kovář','hřib satan','Oba mají červené póry a modrají. Satan má <b>šedobílý klobouk</b> a červenou síťku na třeni, kovář <b>tmavě hnědý klobouk</b> a jen červené tečky.')}
+   ${pr('kozák březový','křemenáč osikový','Oba mají bílý třeň s šupinkami. Kozák má <b>hnědý</b> klobouk a roste pod břízou, křemenáč <b>oranžový</b> a roste pod osikou.')}
+   ${pr('hadovka smrdutá','květnatec Archerův','Obě páchnou a vyrůstají z „vajíčka“. Hadovka je <b>bílá se zeleným kloboukem</b>, květnatec má <b>červená ramena</b>.')}
+   <div class="warn"><b>Nejnebezpečnější záměna</b>Holubinka trávozelená a pečárka se můžou splést se smrtelně jedovatou <b>muchomůrkou zelenou</b>. Muchomůrka má bílé lupeny, prsten a pochvu (blanitý váček u země). Holubinka nemá prsten ani pochvu, pečárka má lupeny růžové až hnědé.</div>`},
+  {nazev:'Stavba plodnice',html:`<div class="fig" data-fig><div class="frow"><span class="cap">Houba s plodnicí</span><button type="button" class="btn" data-toggle>Zakrýt popisky</button></div>
+   <svg viewBox="0 0 360 290" role="img" aria-label="Stavba houby: klobouk, lupeny nebo rourky, prsten, třeň, pochva, podhoubí">
+    <path d="M30 300" fill="none"/>
+    <rect x="0" y="232" width="360" height="58" fill="#cbb48a"/>
+    <path d="M40 120 C40 40,240 40,240 120 Z" fill="#b5653a" stroke="#2a2418" stroke-width="3"/>
+    <path d="M48 120 L232 120 L222 134 L58 134 Z" fill="#f3e6c9" stroke="#2a2418" stroke-width="2"/>
+    <g stroke="#a8936a" stroke-width="1"><line x1="70" y1="122" x2="74" y2="133"/><line x1="90" y1="122" x2="92" y2="133"/><line x1="110" y1="122" x2="111" y2="133"/><line x1="170" y1="122" x2="169" y2="133"/><line x1="190" y1="122" x2="188" y2="133"/><line x1="210" y1="122" x2="206" y2="133"/></g>
+    <circle cx="100" cy="80" r="7" fill="#fff"/><circle cx="150" cy="66" r="6" fill="#fff"/><circle cx="190" cy="92" r="7" fill="#fff"/><circle cx="125" cy="100" r="5" fill="#fff"/>
+    <rect x="124" y="134" width="32" height="104" fill="#f6efd9" stroke="#2a2418" stroke-width="3"/>
+    <path d="M118 158 L162 158 L170 174 L110 174 Z" fill="#fff" stroke="#2a2418" stroke-width="2"/>
+    <path d="M114 238 C110 214,170 214,166 238 Z" fill="#fff" stroke="#2a2418" stroke-width="2.5"/>
+    <g fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"><path d="M140 240 C120 255,90 250,60 270"/><path d="M140 240 C160 258,200 252,240 274"/><path d="M140 240 C138 260,120 270,110 285"/><path d="M90 252 C80 262,70 262,50 258"/><path d="M200 256 C215 266,230 264,250 258"/></g>
+    <g class="lbl"><line x1="250" y1="62" x2="210" y2="76"/><text x="254" y="66">klobouk</text></g>
+    <g class="lbl"><line x1="250" y1="112" x2="222" y2="128"/><text x="254" y="108"><tspan x="254">lupeny nebo</tspan><tspan x="254" dy="15">rourky</tspan></text></g>
+    <g class="lbl"><line x1="250" y1="166" x2="166" y2="166"/><text x="254" y="170">prsten</text></g>
+    <g class="lbl"><line x1="250" y1="204" x2="158" y2="200"/><text x="254" y="208">třeň</text></g>
+    <g class="lbl"><line x1="14" y1="208" x2="116" y2="230"/><text x="6" y="200">pochva</text></g>
+    <g class="lbl"><line x1="268" y1="262" x2="236" y2="270"/><text x="272" y="266">podhoubí</text></g>
+    <g class="lbl"><line x1="40" y1="44" x2="98" y2="78"/><text x="6" y="36">bradavky</text></g>
+   </svg><div class="fhint"></div></div>
+   <ul><li><b>Podhoubí</b> = spleť tenkých vláken v zemi nebo ve dřevě. To je vlastní tělo houby.</li>
+   <li><b>Plodnice</b> = to, co vyroste nad zem: <b>klobouk</b> a <b>třeň</b>.</li>
+   <li>Pod kloboukem jsou <b>lupeny</b> nebo <b>rourky</b>, v nich se tvoří <b>výtrusy</b>.</li>
+   <li><b>Prsten</b> a <b>pochva</b> jsou zbytky obalů mladé houby. Bradavky na klobouku muchomůrek taky.</li></ul>`}
+ ],
+ tahak:`<div class="sh"><b>Lupenaté</b>${H.filter(h=>h[3]===0).map(h=>`<p>${h[1]} ${badge(h[4])}</p>`).join('')}</div>
+ <div class="sh"><b>Rourkaté</b>${H.filter(h=>h[3]===1).map(h=>`<p>${h[1]} ${badge(h[4])}</p>`).join('')}</div>
+ <div class="sh"><b>Zvláštní tvary</b>${H.filter(h=>h[3]===2).map(h=>`<p>${h[1]} ${badge(h[4])}</p>`).join('')}</div>
+ <div class="sh"><b>Záměny</b><p>masák: <mark>rýhovaný prsten</mark>, zčervená × tygrovaná</p><p>žlučník: <mark>růžové rourky</mark>, hořký × smrkový</p><p>satan: <mark>šedobílý klobouk</mark> × kovář</p></div>`
+};
+}
+</script>
+<script src="hra.js"></script>
+<script src="tema.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>
