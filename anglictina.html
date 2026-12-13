@@ -181,6 +181,13 @@ const TOPICS={
   freq:"L2: always, usually, often…", psq:"L2: Otázky do / does", wh:"L2: Otázky what, where…", trans2:"L2: Překlad vět",
   lw:"Poslech: slovíčka", ls:"Poslech: věty"
 };
+// Lekce: nová slovíčka se berou hlavně z hlavní (nejnovější) lekce, starší se opakují hlavně ve větách.
+// Nová lekce = nový řádek sem (a její témata do TOPICS).
+const LESSONS=[
+  {id:"L1",name:"Welcome + Unit 1",topics:["fam","look","free","use","phrases","trans","be","there","have","can","pron","prep","fix"]},
+  {id:"L2",name:"Unit 2",topics:["rout","act","place","use2","phr2","ps","freq","psq","wh","trans2"]}
+];
+const LESSON_OF={}; LESSONS.forEach(L=>L.topics.forEach(t=>LESSON_OF[t]=L.id));
 const EXAM_DATE="2026-11-24";
 const EXAM_TOPICS=["fam","look","free","use","phrases","trans"];
 const ITEMS=[];
@@ -479,13 +486,28 @@ G("trans2","Často se setkávám s přáteli.",["I often meet friends.","I often
 G("trans2","Kde obědáváš?","Where do you have lunch?");
 G("trans2","Tom si v sobotu uklízí pokoj.",["Tom tidies his bedroom on Saturday.","Tom tidies his bedroom on Saturdays.","On Saturday Tom tidies his bedroom."]);
 G("trans2","Fotíš rád?","Do you like taking photos?");
+// věty navíc ke slovíčkům, která zatím žádnou větu neměla (opakování starších lekcí ve větách)
+[["What's your hair ___? It's brown.","colour"],["My cousin has got long ___ hair. (blond)",["blonde","blond"]],["My sister has got ___ eyes. (zelené)","green"],
+ ["I like her ___. She's kind and funny. (osobnost)","personality"],["My dad has got short brown ___.","hair"],["My favourite ___ is a dog.","animal"],
+ ["I've got a new ___ on my phone.","app"],["I'm reading a really interesting ___.","book"],["My favourite ___ is a famous footballer.","celebrity"],
+ ["Do you want to watch a ___ tonight?","film"],["This is my favourite ___. Listen!","song"],["Special ___: glasses and freckles.","features"]]
+ .forEach(([q,a])=>G("use",q,a));
+[["Tomorrow we ___ an exam in maths.","do"],["My mum and dad ___ exercise every morning.","do"],["Do you ___ homework every day?","do"],
+ ["What time do you ___ home? (dostat se)","get"],["After school I ___ home by bus. (jít / jet)","go"],["I ___ to school at half past seven.","go"],
+ ["We ___ dinner at six o'clock.","have"],["Please ___ your bedroom!","tidy"],["My little sister likes to ___ pictures.","draw"],
+ ["On Tuesdays I ___ to a drama club.","go"],["I ___ to music on my phone.","listen"],["I like to ___ videos with my phone. (vytvářet)","make"],
+ ["Do you ___ video games at the weekend?","play"],["I ___ books in bed.","read"],["Don't ___ your phone at dinner! (číst si na)","read"],
+ ["My dad likes to ___ sport on TV.","watch"],["We ___ TV shows in the evening.","watch"],["Do you ___ films at the cinema?","watch"],
+ ["I ___ videos on my tablet. (sledovat)","watch"],["Our ___ is on the first floor. (třída)","classroom"],["We have concerts in the school ___.","hall"],
+ ["We sing in the ___ room.","music"]]
+ .forEach(([q,a])=>G("use2",q,a));
 
 // poslech: slovíčka (počítač řekne slovo, dítě ho napíše)
 (()=>{ const seen=new Set();
   ITEMS.filter(i=>i.kind==="v"&&["fam","look","free","rout","act","place"].includes(i.topic)).forEach(i=>{
     if(i.spell.includes("/")||seen.has(i.spell)) return; seen.add(i.spell);
     const cz=ITEMS.filter(j=>j.kind==="v"&&j.spell===i.spell).map(j=>j.cz).join(", ");
-    ITEMS.push({id:"l|w|"+i.spell,kind:"l",topic:"lw",q:"Poslech: "+cz,cz,say:i.spell,a:[i.spell,i.en]});
+    ITEMS.push({id:"l|w|"+i.spell,kind:"l",topic:"lw",q:"Poslech: "+cz,cz,say:i.spell,a:[i.spell,i.en],lesson:LESSON_OF[i.topic]});
   });
 })();
 // poslech: věty (počítač řekne celou větu, dítě doplní chybějící slovo)
@@ -519,6 +541,7 @@ G("trans2","Fotíš rád?","Do you like taking photos?");
  ["My cousin has got ___ hair.","red","Moje sestřenice má zrzavé vlasy."]
 ].forEach(([q,a,cz])=>ITEMS.push({id:"l|s|"+q,kind:"l",topic:"ls",q,cz,say:q.replace("___",a),a:[a]}));
 // poslech: věty z lekce 2
+const LS2=ITEMS.length;
 [["I usually ___ up at seven o'clock.","get","Obvykle vstávám v sedm hodin."],
  ["I have a ___ every morning.","shower","Každé ráno se sprchuju."],
  ["Do you have ___ at home?","breakfast","Snídáš doma?"],
@@ -546,6 +569,17 @@ G("trans2","Fotíš rád?","Do you like taking photos?");
 ].forEach(([q,a,cz])=>ITEMS.push({id:"l|s|"+q,kind:"l",topic:"ls",q,cz,say:q.replace("___",a),a:[a]}));
 
 const BYID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+ITEMS.forEach((i,ix)=>{ if(!i.lesson) i.lesson=i.topic==="ls"?(ix>=LS2?"L2":"L1"):(LESSON_OF[i.topic]||LESSONS[0].id); });
+const isWord=i=>i.kind==="v"||i.topic==="lw";
+// ke každému slovíčku věty, ve kterých se vyskytuje (doplňovačky a poslech vět)
+const SENT=ITEMS.filter(i=>(i.kind==="w"&&/^(use|use2|trans|trans2)$/.test(i.topic)&&i.q.includes("___"))||(i.kind==="l"&&i.topic==="ls"));
+const sentText=i=>(i.kind==="l"?i.say:i.q.replace("___",i.a[0])).toLowerCase().replace(/[’]/g,"'");
+const LINKS={};
+ITEMS.filter(isWord).forEach(w=>{ const t=(w.spell||w.say).toLowerCase(); if(t.includes("/")) return;
+  const re=new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b");
+  // slovíčko musí být ve větě a doplňuje se jeho část (ne jiné slovo vedle něj)
+  const hit=x=>{ const a=String(x.a[0]).toLowerCase(); return re.test(sentText(x))&&new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(t); };
+  const L=SENT.filter(hit).map(x=>x.id); if(L.length) LINKS[w.id]=L; });
 
 /* ---------- poslech: hlas ---------- */
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -603,7 +637,8 @@ const matches=(input,answers)=>{const v=norm(input);return v!==""&&answers.some(
 
 /* ---------- ukládání ---------- */
 const KEY="harmonize1-srs";
-const DEF={items:{},log:{},settings:{topics:Object.fromEntries(Object.keys(TOPICS).map(k=>[k,true])),newPerDay:12}};
+const DEF={items:{},log:{},settings:{topics:Object.fromEntries(Object.keys(TOPICS).map(k=>[k,true])),newPerDay:12,focus:"auto",old:"vety",oldMax:5}};
+const OLDMODES={vety:"hlavně ve větách",vse:"stejně jako hlavní lekci",nic:"neopakovat"};
 let st;
 try{ st=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ st=null; }
 if(!st||!st.items) st=JSON.parse(JSON.stringify(DEF));
@@ -618,9 +653,10 @@ function addDays(ds,n){const [y,m,d]=ds.split("-").map(Number);const t=new Date(
 const INT=[0,1,2,4,7,14,30];        // za kolik dní znovu podle krabičky
 const BOXNAME=["nové","1 den","2 dny","4 dny","týden","2 týdny"];
 function logToday(){ const t=today(); if(!st.log[t]) st.log[t]={done:0,ok:0,bad:0,fresh:0,finished:false}; return st.log[t]; }
-function grade(id,ok){
+function grade(id,ok){ gradeCore(id,ok,true); }
+function gradeCore(id,ok,count){
   const s=st.items[id]||{box:0,right:0,wrong:0};
-  if(!s.box) logToday().fresh++;
+  if(!s.box&&count) logToday().fresh++;
   if(ok){ s.box=Math.min((s.box||0)+1,6); s.right++; }
   else { s.box=1; s.wrong++; }
   s.due=addDays(today(),INT[s.box]); s.last=today();
@@ -639,13 +675,28 @@ const cz=(n,a,b,c)=>n===1?a:(n>=2&&n<=4?b:c);
 function pool(){ return ITEMS.filter(i=>st.settings.topics[i.topic]); }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function daysBetween(a,b){const f=x=>{const [y,m,d]=x.split("-").map(Number);return Date.UTC(y,m-1,d)};return Math.round((f(b)-f(a))/864e5)}
+// hlavní lekce: z nastavení, jinak nejnovější lekce, která má zapnuté nějaké téma
+function focusLesson(){
+  const f=st.settings.focus;
+  if(f&&f!=="auto"&&LESSONS.some(L=>L.id===f)) return f;
+  const on=LESSONS.filter(L=>L.topics.some(t=>st.settings.topics[t]));
+  return (on.length?on[on.length-1]:LESSONS[LESSONS.length-1]).id;
+}
+function oldMode(){ return OLDMODES[st.settings.old]?st.settings.old:"vety"; }
+function roundRobin(list,n,out){
+  const by={},keys=[]; list.forEach(i=>{ if(!by[i.topic]){ by[i.topic]=[]; keys.push(i.topic); } by[i.topic].push(i); });
+  while(out.length<n&&keys.some(k=>by[k].length)) keys.forEach(k=>{ if(out.length<n&&by[k].length) out.push(by[k].shift()); });
+  return out;
+}
 function pickNew(n){
-  const fresh=pool().filter(i=>!st.items[i.id]); const by={};
-  fresh.forEach(i=>(by[i.topic]=by[i.topic]||[]).push(i));
+  const order=Object.keys(TOPICS);
+  const fresh=pool().filter(i=>!st.items[i.id]).sort((a,b)=>order.indexOf(a.topic)-order.indexOf(b.topic));
   const out=[];
-  const examFirst=today()<EXAM_DATE;
-  const groups=examFirst?[EXAM_TOPICS,Object.keys(TOPICS).filter(k=>!EXAM_TOPICS.includes(k))]:[["fix"],U2.concat(["lw","ls"]).concat(Object.keys(TOPICS).filter(k=>!U2.includes(k)&&k!=="fix"&&k!=="lw"&&k!=="ls"))];
-  groups.forEach(keys=>{ keys=keys.filter(k=>by[k]); while(out.length<n&&keys.some(k=>by[k].length)) keys.forEach(k=>{ if(out.length<n&&by[k].length) out.push(by[k].shift()); }); });
+  if(today()<EXAM_DATE){ roundRobin(fresh.filter(i=>EXAM_TOPICS.includes(i.topic)),n,out); return roundRobin(fresh.filter(i=>!out.includes(i)),n,out); }
+  const F=focusLesson();
+  // nejdřív hlavní lekce (slovíčka, věty, gramatika, poslech na přeskáčku), pak ostatní
+  roundRobin(fresh.filter(i=>i.lesson===F),n,out);
+  if(oldMode()!=="nic") roundRobin(fresh.filter(i=>i.lesson!==F),n,out);
   return out;
 }
 function examUnseen(){ return pool().filter(i=>EXAM_TOPICS.includes(i.topic)&&!st.items[i.id]).length; }
@@ -659,16 +710,53 @@ function dueItems(){
   return pool().filter(i=>st.items[i.id]&&st.items[i.id].due<=t)
     .sort((a,b)=>(st.items[a.id].box-st.items[b.id].box)||(st.items[a.id].due<st.items[b.id].due?-1:1));
 }
+// věta, ve které se dá zopakovat starší slovíčko (přednost má ta, která je na tom nejhůř nebo ještě nebyla)
+function linkedSentence(w,used){
+  const L=(LINKS[w.id]||[]).map(id=>BYID[id]).filter(x=>x&&st.settings.topics[x.topic]!==false&&!used.has(x.id));
+  if(!L.length) return null;
+  const k=x=>st.items[x.id]?st.items[x.id].box:-1;
+  L.sort((a,b)=>k(a)-k(b)||Math.random()-.5);
+  return L[0];
+}
 function plan(extra){
-  const due=dueItems().slice(0,40);
   const lg=st.log[today()];
   let nNew=extra?10:Math.max(0,newToday()-(lg?lg.fresh:0));
-  nNew=Math.min(nNew,Math.max(10,45-due.length));
-  let list=due.concat(pickNew(nNew));
-  if(extra&&!list.length){
-    list=pool().filter(i=>st.items[i.id]).sort((a,b)=>st.items[a.id].box-st.items[b.id].box||st.items[b.id].wrong-st.items[a.id].wrong).slice(0,15);
+  const mode=oldMode(), F=focusLesson(), link={};
+  let ids;
+  if(mode==="vse"||today()<EXAM_DATE){
+    const due=dueItems().slice(0,40);
+    nNew=Math.min(nNew,Math.max(10,45-due.length));
+    ids=due.concat(pickNew(nNew)).map(i=>i.id);
+  }else{
+    const due=dueItems();
+    const cur=due.filter(i=>i.lesson===F).slice(0,30);
+    const used=new Set(cur.map(i=>i.id)), out=cur.map(i=>i.id);
+    const add=id=>{ if(!used.has(id)){ used.add(id); out.push(id); } };
+    if(mode==="vety"){
+      const old=due.filter(i=>i.lesson!==F);
+      // starší věty a gramatika normálně
+      old.filter(i=>!isWord(i)).slice(0,6).forEach(i=>add(i.id));
+      // starší slovíčka: jen pár denně a pokud to jde, ve větě
+      old.filter(isWord).slice(0,Math.max(0,+st.settings.oldMax||5)).forEach(w=>{
+        const sx=linkedSentence(w,used);
+        if(sx){ add(sx.id); link[sx.id]=w.id; } else add(w.id);
+      });
+      // ať se starší lekce úplně neztratí: aspoň 3 starší věty v kole
+      let n=out.filter(id=>BYID[id].lesson!==F).length;
+      if(n<3){
+        const k=i=>st.items[i.id]?st.items[i.id].last||"":"0";
+        shuffle(pool().filter(i=>i.lesson!==F&&!isWord(i)&&!used.has(i.id))).sort((a,b)=>k(a)<k(b)?-1:k(a)>k(b)?1:0)
+          .slice(0,3-n).forEach(i=>add(i.id));
+      }
+    }
+    nNew=Math.min(nNew,Math.max(10,45-out.length));
+    pickNew(nNew).forEach(i=>add(i.id));
+    ids=out;
   }
-  return shuffle(list.map(i=>i.id));
+  if(extra&&!ids.length){
+    ids=pool().filter(i=>st.items[i.id]).sort((a,b)=>(a.lesson===F?0:1)-(b.lesson===F?0:1)||st.items[a.id].box-st.items[b.id].box||st.items[b.id].wrong-st.items[a.id].wrong).slice(0,15).map(i=>i.id);
+  }
+  const r=shuffle(ids); r.link=link; return r;
 }
 function mockIds(){
   const w=i=>boxOf(i.id)+Math.random()*2;
@@ -684,6 +772,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function answerText(it){ return it.kind==="c"?it.o[it.a]:(it.kind==="v"?it.en:it.a[0]); }
 function promptText(it){ return it.kind==="v"?it.cz+" →":it.q; }
 
+function focusInfo(){
+  if(today()<EXAM_DATE) return "";
+  const L=LESSONS.find(x=>x.id===focusLesson()), m=oldMode();
+  return `Nová slovíčka z lekce <b>${esc(L.name)}</b>. `+(m==="vety"?`Starší lekce se opakují hlavně ve větách (nejvýš ${+st.settings.oldMax||5} starších slovíček denně).`:m==="vse"?"Starší lekce se opakují stejně jako hlavní.":"Starší lekce se teď neopakují.");
+}
 function renderStreak(){ const n=streak(); document.getElementById("streak").textContent=n?n+" "+cz(n,"den","dny","dní")+" v řadě":"Začni ještě dnes"; }
 
 function home(){
@@ -712,12 +805,14 @@ function home(){
   }else if(!finished){
     h+=`<h2>Dnešní procvičování</h2>
       <p>${p.length?`Čeká tě ${p.length} ${cz(p.length,"úloha","úlohy","úloh")}. Chyby se vrátí ještě dnes a znovu v dalších dnech.`:"Všechno je zopakované. Dej si krátké opakovací kolo, ať máš dnešní angličtinu splněnou."}</p>
-      <div class="row"><button class="btn3d" style="flex:0 1 auto;min-width:220px" id="go">Začít procvičovat</button><button class="btn" id="mock">Zkušební písemka</button></div>`;
+      <div class="row"><button class="btn3d" style="flex:0 1 auto;min-width:220px" id="go">Začít procvičovat</button><button class="btn" id="mock">Zkušební písemka</button></div>
+      <p class="muted" style="font-size:.9rem">${focusInfo()}</p>`;
   }else{
     h+=`<h2>Dnes hotovo</h2>
       <p>Napoprvé správně ${lg.ok} z ${lg.ok+lg.bad}. Zítra přijdou na řadu další slovíčka a chyby z dneška.</p>
       <div class="row"><button class="btn" id="more">Ještě jedno kolo navíc</button><button class="btn" id="mock">Zkušební písemka</button></div>`;
   }
+  if(finished) h+=`<p class="muted" style="font-size:.9rem">${focusInfo()}</p>`;
   h+=`<h3><span class="mark">Krabičky</span></h3>
     <p class="muted" style="font-size:.9rem">Každá úloha začíná vlevo. Správná odpověď ji posune o krabičku doprava a vrátí se později. Chyba ji pošle zpátky do první krabičky. Od krabičky „týden“ dál se to počítá jako naučené.</p>
     <div class="boxes">${counts.map((c,i)=>`<div class="bx ${i===0?"n":""} ${i>=4?"m":""}"><b>${c}</b><span>${i===0?"nové":"za "+BOXNAME[i]}</span></div>`).join("")}</div>
@@ -726,9 +821,14 @@ function home(){
 
   // témata
   h+=`<section class="sheet"><h2>Jak mu to jde</h2>`;
-  Object.keys(TOPICS).filter(k=>st.settings.topics[k]).forEach(k=>{
-    const it=all.filter(i=>i.topic===k); const seen=it.filter(i=>st.items[i.id]).length; const m=it.filter(i=>boxOf(i.id)>=4).length;
-    h+=`<div class="tp"><span>${esc(TOPICS[k])}</span><div class="bar" title="viděno ${seen}, naučeno ${m}"><i style="width:${seen/it.length*100}%"></i><i class="m" style="width:${m/it.length*100}%"></i></div><small>${m}/${it.length}</small></div>`;
+  const tpRow=(name,it)=>{ if(!it.length) return ""; const seen=it.filter(i=>st.items[i.id]).length; const m=it.filter(i=>boxOf(i.id)>=4).length;
+    return `<div class="tp"><span>${esc(name)}</span><div class="bar" title="viděno ${seen}, naučeno ${m}"><i style="width:${seen/it.length*100}%"></i><i class="m" style="width:${m/it.length*100}%"></i></div><small>${m}/${it.length}</small></div>`; };
+  const FL=focusLesson();
+  LESSONS.slice().reverse().forEach(L=>{
+    const ks=L.topics.filter(k=>st.settings.topics[k]); if(!ks.length) return;
+    h+=`<h3 style="margin-top:14px">${esc(L.name)}${L.id===FL?' <small class="muted">· hlavní lekce</small>':''}</h3>`;
+    ks.forEach(k=>h+=tpRow(TOPICS[k],all.filter(i=>i.topic===k)));
+    ["lw","ls"].filter(k=>st.settings.topics[k]).forEach(k=>h+=tpRow(TOPICS[k],all.filter(i=>i.topic===k&&i.lesson===L.id)));
   });
   const errs=ITEMS.filter(i=>st.items[i.id]&&st.items[i.id].wrong>0).sort((a,b)=>st.items[b.id].wrong-st.items[a.id].wrong||boxOf(a.id)-boxOf(b.id)).slice(0,12);
   h+=`<h3><span class="mark">Nejčastější chyby</span></h3>`;
@@ -757,6 +857,9 @@ function home(){
   <p>V úlohách znamená ✓ kladnou větu a ✗ zápornou.</p>
   </details>
   <details><summary>Nastavení (pro rodiče)</summary>
+    <p><label>Hlavní lekce (odkud brát nová slovíčka): <select id="focus"><option value="auto"${st.settings.focus==="auto"?" selected":""}>automaticky nejnovější</option>${LESSONS.map(L=>`<option value="${L.id}"${st.settings.focus===L.id?" selected":""}>${esc(L.name)}</option>`).join("")}</select></label></p>
+    <p><label>Starší lekce opakovat: <select id="oldm">${Object.keys(OLDMODES).map(k=>`<option value="${k}"${oldMode()===k?" selected":""}>${OLDMODES[k]}</option>`).join("")}</select></label></p>
+    <p><label>Starších slovíček za den nejvýš: <select id="oldx">${[3,5,8,12].map(n=>`<option ${n===+st.settings.oldMax?"selected":""}>${n}</option>`).join("")}</select></label></p>
     <p class="muted" style="font-size:.9rem">Co procvičovat:</p>
     ${Object.keys(TOPICS).map(k=>`<label class="ck"><input type="checkbox" data-t="${k}" ${st.settings.topics[k]?"checked":""}> ${esc(TOPICS[k])}</label>`).join("")}
     <label class="ck"><input type="checkbox" id="snd" ${st.settings.sound!==false?"checked":""}> Zvuk při správné a špatné odpovědi</label>
@@ -775,6 +878,9 @@ function home(){
   const more=document.getElementById("more"); if(more) more.onclick=()=>{ const q=plan(true); if(q.length) start(q,true); };
   app.querySelectorAll("input[data-t]").forEach(c=>c.onchange=()=>{ st.settings.topics[c.dataset.t]=c.checked; save(); home(); });
   document.getElementById("npd").onchange=e=>{ st.settings.newPerDay=+e.target.value; save(); home(); };
+  document.getElementById("focus").onchange=e=>{ st.settings.focus=e.target.value; save(); home(); };
+  document.getElementById("oldm").onchange=e=>{ st.settings.old=e.target.value; save(); home(); };
+  document.getElementById("oldx").onchange=e=>{ st.settings.oldMax=+e.target.value; save(); home(); };
   document.getElementById("snd").onchange=e=>{ st.settings.sound=e.target.checked; save(); if(e.target.checked) beep(true); };
   const vsel=document.getElementById("vsel"); fillVoices(vsel);
   vsel.onchange=()=>{ voice=enVoices.find(v=>v.name===vsel.value)||voice; st.settings.voice=voice&&voice.name; save(); speak(DEMO,false); };
@@ -791,7 +897,7 @@ let S=null;
 function persist(){ st.session=S?Object.assign({date:today()},JSON.parse(JSON.stringify(S))):null; save(); }
 function start(ids,extra,mock){
   if(!ids.length) return;
-  S={queue:ids.map(id=>({id,again:false})),total:ids.length,pos:0,first:{},errors:[],extra,mock:!!mock};
+  S={queue:ids.map(id=>({id,again:false})),total:ids.length,pos:0,first:{},errors:[],extra,mock:!!mock,link:ids.link||{}};
   persist();
   next();
 }
@@ -812,7 +918,7 @@ function next(){
   const ratio=box===0?0.4:0.6;
   document.body.classList.add("practice");
   let h=`<div class="ptop"><button class="xbtn" id="quit" aria-label="Uložit a odejít" title="Uložit a odejít">⏸</button><div class="bar"><i style="width:${done/S.total*100}%"></i></div><small class="muted">${done}/${S.total}</small></div>
-    <section class="pmain"><span class="chip ${cur.again?"again":""}">${S.mock?"Zkušební písemka":cur.again?"Oprava chyby":esc(TOPICS[it.topic])}${!S.mock&&!st.items[it.id]&&!cur.again?", nové":""}</span>`;
+    <section class="pmain"><span class="chip ${cur.again?"again":""}">${S.mock?"Zkušební písemka":cur.again?"Oprava chyby":S.link&&S.link[it.id]?"Opakování slovíčka ve větě":esc(TOPICS[it.topic])}${!S.mock&&!st.items[it.id]&&!cur.again&&!(S.link&&S.link[it.id])?", nové":""}</span>`;
   if(it.kind==="l"){
     h+=`<div class="listen"><button class="play" id="play" aria-label="Přehrát znovu">${SPK}</button>
       <div class="ltools"><button class="lt" id="slow">Pomalu</button>${it.topic==="lw"?'<button class="lt" id="hint">Ukázat česky</button>':""}</div>
@@ -887,6 +993,7 @@ function result(it,cur,ok,needCopy){
     save();
   }else if(firstTime){
     S.first[it.id]=ok; grade(it.id,ok);
+    if(S.link&&S.link[it.id]) gradeCore(S.link[it.id],ok,false);
     const lg=logToday(); lg.done++; ok?lg.ok++:lg.bad++;
     if(!ok) S.errors.push(it.id);
     save();
@@ -973,13 +1080,16 @@ home();
   // (záložka 👤 Hráč → Pro rodiče) bez rizika, že se přepíše Fandův pokrok.
   var NK="f-aj-nastaveni", TK="f-aj-temata";
   function readNK(){ try{ return JSON.parse(localStorage.getItem(NK)||"null"); }catch(e){ return null; } }
-  function sameNK(o){ if(!o||!o.topics||o.newPerDay!==st.settings.newPerDay) return false; return Object.keys(TOPICS).every(function(k){ return (k in o.topics?!!o.topics[k]:true)===!!st.settings.topics[k]; }); }
+  var EXTRA=["focus","old","oldMax"];
+  function sameNK(o){ if(!o||!o.topics||o.newPerDay!==st.settings.newPerDay) return false; if(EXTRA.some(function(k){ return k in o&&o[k]!==st.settings[k]; })) return false; return Object.keys(TOPICS).every(function(k){ return (k in o.topics?!!o.topics[k]:true)===!!st.settings.topics[k]; }); }
   function applyNK(){ var o=readNK(), ch=false; if(!o||!o.topics) return false;
     Object.keys(TOPICS).forEach(function(k){ if(k in o.topics&&!!st.settings.topics[k]!==!!o.topics[k]){ st.settings.topics[k]=!!o.topics[k]; ch=true; } });
     if(o.newPerDay&&st.settings.newPerDay!==o.newPerDay){ st.settings.newPerDay=o.newPerDay; ch=true; }
+    EXTRA.forEach(function(k){ if(o[k]!=null&&st.settings[k]!==o[k]){ st.settings[k]=o[k]; ch=true; } });
     return ch; }
-  function writeNK(){ if(sameNK(readNK())) return; try{ localStorage.setItem(NK,JSON.stringify({topics:st.settings.topics,newPerDay:st.settings.newPerDay,t:Date.now()})); }catch(e){} }
-  try{ var tj=JSON.stringify(TOPICS); if(localStorage.getItem(TK)!==tj) localStorage.setItem(TK,tj); }catch(e){}
+  function writeNK(){ if(sameNK(readNK())) return; try{ localStorage.setItem(NK,JSON.stringify({topics:st.settings.topics,newPerDay:st.settings.newPerDay,focus:st.settings.focus,old:st.settings.old,oldMax:st.settings.oldMax,t:Date.now()})); }catch(e){} }
+  try{ var tj=JSON.stringify(TOPICS); if(localStorage.getItem(TK)!==tj) localStorage.setItem(TK,tj);
+    var lj=JSON.stringify(LESSONS.map(function(L){ return {id:L.id,name:L.name,topics:L.topics}; })); if(localStorage.getItem("f-aj-lekce")!==lj) localStorage.setItem("f-aj-lekce",lj); }catch(e){}
   var applied=applyNK();
   var s0=save;
   save=function(){ s0(); writeNK(); };
@@ -1006,7 +1116,8 @@ home();
   function report(){
     try{ var all=pool(), n=Math.max(1,all.length), m=0, part=0, seen=0, w=0;
       all.forEach(function(i){ if(!st.items[i.id]) return; seen++; var b=boxOf(i.id); w+=Math.min(b,4)/4; if(b>=4) m++; else if(b>=1) part++; });
-      localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(w/n*100),seen:Math.round(seen/n*100),txt:"naučeno "+m+" · zatím dobře "+part+" · procvičeno "+seen+" z "+all.length+(st.session&&st.session.queue&&st.session.queue.length?" · ⏸ rozdělané":"")})); }catch(e){}
+      localStorage.setItem("hub:anglictina",JSON.stringify({pct:Math.round(w/n*100),seen:Math.round(seen/n*100),txt:"naučeno "+m+" · zatím dobře "+part+" · procvičeno "+seen+" z "+all.length+(st.session&&st.session.queue&&st.session.queue.length?" · ⏸ rozdělané":""),
+        focus:focusLesson(),lek:LESSONS.map(function(L){ var it=all.filter(function(i){ return i.lesson===L.id; }); return {id:L.id,n:it.length,seen:it.filter(function(i){ return st.items[i.id]; }).length,m:it.filter(function(i){ return boxOf(i.id)>=4; }).length}; })})); }catch(e){}
   }
   report();
   if(applied) home();

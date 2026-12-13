@@ -140,23 +140,36 @@ function jl(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){r
 function drawParent(note){
  const el=document.getElementById('rodice'),T=jl('f-aj-temata');
  if(!T){el.innerHTML=`<h3>Pro rodiče: angličtina</h3><p class="lead">Seznam lekcí se tu objeví, až se angličtina aspoň jednou otevře na zařízení s tímto účtem (stačí na Fandově telefonu) a proběhne synchronizace.</p>`;return}
- const nk=jl('f-aj-nastaveni'),pr=jl('harmonize1-srs'),src=(nk&&nk.topics)||(pr&&pr.settings&&pr.settings.topics)||{};
- const npd=(nk&&nk.newPerDay)||(pr&&pr.settings&&pr.settings.newPerDay)||12;
+ const nk=jl('f-aj-nastaveni')||{},pr=jl('harmonize1-srs'),ps=(pr&&pr.settings)||{},src=nk.topics||ps.topics||{};
+ const val=(k,d)=>k in nk?nk[k]:k in ps?ps[k]:d;
+ const npd=val('newPerDay',12),focus=val('focus','auto'),old=val('old','vety'),oldMax=+val('oldMax',5);
  const on=k=>k in src?!!src[k]:true;
+ const LEK=jl('f-aj-lekce')||[],hub=jl('hub:anglictina')||{},stat=id=>(hub.lek||[]).find(x=>x.id===id);
+ const inL=new Set(LEK.flatMap(L=>L.topics)),rest=Object.keys(T).filter(k=>!inL.has(k));
  const logged=localStorage.getItem('sync:uid')&&window.uceniSync&&window.uceniSync.state()==='ok';
+ const cb=k=>`<label class="ck"><input type="checkbox" data-aj="${esc(k)}"${on(k)?' checked':''}> ${esc(T[k]||k)}</label>`;
+ const curName=(LEK.find(L=>L.id===hub.focus)||{}).name;
  el.innerHTML=`<h3>Pro rodiče: angličtina</h3>
- <p class="lead">Co se má Fanda v angličtině procvičovat. Změna se mu projeví, až si příště otevře aplikaci.</p>
+ <p class="lead">Změna se Fandovi projeví, až si příště otevře angličtinu.</p>
  ${logged?'':'<p class="warn-box">Tady nejste přihlášená Fandovým účtem (viz Přihlášení výš), takže se změna k Fandovi nepřenese.</p>'}
- <div class="ckgrid">${Object.keys(T).map(k=>`<label class="ck"><input type="checkbox" data-aj="${esc(k)}"${on(k)?' checked':''}> ${esc(T[k])}</label>`).join('')}</div>
- <div class="row"><button class="btn" type="button" id="ajAll">Zapnout vše</button><button class="btn" type="button" id="ajNone">Vypnout vše</button></div>
+ ${LEK.length?`<p class="lbl">Jak mu to jde</p>${LEK.slice().reverse().map(L=>{const x=stat(L.id);return x?`<p class="note" style="margin:2px 0"><b>${esc(L.name)}</b>${L.id===hub.focus?' (hlavní)':''}: viděl ${x.seen} z ${x.n}, naučeno ${x.m}</p><div class="xpbar" style="height:10px"><i class="seen" style="width:${Math.round(x.seen/Math.max(1,x.n)*100)}%"></i><i style="width:${Math.round(x.m/Math.max(1,x.n)*100)}%"></i></div>`:''}).join('')}`:''}
+ <p class="lbl" style="margin-top:14px">Hlavní lekce – odkud brát nová slovíčka</p>
+ <label class="ck"><select id="ajFocus" style="max-width:100%"><option value="auto"${focus==='auto'?' selected':''}>Nejnovější${focus==='auto'&&curName?' (teď '+esc(curName)+')':''}</option>${LEK.map(L=>`<option value="${esc(L.id)}"${focus===L.id?' selected':''}>${esc(L.name)}</option>`).join('')}</select></label>
+ <p class="lbl" style="margin-top:14px">Starší lekce</p>
+ ${[['vety','Opakovat hlavně ve větách','Doporučeno. Starší slovíčka přijdou jen pár denně, a pokud to jde, doplněná do věty. Starší věty a gramatika se opakují normálně.'],['vse','Opakovat stejně jako hlavní lekci','Všechno, co je na řadě, bez omezení.'],['nic','Neopakovat','Jen hlavní lekce. Hodí se těsně před písemkou z nové lekce.']]
+   .map(([v,t,d])=>`<label class="ck" style="align-items:flex-start"><input type="radio" name="ajOld" value="${v}"${old===v?' checked':''}> <span><b>${t}</b><br><span class="note">${d}</span></span></label>`).join('')}
+ <p><label class="ck">Starších slovíček za den nejvýš: <select id="ajOldMax">${[3,5,8,12].map(n=>`<option${n===oldMax?' selected':''}>${n}</option>`).join('')}</select></label></p>
  <p><label class="ck">Nových úloh za den: <select id="ajNpd">${[5,8,12,16,20].map(n=>`<option${n===npd?' selected':''}>${n}</option>`).join('')}</select></label></p>
+ <details style="margin-top:10px"><summary class="lbl" style="cursor:pointer">Která témata procvičovat</summary>
+ ${LEK.slice().reverse().map(L=>`<p class="lbl" style="margin:10px 0 0">${esc(L.name)}</p><div class="ckgrid">${L.topics.filter(k=>k in T).map(cb).join('')}</div>`).join('')}
+ ${rest.length?`<p class="lbl" style="margin:10px 0 0">${LEK.length?'Ostatní':'Témata'}</p><div class="ckgrid">${rest.map(cb).join('')}</div>`:''}
+ <div class="row"><button class="btn" type="button" id="ajAll">Zapnout vše</button><button class="btn" type="button" id="ajNone">Vypnout vše</button></div></details>
  <p class="msg" id="ajMsg" aria-live="polite">${note||''}</p>`;
  const saveP=()=>{const t={};el.querySelectorAll('[data-aj]').forEach(c=>t[c.dataset.aj]=c.checked);
-  try{localStorage.setItem('f-aj-nastaveni',JSON.stringify({topics:t,newPerDay:+document.getElementById('ajNpd').value,t:Date.now()}))}catch(e){}
-  const n=Object.values(t).filter(Boolean).length;
-  document.getElementById('ajMsg').textContent=`Uloženo (${n} z ${Object.keys(t).length} lekcí). `+(logged?'Fandovi se to projeví při příštím otevření aplikace.':'Zatím jen v tomhle zařízení.')};
- el.querySelectorAll('[data-aj]').forEach(c=>c.onchange=saveP);
- document.getElementById('ajNpd').onchange=saveP;
+  const o=el.querySelector('[name=ajOld]:checked');
+  try{localStorage.setItem('f-aj-nastaveni',JSON.stringify({topics:t,newPerDay:+document.getElementById('ajNpd').value,focus:document.getElementById('ajFocus').value,old:o?o.value:'vety',oldMax:+document.getElementById('ajOldMax').value,t:Date.now()}))}catch(e){}
+  document.getElementById('ajMsg').textContent='Uloženo. '+(logged?'Fandovi se to projeví při příštím otevření angličtiny.':'Zatím jen v tomhle zařízení.')};
+ el.querySelectorAll('[data-aj],[name=ajOld],select').forEach(c=>c.onchange=saveP);
  document.getElementById('ajAll').onclick=()=>{el.querySelectorAll('[data-aj]').forEach(c=>c.checked=true);saveP()};
  document.getElementById('ajNone').onclick=()=>{el.querySelectorAll('[data-aj]').forEach(c=>c.checked=false);saveP()};
 }

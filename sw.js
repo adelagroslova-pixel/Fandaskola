@@ -1,5 +1,5 @@
 // Vždy zkusí načíst nejnovější verzi z internetu; bez signálu použije poslední uloženou.
-const CACHE = 'fanda-v14';
+const CACHE = 'fanda-v15';
 const FILES = ['./', './index.html', './herni.css', './hra.js', './tema.js', './sync.js', './manifest.webmanifest',
   './cestina-podstatna-jmena.html', './cestina-velka-pismena.html', './prirodopis-houby.html', './prirodopis-viry-bakterie.html', './prirodopis-bunka.html', './prirodopis-planeta-zeme.html', './matematika-diktat.html', './anglictina.html',
   
