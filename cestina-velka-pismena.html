@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Obecná a vlastní jména – Fandova škola</title>
+<link rel="stylesheet" href="herni.css">
+</head>
+<body>
+<script>
+{
+const U=[];
+// ---------- pomocníci pro zápisy ----------
+const caps=w=>w.length>1&&w===w.toUpperCase(),up=w=>w&&!caps(w)?w[0].toUpperCase()+w.slice(1):w, lo=w=>w&&!caps(w)?w[0].toLowerCase()+w.slice(1):w;
+function varianty(s){
+ const w=s.split(' ');
+ return [w.map(lo).join(' '),[up(w[0])].concat(w.slice(1).map(lo)).join(' '),w.map(up).join(' '),[lo(w[0])].concat(w.slice(1).map(up)).join(' ')]
+  .filter((x,i,a)=>x!==s&&a.indexOf(x)===i).slice(0,3);
+}
+const kostra=s=>s.split(' ').map(w=>'('+w[0].toLowerCase()+')'+w.slice(1)).join(' ');
+// [správný zápis, co to je, vysvětlení, skupina, 1 = taky psát]
+const ZAP=[
+ // 0 – obecná × vlastní
+ ['Božena Němcová','spisovatelka','Jméno a příjmení osoby – obě slova velké.',0,1],
+ ['pes Azor','jméno psa','pes je obecné slovo, Azor je jméno jednoho určitého psa.',0,1],
+ ['bratranec Petr','','bratranec je obecné slovo, Petr je jméno.',0,1],
+ ['kůň Šemík','','kůň je obecné slovo, Šemík je jméno koně.',0,0],
+ ['Karel IV.','český král','Jméno panovníka – velké.',0,0],
+ ['Polárka','hvězda, podle které se hledá sever','Jméno jedné určité hvězdy → velké.',0,1],
+ ['Jan Neruda','spisovatel','Jméno a příjmení – obě velké.',0,1],
+ ['Astrid Lindgrenová','spisovatelka','Jméno a příjmení – obě velké.',0,1],
+ ['Švýcarsko','stát','Jméno státu → velké.',0,0],
+ ['Sněžka','nejvyšší hora Česka','Jméno hory → velké.',0,0],
+ // 1 – obyvatelé a přídavná jména
+ ['Čech','příslušník národa','Příslušníci národů a obyvatelé států a obcí → velké.',1,1],
+ ['Evropan','obyvatel Evropy','Obyvatel světadílu → velké.',1,1],
+ ['Francouz','příslušník národa','Příslušník národa → velké.',1,0],
+ ['Opavan','obyvatel Opavy','Obyvatel obce → velké.',1,1],
+ ['Pražan','obyvatel Prahy','Obyvatel obce → velké.',1,0],
+ ['křesťan','vyznání','Příslušníci náboženství se píšou s malým písmenem: křesťan, muslim, katolík.',1,1],
+ ['indián','podle Pravidel','Podle Pravidel jako běloch, černoch → malé písmeno.',1,1],
+ ['běloch','','běloch, černoch – malé písmeno (nejsou to národy).',1,0],
+ ['evropské řeky','','evropský je přídavné jméno na -ský → malé písmeno.',1,1],
+ ['moravské město','','Přídavná jména na -ský, -cký píšeme s malým: moravský, pražský, český.',1,1],
+ ['Petrův míč','čí míč? Petra','Přivlastňovací přídavné jméno od jména (Petrův, Janin, Karlův) → velké.',1,1],
+ ['Prometheův příběh','čí příběh?','Prometheův = čí? → od vlastního jména → velké.',1,0],
+ ['Štědrý den','svátek','Název svátku → velké první slovo.',1,1],
+ ['Vánoce','svátky','Názvy svátků → velké: Vánoce, Velikonoce, Dušičky, Hromnice.',1,0],
+ // 2 – víceslovné názvy a obce
+ ['Velká francouzská revoluce','historická událost','Víceslovný název z obecných slov → velké jen první slovo.',2,1],
+ ['Červený kříž','organizace, která pomáhá','Velké jen první slovo.',2,1],
+ ['Spojené státy americké','stát','Velké jen první slovo.',2,1],
+ ['Evropská unie','EU','Velké jen první slovo.',2,1],
+ ['Severní ledový oceán','oceán','Velké jen první slovo.',2,1],
+ ['Spolková republika Německo','stát','Německo je samo vlastní jméno → velké vždy.',2,1],
+ ['Ústava České republiky','zákon','Česká republika je vlastní název → velké i uvnitř.',2,0],
+ ['Česká republika','stát','Velké první slovo, republika malé.',2,1],
+ ['Velká Británie','ostrov','Británie je samo vlastní jméno → velké vždy.',2,1],
+ ['Jizerské hory','pohoří','Velké jen první slovo, hory malé.',2,0],
+ ['Krušné hory','pohoří','Velké jen první slovo, hory malé.',2,1],
+ ['Černá hora','hora v Krkonoších','Hora: velké jen první slovo.',2,1],
+ ['Malý vůz','souhvězdí','Souhvězdí: velké jen první slovo.',2,1],
+ ['Pippi Dlouhá punčocha','kniha','Pippi je jméno a Dlouhá punčocha přezdívka – velké je první slovo přezdívky.',2,0],
+ ['Velké Meziříčí','město','Města a obce: velké všechna slova (kromě předložek).',2,1],
+ ['Nové Město na Moravě','město','Město: velké všechna slova, jen předložka na malá.',2,1],
+ ['Malá Strana','část Prahy','Části měst: velké všechna slova.',2,1],
+ ['Staré Město','část Prahy','Části měst: velké všechna slova.',2,0],
+ ['Janské Lázně','lázeňské město v Krkonoších','Město: velké všechna slova.',2,1],
+ ['Železná Ruda','město na Šumavě','Město: velké všechna slova.',2,0],
+ ['Bílá Hora','čtvrť v Praze','Čtvrť: velké všechna slova. (Hora a bitva: Bílá hora.)',2,0],
+ // 3 – ulice, moře, předložky
+ ['Černé moře','moře','moře je obecné slovo, velké je jen rozlišující slovo Černé.',3,1],
+ ['moře Černé','moře (obrácené pořadí)','Velké je pořád jen rozlišující slovo.',3,0],
+ ['Balkánský poloostrov','poloostrov','poloostrov malé, Balkánský velké.',3,1],
+ ['poloostrov Balkánský','poloostrov (obrácené pořadí)','Velké je jen rozlišující slovo.',3,0],
+ ['Skandinávský poloostrov','poloostrov','poloostrov malé, Skandinávský velké.',3,0],
+ ['Středozemní moře','moře','moře malé, Středozemní velké.',3,1],
+ ['Baltské moře','moře','moře malé, Baltské velké.',3,0],
+ ['Kaspické moře','moře','moře malé, Kaspické velké.',3,1],
+ ['Atlantský oceán','oceán','oceán malé, Atlantský velké.',3,0],
+ ['Tichý oceán','oceán','oceán malé, Tichý velké.',3,1],
+ ['náměstí Republiky','náměstí v Plzni a v Praze','náměstí malé, Republiky velké.',3,1],
+ ['Václavské náměstí','náměstí v Praze','náměstí malé, Václavské velké.',3,1],
+ ['most Generála Pattona','most v Plzni','most malé, rozlišující slova velké.',3,0],
+ ['Brněnská ulice','ulice, která se jmenuje Brněnská','ulice malé, Brněnská velké.',3,1],
+ ['řeka Sázava','řeka','řeka je obecné slovo, Sázava jméno.',3,1],
+ ['ulice Na Kovárně','ulice','Jméno začíná předložkou → velká předložka i další slovo.',3,1],
+ ['hotel U Bílé labutě','hotel','Předložka U velké + další slovo velké, labutě malé.',3,1],
+ ['lékárna U Bílé lilie','lékárna','Předložka U velké + další slovo velké.',3,0],
+ ['nábřeží U Staré pošty','nábřeží','Předložka U velké + další slovo velké.',3,0],
+ ['restaurace U Jelena','restaurace','Předložka U velké + další slovo velké.',3,1],
+ ['lékárna U Zlatého jednorožce','lékárna','U velké, Zlatého velké, jednorožce malé.',3,1],
+ // 4 – úřady, školy, firmy, noviny
+ ['Městský úřad v Plzni','jeden určitý úřad','Název jednoho určitého úřadu → velké první slovo.',4,1],
+ ['městské úřady','úřady obecně','Obecně (všechny úřady) → malé.',4,1],
+ ['Obecní úřad v Řenčících','jeden určitý úřad','Vlastní název → velké první slovo.',4,0],
+ ['Základní škola v Klatovech','jedna určitá škola','Vlastní název → velké první slovo.',4,1],
+ ['základní školy','školy obecně','Obecně → malé.',4,1],
+ ['Gymnázium v Berouně','jedna určitá škola','Vlastní název → velké.',4,0],
+ ['Základní škola v Železné Rudě','jedna určitá škola','Vlastní název školy, Železná Ruda je město → obě slova velké.',4,1],
+ ['Komerční banka','banka – název firmy','Název firmy → velké první slovo.',4,1],
+ ['Všeobecná zdravotní pojišťovna','název pojišťovny','Velké jen první slovo.',4,1],
+ ['Zemské noviny','název novin','Název novin → velké první slovo.',4,0],
+ ['Plzeňský deník','název novin','Název novin → velké první slovo.',4,1],
+ ['pěvecký kroužek Hlásek','kroužek, který se jmenuje Hlásek','pěvecký kroužek je obecné, Hlásek je jméno.',4,1],
+ ['Sokol','tělocvičná organizace','Název spolku → velké.',4,0]
+];
+ZAP.forEach(([s,co,x,g,psat])=>{
+ U.push(['v',g,'Který zápis je správně?'+(co?' <span class="note">('+co+')</span>':'')+'<!--'+s+'-->',s,varianty(s),x]);
+ if(psat)U.push(['p',g,'Napiš správně (pozor na velká písmena):<br><b>'+kostra(s)+'</b>'+(co?' <span class="note">('+co+')</span>':''),[s],x]);
+});
+// věty z učebnice (str. 21, cv. 4)
+[['Prázdniny jsme strávili na ___.','řece Sázavě',['Řece Sázavě','řece sázavě']],
+ ['Babička bydlí v ___.','Novém Městě na Moravě',['Novém městě na Moravě','novém městě na Moravě','Novém Městě Na Moravě']],
+ ['Petr navštěvuje pěvecký kroužek ___.','Hlásek',['hlásek']],
+ ['Ve ___ je mnoho ryb.','Středozemním moři',['Středozemním Moři','středozemním moři']],
+ ['Rodiče bydlí ve čtvrti zvané ___.','Bílá Hora',['Bílá hora','bílá hora']],
+ ['Spisovatel Jan Neruda se narodil v Praze na ___.','Malé Straně',['Malé straně','malé straně']],
+ ['Rádi jezdíme do ___ na Klínovec.','Krušných hor',['Krušných Hor','krušných hor']],
+ ['Nad ___ se vypíná Černá hora.','Janskými Lázněmi',['Janskými lázněmi','janskými lázněmi']],
+ ['Ve škole jsme četli ___ od Astrid Lindgrenové.','Pippi Dlouhou punčochu',['Pippi dlouhou punčochu','Pippi Dlouhou Punčochu']],
+ ['Na zimní obloze byl vidět ___.','Malý vůz',['malý vůz','Malý Vůz']],
+ ['Dědeček si denně kupuje ___.','Zemské noviny',['zemské noviny','Zemské Noviny']],
+ ['Žáci ___ se utkali v kopané.','základních škol',['Základních škol','Základních Škol']],
+ ['Tatínek si založil účet v ___.','Komerční bance',['komerční bance','Komerční Bance']],
+ ['Závod sponzorovala také ___.','Všeobecná zdravotní pojišťovna',['Všeobecná Zdravotní Pojišťovna','všeobecná zdravotní pojišťovna']]]
+ .forEach(([q,a,o])=>U.push(['v',2,'Doplň (učebnice str. 21): '+q,a,o,'']));
+// pojmy
+[['Co označují podstatná jména vlastní?','jednu určitou osobu, zvíře nebo věc',['osoby, zvířata a věci obecně','jen zeměpisné názvy','jen jména lidí'],'Vlastní jméno pojmenuje jednu určitou osobu (Tereza), zvíře (Rex) nebo věc (Sněžka).'],
+ ['Na jaké dva druhy se dělí podstatná jména konkrétní?','obecná a vlastní',['abstraktní a vlastní','pomnožná a hromadná','životná a neživotná'],'Konkrétní podstatná jména jsou obecná (pes) a vlastní (Rex).'],
+ ['Obecná jména píšeme s …','malým začátečním písmenem',['velkým začátečním písmenem'],'Obecná jména (chlapec, město) → malé písmeno.'],
+ ['Která věta je správná? (str. 21, cv. 5)','Podstatná jména vlastní píšeme s velkým začátečním písmenem.',['Podstatná jména vlastní označují obecné jevy.','Podstatná jména vlastní nepíšeme s velkým začátečním písmenem.','Podstatná jména vlastní jsou jen zeměpisné názvy.'],'Vlastní jména píšeme s velkým písmenem a nejsou to jen zeměpisné názvy (i osoby, zvířata, knihy, svátky…).'],
+ ['Které z těchto slov je obecné jméno?','rybník',['Labe','Opavan','Vánoce'],'Rybník je jakýkoli rybník. Labe, Opavan i Vánoce jsou vlastní jména.'],
+ ['Které z těchto slov je vlastní jméno?','Dušičky',['opera','noviny','chlapec'],'Dušičky jsou název svátku → vlastní jméno.'],
+ ['Ve větě „Největším ostrovem je Velká Británie.“ je vlastní jméno:','Velká Británie',['ostrovem','Největším'],'Velká Británie je název jednoho určitého ostrova.'],
+ ['Kolik vlastních jmen je ve větě „Evropa je po Austrálii druhý nejmenší světadíl.“?','2',['1','3'],'Evropa a Austrálie. Světadíl je obecné jméno.'],
+ ['Tajemství (opera), Faraón (kniha), Domovina (spolek) jsou:','vlastní jména',['obecná jména'],'Názvy uměleckých děl, knih a spolků jsou vlastní jména.']]
+ .forEach(([q,a,o,x])=>U.push(['v',0,q,a,o,x]));
+U.push(['v',1,'Ve větě „Velké evropské řeky se vlévají do pěti moří.“ píšeme <b>evropské</b> s malým, protože je to:','přídavné jméno na -ský',['obecné jméno','chyba v učebnici'],'Přídavná jména na -ský, -cký (evropský, český, moravský) píšeme s malým.']);
+U.push(['v',1,'Proč píšeme <b>Petrův</b> s velkým písmenem?','je to přivlastňovací přídavné jméno od jména (čí? Petra)',['je to obyvatel obce','každé přídavné jméno je velké'],'Čí? → Petrův, Janin, Karlův – od vlastního jména → velké.']);
+// dva významy (str. 20, cv. 3)
+[['Za jeden ___ budou Vánoce.','měsíc','Měsíc','měsíc = 30 dní, obecné slovo.'],
+ ['Země má jedinou přirozenou družici – ___.','Měsíc','měsíc','Měsíc = jméno tělesa, které obíhá kolem Země.'],
+ ['Naše planeta ___ obíhá kolem Slunce.','Země','země','Země = jméno planety.'],
+ ['Zasadil strom do ___.','země','Země','země = hlína, půda.'],
+ ['Holčička měla na hlavě červenou ___ (čepičku).','karkulku','Karkulku','karkulka = čepička, obecné slovo.'],
+ ['Pohádku o Červené ___ zná každý.','Karkulce','karkulce','Karkulka = jméno postavy z pohádky.'],
+ ['V roce 1620 se bojovalo na ___.','Bílé hoře','Bílé Hoře','Bílá hora = vrch a bitva: velké jen první slovo.'],
+ ['Autobus jede až na ___ (čtvrť v Praze).','Bílou Horu','Bílou horu','Bílá Hora = čtvrť: všechna slova velká.'],
+ ['Před námi se tyčila ___, celá zasněžená.','bílá hora','Bílá hora','Jakákoli hora, která je bílá → obecně, malé.'],
+ ['Nejznámější česká ___ je Věstonická venuše.','venuše','Venuše','venuše = soška ženy z pravěku, obecné slovo.'],
+ ['Nejjasnější planetou na noční obloze je ___.','Venuše','venuše','Venuše = jméno planety (i bohyně).'],
+ ['Souhvězdí ___ ukazuje k Polárce.','Malý vůz','malý vůz','Malý vůz = souhvězdí, vlastní jméno.'],
+ ['Do naší garáže se vejde jen ___.','malý vůz','Malý vůz','malý vůz = malé auto.'],
+ ['V hodině zeměpisu jsme hledali Evropu v ___.','atlase','Atlase','atlas = kniha map.'],
+ ['Pohoří ___ leží v severní Africe.','Atlas','atlas','Atlas = jméno pohoří (i Titána z řeckých bájí).'],
+ ['Bydlíme v ___ (ulice se jmenuje Brněnská).','Brněnské ulici','brněnské ulici','Jméno ulice → velké rozlišující slovo.'],
+ ['Každá ___ (ulice v Brně) má své jméno.','brněnská ulice','Brněnská ulice','Jakákoli ulice v Brně → malé.'],
+ ['Na ___ v Praze stojí orloj.','Starém Městě','starém městě','Staré Město = část Prahy, všechna slova velká.'],
+ ['Skoro každé město má své ___ (starou část).','staré město','Staré Město','Obecně stará část města → malé.'],
+ ['Na hranici s Německem leží pohoří ___.','Český les','český les','Český les = jméno pohoří.'],
+ ['Typický ___ (les v Čechách) je smíšený.','český les','Český les','Jakýkoli les v Čechách → malé.'],
+ ['Nad polem kroužil ___.','sokol','Sokol','sokol = dravý pták.'],
+ ['Děda chodí cvičit do ___.','Sokola','sokola','Sokol = tělocvičná organizace.'],
+ ['To je ale ___, že jsi nepřišel!','škoda','Škoda','škoda = je to líto.'],
+ ['Táta jezdí autem značky ___.','Škoda','škoda','Škoda = název firmy a značky.'],
+ ['Družice obíhá kolem Země po ___ (dráze).','orbitě','Orbitě','orbita = oběžná dráha.'],
+ ['Koupil si žvýkačky ___ (značka).','Orbit','orbit','Orbit = název značky.']]
+ .forEach(([q,a,b,x])=>U.push(['v',5,'Doplň: '+q,a,[b],x]));
+U.push(['v',5,'Liší se v češtině vlastní jméno od obecného ve výslovnosti (Škoda × škoda)?','ne, jen v psaní (velké × malé písmeno)',['ano, vlastní jméno se vyslovuje důrazněji'],'Vyslovujeme to stejně. Rozdíl poznáme jen podle smyslu a v psaní.']);
+// ---------- opakování: vzory a tvary (str. 22–23) ----------
+[['Které slovo <i>nepatří</i> ke vzoru <b>hrad</b>?','pes',['strom','úhel','hotel'],'Pes je životný → vzor pán.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>hrad</b>?','hůl',['kůl','křik','rok'],'Hůl je ženský rod (ta hůl, bez hole) → vzor píseň.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>hrad</b>?','obuv',['stín','rok','strom'],'Obuv je ženský rod (ta obuv, bez obuvi) → vzor kost.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>žena</b>?','hrdina',['cesta','námaha','kniha'],'Hrdina je mužský životný (ten hrdina) → vzor předseda.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>žena</b>?','zavazadlo',['kočka','služba','bouřka'],'Zavazadlo je střední (to zavazadlo) → vzor město.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>žena</b>?','žízeň',['Alena','bouřka','cesta'],'Žízeň (bez žízně) → vzor píseň.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>město</b>?','ovoce',['olovo','právo','víno'],'Ovoce končí na -e → vzor moře.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>město</b>?','práce',['strašidlo','máslo','koleno'],'Práce je ženský rod (ta práce) → vzor růže.'],
+ ['Které slovo <i>nepatří</i> ke vzoru <b>město</b>?','obilí',['loďstvo','koleno','olovo'],'Obilí končí na -í → vzor stavení.'],
+ ['Který vzor ve cvičení 1 na str. 22 (vosa, lesník, práce, kotě…) není zastoupen vůbec?','stavení',['kuře','soudce','kost'],'Žádné slovo tam nekončí na -í jako stavení.']]
+ .forEach(([q,a,o,x])=>U.push(['v',6,q+'<!--'+a+'-->',a,o,x,'Urči rod (ten/ta/to) a podívej se na konec slova.']));
+[['3. pád: (pan ředitel Nováček)',['panu řediteli Nováčkovi'],'-ovi má ve spojení obvykle jen poslední jméno.'],
+ ['3. pád: (Zdeněk Mikuláš)',['Zdeňku Mikulášovi','Zdeňkovi Mikulášovi'],'Ve spojení má -ovi obvykle jen poslední jméno: Zdeňku Mikulášovi.'],
+ ['3. pád: (spisovatel Ondřej Sekora)',['spisovateli Ondřeji Sekorovi','spisovateli Ondřejovi Sekorovi'],'Sekora jako předseda: Sekorovi.'],
+ ['3. pád: (básník Jan Neruda)',['básníku Janu Nerudovi','básníkovi Janu Nerudovi','básníku Janovi Nerudovi','básníkovi Janovi Nerudovi'],'Nejlépe: básníku Janu Nerudovi.'],
+ ['3. pád: (kamarád Petr)',['kamarádu Petrovi','kamarádovi Petrovi'],'Nejlépe: kamarádu Petrovi.'],
+ ['3. pád: (předseda Ota Zahradník)',['předsedovi Otovi Zahradníkovi'],'Ota i předseda jsou vzor předseda → Otovi.'],
+ ['3. pád: (malíř Josef Lada)',['malíři Josefu Ladovi','malířovi Josefu Ladovi','malíři Josefovi Ladovi'],'Lada jako předseda: Ladovi.'],
+ ['5. pád: (obhájce)',['obhájce'],'Vzor soudce: 5. pád = 1. pád.'],
+ ['5. pád: (poslanec)',['poslanče'],'Vzor muž na -ec: poslanče.'],
+ ['5. pád: (letec)',['letče'],'Vzor muž na -ec: letče.'],
+ ['5. pád: (zachránce)',['zachránce'],'Vzor soudce: 5. pád = 1. pád.'],
+ ['5. pád: (rádce)',['rádce'],'Vzor soudce: 5. pád = 1. pád.'],
+ ['5. pád: (otec)',['otče'],'Vzor muž na -ec: otče.'],
+ ['5. pád: (vládce)',['vládce'],'Vzor soudce: 5. pád = 1. pád.'],
+ ['1. pád mn. č.: (člověk)',['lidé'],'Člověk → lidé.'],
+ ['1. pád mn. č.: (gymnazista)',['gymnazisté'],'Na -ista → -é: gymnazisté.'],
+ ['1. pád mn. č.: (jezuita)',['jezuité'],'Na -ita → -é: jezuité.'],
+ ['1. pád mn. č.: (volejbalista)',['volejbalisté'],'Na -ista → -é.'],
+ ['1. pád mn. č.: (alchymista)',['alchymisté'],'Na -ista → -é.'],
+ ['1. pád mn. č.: (despota)',['despotové','despoti'],'Despota nekončí na -ista/-ita: despotové i despoti.'],
+ ['6. pád mn. č.: o (schůdky)',['schůdcích','schůdkách'],'Na -k → -ích: o schůdcích.'],
+ ['6. pád mn. č.: o (chlapec)',['chlapcích'],'o chlapcích'],
+ ['6. pád mn. č.: o (les)',['lesích'],'o lesích'],
+ ['6. pád mn. č.: o (kousek)',['kouscích','kouskách'],'Zdrobněliny: o kouscích i kouskách.'],
+ ['6. pád mn. č.: o (obláček)',['obláčcích','obláčkách'],'Zdrobněliny: o obláčcích i obláčkách.'],
+ ['6. pád mn. č.: o (hotel)',['hotelích','hotelech'],'v hotelích i v hotelech'],
+ ['V hodinách dějepisu jsme se učili o (Jan Amos Komenský).',['Janu Amosu Komenském'],'Ve spojení se -ovi nepoužije: o Janu Amosu Komenském.'],
+ ['Zahraniční (host) byli ubytováni.',['hosté'],'1. pád mn. č.: hosté.'],
+ ['Modrá obloha se zhlížela ve (voda).',['vodě'],'ve vodě'],
+ ['Vody byly plné (ryba).',['ryb'],'plné (koho, čeho?) ryb'],
+ ['V povětří létala hejna (pták).',['ptáků'],'hejna (koho, čeho?) ptáků'],
+ ['Nikdo nenaslouchal ptačímu (zpěv).',['zpěvu'],'(komu, čemu?) zpěvu'],
+ ['Smutně bloudil po (zem) Prometheus.',['zemi'],'po zemi'],
+ ['Marně hledal živé (bytost).',['bytosti'],'Bytost jako kost: živé bytosti.'],
+ ['Smísil (hlína) s dešťovou vodou.',['hlínu'],'smísil (koho, co?) hlínu'],
+ ['Smísil hlínu s dešťovou (voda).',['vodou'],'s (kým, čím?) vodou'],
+ ['Athéna vdechla neživé (socha) ducha.',['soše'],'(komu, čemu?) soše'],
+ ['Doposud nehybné (noha) a paže učinily první pohyb.',['nohy'],'nehybné nohy – 1. pád mn. č.']]
+ .forEach(([q,a,x])=>U.push(['p',6,'Napiš správný tvar: '+q,a,x]));
+[['Obránci hrál_ v modrých teplácích.','hráli',['hrály'],'Obránci = mužský životný → hráli.'],
+ ['Vrcholy hor byl_ ukryty v mracích.','byly',['byli'],'Vrcholy = mužský neživotný → byly.'],
+ ['Loďky proplouval_ mezi průplavy.','proplouvaly',['proplouvali'],'Loďky = ženský rod → proplouvaly.'],
+ ['Obyvatelé Prahy se sešl_ na Václavském náměstí.','sešli',['sešly'],'Obyvatelé = mužský životný → sešli.'],
+ ['Zahraniční hosté byl_ ubytován_ v hotelech.','byli ubytováni',['byly ubytovány'],'Hosté = mužský životný → byli ubytováni.']]
+ .forEach(([q,a,o,x])=>U.push(['v',6,q,a,o,x]));
+const VZ=[['pán','předseda','muž','soudce'],['hrad','stroj'],['žena','růže','píseň','kost'],['město','moře','kuře','stavení']];
+const zakryj=s=>'<b>_'+s.slice(1)+'</b>';
+const VM=['velké','malé'];
+const vm=(s,co,x)=>[zakryj(s)+(co?' <span class="note">('+co+')</span>':''),s[0]===s[0].toUpperCase()?0:1,x||''];
+
+window.TEMA={
+ id:'cj-vp',soubor:'cestina-velka-pismena',predmet:'Čeština',nazev:'Obecná a vlastní jména – velká písmena',datum:'2026-12-15',barva:'#3f86c9',
+ zdroj:'Podle učebnice Fraus Čeština 6, str. 19–23.',
+ velkaPismena:true,
+ skupiny:['Obecná × vlastní','Obyvatelé a přídavná jména','Víceslovné názvy a obce','Ulice, moře, předložky','Úřady, školy, firmy','Dva významy','Opakování: vzory a tvary'],
+ velikost:12,noveDenne:10,
+ napovedy:[
+  'Je to jedna určitá osoba, zvíře nebo věc (Rex, Sněžka)? → velké. Jakýkoli pes, jakákoli hora → malé.',
+  'Národ a obyvatelé (Čech, Opavan) → velké. Náboženství a rasy (křesťan, indián, běloch) → malé. Přídavná jména na -ský (evropský) → malé, ale čí? (Petrův) → velké.',
+  'Název z obecných slov → velké jen PRVNÍ slovo (Červený kříž). Je-li uvnitř vlastní jméno (Británie, Německo) → i to velké. Města a obce → VŠECHNA slova velká (Nové Město na Moravě).',
+  'ulice, náměstí, most, moře, poloostrov, řeka → malé. Velké jen rozlišující slovo (Černé moře, náměstí Republiky). Začíná-li jméno předložkou → velká předložka i další slovo (U Bílé labutě).',
+  'Jedna určitá škola nebo úřad (Základní škola v Klatovech) → velké první slovo. Školy a úřady obecně → malé.',
+  'Jde o jednu určitou věc s jménem (planeta, souhvězdí, firma, postava)? → velké. Obyčejná věc → malé.',
+  'Urči rod (ten/ta/to), pak vzor. Pravidla jsou ve Výpiscích → Opakování.'],
+ ulohy:U,
+ trideni:[
+  {s:0,q:'velké, nebo malé počáteční písmeno?',m:VM,h:'Jedna určitá osoba, zvíře, místo, svátek, kniha → velké. Obecně → malé.',w:[
+   vm('Evropa','světadíl'),vm('světadíl'),vm('Austrálie'),vm('ostrov'),vm('Labe','řeka'),vm('řeka'),vm('Sněžka','hora'),vm('Rex','jméno psa'),vm('pes'),vm('Tereza'),vm('Mácha','příjmení'),
+   vm('Vánoce'),vm('Velikonoce'),vm('Dušičky','svátek'),vm('Hromnice','svátek'),vm('opera'),vm('Faraón','název knihy'),vm('kniha'),vm('chlapec'),vm('rybník'),vm('noviny'),
+   vm('Morava','řeka'),vm('Šemík','jméno koně'),vm('Micka','jméno kočky'),vm('kočka'),vm('Švýcarsko'),vm('město'),vm('Praha'),vm('lýkovec','rostlina'),vm('Polárka','hvězda'),vm('moře')]},
+  {s:1,q:'velké, nebo malé počáteční písmeno?',m:VM,h:'Národ a obyvatel → velké. Náboženství, rasa → malé. Přídavné jméno na -ský → malé. Čí? (Petrův) → velké.',w:[
+   vm('Čech'),vm('Slovák'),vm('Evropan'),vm('Francouz'),vm('Opavan','obyvatel Opavy'),vm('Pražan'),vm('Američan'),
+   vm('křesťan','vyznání','Náboženství → malé.'),vm('indián','','Podle Pravidel malé, jako běloch.'),vm('běloch'),vm('černoch'),vm('katolík','vyznání'),
+   vm('evropský','přídavné jméno','-ský → malé.'),vm('moravský','přídavné jméno','-ský → malé.'),vm('pražský','přídavné jméno','-ský → malé.'),vm('český','přídavné jméno'),
+   vm('Petrův','čí? Petra','Čí? od jména → velké.'),vm('Janin','čí? Jany','Čí? od jména → velké.'),vm('Karlův','čí? Karla')]},
+  {s:6,q:'podle jakého vzoru? (mužský životný)',m:VZ[0],h:'Na -a → předseda. Na -ce → soudce. Na -ec a měkké souhlásky → muž. Jinak → pán.',w:[['lesník',0],['sokol',0],['husita',1],['poslanec',2],['princ',2],['chlapec',2],['obhájce',3],['strážce',3]]},
+  {s:6,q:'podle jakého vzoru? (mužský neživotný)',m:VZ[1],h:'Řekni 2. pád: bez hradu × bez stroje.',w:[['led',0],['nábytek',0],['film',0],['meč',1],['počítač',1]]},
+  {s:6,q:'podle jakého vzoru? (ženský)',m:VZ[2],h:'Na -a → žena. Na -e → růže. Na souhlásku: bez písně → píseň, bez kosti → kost.',w:[['vosa',0],['babička',0],['polička',0],['práce',1],['slepice',1],['hůl',2,'bez hole → píseň'],['Jaroměř',2,'ta Jaroměř, bez Jaroměře → píseň'],['obuv',3,'bez obuvi → kost'],['noc',3,'bez noci → kost']]},
+  {s:6,q:'podle jakého vzoru? (střední)',m:VZ[3],h:'Na -o → město. Na -e: mládě → kuře, jinak moře. Na -í → stavení.',w:[['jídlo',0],['jablko',0],['křeslo',0],['Německo',0],['vejce',1],['srdce',1],['letiště',1],['kotě',2],['děvče',2],['obilí',3]]}
+ ],
+ karticky:[
+  ['Co označují vlastní jména?','jednu určitou osobu, zvíře nebo věc: Tereza, Rex, Sněžka, Vánoce, Faraón (kniha)',0],
+  ['Co označují obecná jména?','osoby, zvířata a věci obecně: chlapec, pes, město, rybník',0],
+  ['Jak píšeme vlastní a obecná jména?','vlastní → velké začáteční písmeno · obecná → malé',0],
+  ['Národy a obyvatelé','velké: Čech, Slovák, Evropan, Opavan, Pražan',1],
+  ['Náboženství a rasy','malé: křesťan, katolík, indián, běloch, černoch',1],
+  ['Přídavná jména na -ský, -cký','malé: evropský, moravský, pražský, český',1],
+  ['Přídavná jména čí? (-ův, -in)','velké: Petrův, Janin, Karlův, Prometheův',1],
+  ['Víceslovný název z obecných slov','velké jen první slovo: Červený kříž, Spojené státy americké, Evropská unie',2],
+  ['Vlastní jméno uvnitř názvu','velké vždy: Velká Británie, Spolková republika Německo, Ústava České republiky',2],
+  ['Města, obce a jejich části','velká všechna slova kromě předložek: Nové Město na Moravě, Malá Strana, Velké Meziříčí',2],
+  ['Bílá hora × Bílá Hora','Bílá hora = vrch a bitva (1620) · Bílá Hora = čtvrť v Praze',2],
+  ['ulice, náměstí, most, moře, poloostrov','malé; velké jen rozlišující slovo: Černé moře i moře Černé, náměstí Republiky',3],
+  ['Jméno začíná předložkou','velká předložka i další slovo: ulice Na Kovárně, hotel U Bílé labutě',3],
+  ['Městský úřad v Plzni × městské úřady','jeden určitý = vlastní název → velké · obecně → malé',4],
+  ['Názvy firem, novin, spolků','velké první slovo: Komerční banka, Plzeňský deník, Sokol',4],
+  ['měsíc × Měsíc','měsíc = 30 dní · Měsíc = těleso kolem Země',5],
+  ['venuše × Venuše','venuše = soška (Věstonická venuše) · Venuše = planeta, bohyně',5],
+  ['atlas × Atlas','atlas = kniha map · Atlas = pohoří v Africe, Titán',5],
+  ['sokol × Sokol','sokol = pták · Sokol = tělocvičná organizace',5],
+  ['malý vůz × Malý vůz','malé auto × souhvězdí',5],
+  ['Vzory a tvary – co hlídat','Petrovi · hokejisté · o vojácích · pane správce · otče, poslanče',6]
+ ],
+ plan:[
+  {den:'Den 1 – ne 13. 12.',datum:'2026-12-13',ukoly:[['Výpisky: Obecná × vlastní a Obyvatelé','vypisky',0],['Výpisky: Víceslovné názvy a obce','vypisky',2],['Výprava','vyprava'],['Test: Víceslovné názvy a obce','test',2]]},
+  {den:'Den 2 – po 14. 12.',datum:'2026-12-14',ukoly:[['Výpisky: Ulice, moře, předložky a Úřady','vypisky',3],['Výprava','vyprava'],['Test: Vše, 20 otázek','test',-1],['Zopakovat jen chyby (tlačítko po testu)','test',-1],['Tahák před spaním','tahak']]},
+  {den:'Písemka – út 15. 12.',datum:'2026-12-15',ukoly:[['Ráno jen Tahák','tahak']]}
+ ],
+ prehled:`<h2>V kostce</h2>
+ <p>Písemka v <b>úterý 15. 12.</b> podle učebnice str. 19–23: kdy psát <b>velké a malé písmeno</b>, a k tomu opakování <b>vzorů a tvarů</b>.</p>
+ <ul>
+  <li><b>Vlastní jméno</b> = jedna určitá osoba, zvíře nebo věc → <mark>velké</mark>. <b>Obecné</b> → malé.</li>
+  <li>Název z více slov → velké jen <b>první slovo</b>: Červený kříž. Ale města a obce → <b>všechna</b>: Nové Město na Moravě.</li>
+  <li>ulice, náměstí, moře, poloostrov → malé, velké jen rozlišující slovo: <b>Černé moře</b>, <b>náměstí Republiky</b>.</li>
+  <li>Začíná předložkou → velká předložka i další slovo: <b>U Bílé labutě</b>.</li>
+  <li>Čech, Opavan → velké · křesťan, indián → malé · evropský → malé · Petrův → velké.</li>
+ </ul>
+ <div class="tip"><b>Pozor: psaní kontroluje i velká písmena</b>Když píšeš odpověď, musíš velké písmeno napsat sám (Shift na klávesnici). „černé moře“ se nepočítá.</div>
+ <p>Dnes a zítra: <b>výprava</b> a <b>úkoly z plánu</b>. Nevíš si rady? V každé otázce je <b>💡 Nápověda</b> a postupy jsou tady:</p><button class="btn gold" type="button" data-go="vypisky" data-arg="7">💡 Jak na to</button>`,
+ vypisky:[
+  {nazev:'Obecná × vlastní',html:`<p>Podstatná jména konkrétní se dělí na <b>obecná</b> a <b>vlastní</b>.</p>
+   <div class="ex"><div><b>Vlastní</b> označují <mark>jednu určitou</mark> osobu, zvíře nebo věc → píšeme s <b>velkým</b> písmenem.</div><div><b>Obecná</b> označují osoby, zvířata a věci <mark>obecně</mark> (chlapec, pes, město, rybník) → <b>malé</b> písmeno.</div></div>
+   <h3>Co všechno jsou vlastní jména</h3><div class="tw"><table><tr><th>Co</th><th>Příklady</th></tr>
+   <tr><td>osoby</td><td>Tereza, Milan · Dostálová, Mácha · Karel IV.</td></tr>
+   <tr><td>zvířata</td><td>Rex (pes), Šemík (kůň), Micka (kočka)</td></tr>
+   <tr><td>zeměpisné názvy</td><td>Sněžka, Labe, Morava, Švýcarsko, Evropa</td></tr>
+   <tr><td>národy a obyvatelé</td><td>Čech, Slovák, Opavan</td></tr>
+   <tr><td>spolky, podniky, díla, knihy</td><td>Domovina, Lukrena, Tajemství (opera), Faraón (kniha)</td></tr>
+   <tr><td>svátky</td><td>Vánoce, Velikonoce, Hromnice, Dušičky</td></tr>
+   <tr><td>hvězdy, planety</td><td>Polárka, Venuše, Země, Měsíc</td></tr></table></div>
+   <div class="warn"><b>Pozor (cv. 5)</b>Vlastní jména <b>nejsou jen zeměpisné názvy</b> a <b>neoznačují obecné jevy</b>. Správně: vlastní jména píšeme s velkým začátečním písmenem.</div>`},
+  {nazev:'Obyvatelé a přídavná jména',html:`<div class="tw"><table><tr><th>Velké</th><th>Malé</th></tr>
+   <tr><td>národy a obyvatelé: <b>Čech, Francouz, Evropan, Opavan, Pražan</b></td><td>náboženství: <b>křesťan, katolík</b></td></tr>
+   <tr><td>čí? od jména: <b>Petrův, Janin, Karlův, Prometheův</b></td><td>rasy: <b>běloch, černoch, indián</b> (podle Pravidel)</td></tr>
+   <tr><td>svátky: <b>Vánoce, Štědrý den</b></td><td>přídavná jména na -ský, -cký: <b>evropský, moravský, pražský, český</b></td></tr></table></div>
+   <div class="tip"><b>Fígl</b>Ptej se <b>čí?</b> – Petrův míč → velké. Ptej se <b>jaký?</b> – evropské řeky → malé.</div>`},
+  {nazev:'Víceslovné názvy a obce',html:`<h3>Název složený z obecných slov</h3><p>Velké jen <mark>první slovo</mark>: Velká francouzská revoluce, Červený kříž, Plzeňský deník, Spojené státy americké, Evropská unie, Severní ledový oceán, Jizerské hory, Malý vůz.</p>
+   <h3>Uvnitř je vlastní jméno</h3><p>To je velké <mark>vždy</mark>: Spolková republika Německo, Ústava České republiky, Velká Británie, Pippi Dlouhá punčocha.</p>
+   <h3>Města, obce a jejich části</h3><p>Velká <mark>všechna slova</mark> kromě předložek: Velké Meziříčí, Nové Město na Moravě, Malá Strana, Staré Město, Janské Lázně, Železná Ruda.</p>
+   <div class="warn"><b>Chyták z cvičení 4</b>Bílá <b>hora</b> = vrch u Prahy a bitva v roce 1620 (je to hora → velké jen první slovo). Bílá <b>Hora</b> = čtvrť v Praze (část města → všechna slova velká).</div>`},
+  {nazev:'Ulice, moře, předložky',html:`<h3>Slova ulice, náměstí, most, moře, záliv, ostrov, poloostrov, řeka</h3><p>Píšeme <b>malým</b>. Velké je jen <mark>rozlišující slovo</mark> (to, které říká které):</p>
+   <p>Černé moře i moře Černé · Balkánský poloostrov i poloostrov Balkánský · náměstí Republiky · Václavské náměstí · Tichý oceán · most Generála Pattona · Brněnská ulice · řeka Sázava</p>
+   <h3>Jméno začíná předložkou</h3><p>Velká je <mark>předložka i slovo po ní</mark>: ulice Na Kovárně, hotel U Bílé labutě, lékárna U Bílé lilie, nábřeží U Staré pošty, restaurace U Jelena, lékárna U Zlatého jednorožce.</p>
+   <div class="tip"><b>Fígl</b>Slovo, které jen říká, CO to je (ulice, moře, hotel), je malé. Slovo, které říká, KTERÉ to je, je velké.</div>`},
+  {nazev:'Úřady, školy, firmy',html:`<div class="ex"><div><b>Vlastní název</b> (jeden určitý) → velké první slovo: <i>Městský úřad v Plzni, Obecní úřad v Řenčících, Základní škola v Klatovech, Gymnázium v Berouně</i></div><div><b>Obecně</b> (všechny) → malé: <i>městské úřady, obecní úřady, základní školy, gymnázia</i></div></div>
+   <p>Chodím do <b>Základní školy v Železné Rudě</b>. × Žáci <b>základních škol</b> se utkali v kopané.</p>
+   <h3>Firmy, noviny, spolky</h3><p>Komerční banka · Všeobecná zdravotní pojišťovna · Zemské noviny · Plzeňský deník · Sokol · pěvecký kroužek Hlásek (kroužek je obecné, Hlásek jméno)</p>`},
+  {nazev:'Dva významy',html:`<p>Ve výslovnosti se to nepozná – jen podle smyslu a v psaní.</p><div class="tw"><table><tr><th>malé (obecné)</th><th>velké (vlastní)</th></tr>
+   <tr><td>měsíc – 30 dní</td><td>Měsíc – těleso kolem Země</td></tr>
+   <tr><td>země – hlína, půda</td><td>Země – naše planeta</td></tr>
+   <tr><td>karkulka – čepička</td><td>Karkulka – postava z pohádky</td></tr>
+   <tr><td>bílá hora – jakákoli bílá hora</td><td>Bílá hora – vrch, bitva · Bílá Hora – čtvrť</td></tr>
+   <tr><td>venuše – pravěká soška (Věstonická venuše)</td><td>Venuše – planeta, bohyně</td></tr>
+   <tr><td>malý vůz – malé auto</td><td>Malý vůz – souhvězdí</td></tr>
+   <tr><td>atlas – kniha map</td><td>Atlas – pohoří v Africe, Titán</td></tr>
+   <tr><td>brněnská ulice – kterákoli v Brně</td><td>Brněnská ulice – ulice toho jména</td></tr>
+   <tr><td>staré město – stará část města</td><td>Staré Město – část Prahy</td></tr>
+   <tr><td>český les – les v Čechách</td><td>Český les – pohoří</td></tr>
+   <tr><td>sokol – pták</td><td>Sokol – tělocvičná organizace</td></tr>
+   <tr><td>škoda – je to líto</td><td>Škoda – firma, auto</td></tr>
+   <tr><td>orbita – oběžná dráha</td><td>Orbit – značka žvýkaček</td></tr></table></div>`},
+  {nazev:'Opakování: vzory a tvary',html:`<p>Podrobně je to v tématu <b>Podstatná jména</b>. Na str. 22–23 se hlídá hlavně tohle:</p>
+   <div class="tw"><table><tr><th>Rod</th><th>vzory</th></tr><tr><td>mužský životný</td><td>pán, předseda, muž, soudce</td></tr><tr><td>mužský neživotný</td><td>hrad, stroj</td></tr><tr><td>ženský</td><td>žena, růže, píseň, kost</td></tr><tr><td>střední</td><td>město, moře, kuře, stavení</td></tr></table></div>
+   <ul><li>Nepatří do řady: pes (pán), hůl (píseň), obuv (kost) · hrdina (předseda), zavazadlo (město), žízeň (píseň) · ovoce (moře), práce (růže), obilí (stavení).</li>
+   <li>3. pád: <mark>-ovi</mark> jen u posledního jména: kamarádu Petrovi, básníku Janu Nerudovi, malíři Josefu Ladovi.</li>
+   <li>5. pád: vzor soudce = 1. pád (pane obhájce!), ale <mark>-ec → -če</mark>: otče, letče, poslanče.</li>
+   <li>1. pád mn. č. na -ista, -ita: <mark>-é</mark> hokejisté, gymnazisté, jezuité. Člověk → lidé.</li>
+   <li>6. pád mn. č. na -k, -h, -ch: <mark>-ích</mark> o vojácích, o chlapcích, o lesích (zdrobněliny i -ách: o kouskách).</li>
+   <li>Shoda: obránci hráli · vrcholy byly · loďky proplouvaly.</li></ul>`},
+  {nazev:'💡 Jak na to',html:`<div class="howto">
+   <h3>Velké, nebo malé? Tři otázky</h3><ol class="steps"><li><b>Je to jedno určité</b> (má to jméno)? Ne → malé. Ano → pokračuj.</li><li><b>Je to město, obec nebo část města?</b> → velká všechna slova (kromě předložek).</li><li>Jinak: velké <b>první slovo</b> + každé slovo, které je samo vlastním jménem. Slova ulice, náměstí, moře, poloostrov, řeka zůstávají malá.</li></ol>
+   <h3>Začíná to předložkou?</h3><p>U Jelena, Na Kovárně → velká předložka <b>i</b> slovo po ní.</p>
+   <h3>Lidé</h3><p>Národ, obyvatel → velké (Čech, Opavan). Víra, rasa → malé (křesťan, indián).</p>
+   <h3>Přídavná jména</h3><p>jaký? evropský → malé · čí? Petrův → velké</p>
+   <h3>Psaní v aplikaci</h3><p>Velké písmeno napíšeš tak, že nejdřív ťukneš na šipku ⇧ na klávesnici.</p>
+   </div>`}
+ ],
+ tahak:`<div class="sh"><b>Vlastní × obecné</b><p>jedno určité → <mark>velké</mark> · obecně → malé</p></div>
+ <div class="sh"><b>Více slov</b><p>velké jen 1. slovo: Červený kříž, Spojené státy americké</p><p>vlastní jméno uvnitř vždy: Velká Británie</p></div>
+ <div class="sh"><b>Města a obce</b><p>všechna slova: <mark>Nové Město na Moravě</mark>, Malá Strana</p></div>
+ <div class="sh"><b>Ulice, moře…</b><p>náměstí Republiky · Černé moře · Balkánský poloostrov</p></div>
+ <div class="sh"><b>Předložka na začátku</b><p>U Bílé labutě · Na Kovárně</p></div>
+ <div class="sh"><b>Úřady, školy</b><p>Základní škola v Klatovech × základní školy</p></div>
+ <div class="sh"><b>Lidé</b><p>Čech, Opavan · křesťan, indián, běloch</p><p>evropský (jaký?) · Petrův (čí?)</p></div>
+ <div class="sh"><b>Dva významy</b><p>měsíc/Měsíc · země/Země · venuše/Venuše · atlas/Atlas · sokol/Sokol</p><p>Bílá hora (bitva) × Bílá Hora (čtvrť)</p></div>
+ <div class="sh"><b>Tvary</b><p>kamarádu Petrovi · otče · hokejisté · o vojácích</p></div>`
+};
+}
+</script>
+<script src="hra.js"></script>
+<script src="tema.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

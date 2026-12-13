@@ -1,7 +1,7 @@
 // Vždy zkusí načíst nejnovější verzi z internetu; bez signálu použije poslední uloženou.
-const CACHE = 'fanda-v13';
+const CACHE = 'fanda-v14';
 const FILES = ['./', './index.html', './herni.css', './hra.js', './tema.js', './sync.js', './manifest.webmanifest',
-  './cestina-podstatna-jmena.html', './prirodopis-houby.html', './prirodopis-viry-bakterie.html', './prirodopis-bunka.html', './prirodopis-planeta-zeme.html', './matematika-diktat.html', './anglictina.html',
+  './cestina-podstatna-jmena.html', './cestina-velka-pismena.html', './prirodopis-houby.html', './prirodopis-viry-bakterie.html', './prirodopis-bunka.html', './prirodopis-planeta-zeme.html', './matematika-diktat.html', './anglictina.html',
   
   './houba-bedla-vysoka.jpg', './houba-hadovka-smrduta.jpg', './houba-holubinka-travozelena.jpg', './houba-hrib-hnedy.jpg', './houba-hrib-kovar.jpg', './houba-hrib-satan.jpg', './houba-hrib-smrkovy.jpg', './houba-hrib-zlucnik.jpg', './houba-klouzek-slicny.jpg', './houba-kotrc-kaderavy.jpg', './houba-kozak-brezovy.jpg', './houba-kremenac-osikovy.jpg', './houba-kuratka-zluta.jpg', './houba-kvetnatec-archeruv.jpg', './houba-lakovka-ametystova.jpg', './houba-liska-obecna.jpg', './houba-muchomurka-cervena.jpg', './houba-muchomurka-ruzovka.jpg', './houba-muchomurka-tygrovana.jpg', './houba-pecarka-ovci.jpg', './houba-pychavka-obecna.jpg', './houba-ryzec-pravy.jpg', './houba-vaclavka-obecna.jpg',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',

@@ -121,7 +121,8 @@ function resumeBox(mode){
 function hintOf(it){return it.h||(T.napovedy&&T.napovedy[it.s])||''}
 function Q(sel){return R?$(R.host).querySelector(sel):null}
 function blocksHtml(cur){return '<div class="blocks" aria-hidden="true">'+R.list.map((r,i)=>`<i class="${r.st}${i===cur?' now':''}"></i>`).join('')+'</div>'}
-function norm(s){return String(s).toLowerCase().replace(/[.!?„“"]/g,'').replace(/\s+/g,' ').trim()}
+// T.velkaPismena: psané odpovědi rozlišují velká a malá písmena
+function norm(s,ci){s=String(s);if(!T.velkaPismena||ci)s=s.toLowerCase();return s.replace(/[.!?„“"]/g,'').replace(/\s+/g,' ').trim()}
 function ask(){
  const host=$(R.host);
  if(!R.queue.length)return finishRound();
@@ -156,6 +157,7 @@ function ask(){
   f.onsubmit=e=>{e.preventDefault();
    const v=norm(inp.value);if(!v){inp.focus();return}
    const good=it.a.some(a=>norm(a)===v);
+   R.caseNote=!good&&T.velkaPismena&&it.a.some(a=>norm(a,1)===norm(v,1));
    inp.disabled=true;f.querySelector('button').disabled=true;
    answered(good,f);
   };
@@ -178,9 +180,9 @@ function answered(good,el){
  const ans=it.t==='p'?it.a[0]:it.a;
  const hb2=Q('#hintBtn');if(hb2)hb2.remove();
  const fb=Q('#fbx');
- fb.innerHTML=`<div class="fb ${good?'ok':'bad'}"><b>${good?'Správně!':'Ještě ne.'}</b> ${good?'':'Správně je: <b>'+ans+'</b>. '}${it.x||''}</div>`;
+ fb.innerHTML=`<div class="fb ${good?'ok':'bad'}"><b>${good?'Správně!':'Ještě ne.'}</b> ${good?'':(R.caseNote?'<b>Pozor na velké a malé písmeno!</b> ':'')+'Správně je: <b>'+ans+'</b>. '}${it.x||''}</div>`;
  R.queue.shift();if(!good&&!test&&!R.retried[idx]){R.retried[idx]=1;R.queue.splice(Math.min(3,R.queue.length),0,idx)}
- R.draft=null;saveRound();
+ R.draft=null;R.caseNote=false;saveRound();
  const next=()=>ask();
  if(!good&&it.t==='p'&&!test){
   // musí správnou odpověď jednou opsat
