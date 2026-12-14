@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#26282e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fandova škola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Ústní zkoušení – sinice, řasy, lišejníky, houby – Fandova škola</title>
+<link rel="stylesheet" href="herni.css">
+</head>
+<body>
+<script>
+{
+const fig=(cap,svg)=>`<div class="fig" data-fig><div class="frow"><span class="cap">${cap}</span><button type="button" class="btn" data-toggle>Zakrýt popisky</button></div>${svg}<div class="fhint"></div></div>`;
+const SINICE_SVG=`<svg viewBox="0 0 360 250" role="img" aria-label="Stavba sinice"><g stroke="#2a2418"><ellipse cx="112" cy="128" rx="102" ry="72" fill="var(--accent-s)" stroke-width="1.2" stroke-dasharray="3 3"/><ellipse cx="112" cy="128" rx="88" ry="60" fill="#fff" stroke-width="3.5"/><ellipse cx="112" cy="128" rx="82" ry="55" fill="#fff" stroke-width="1.2"/><g fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="22 9"><ellipse cx="112" cy="128" rx="66" ry="42"/><ellipse cx="112" cy="128" rx="49" ry="30" stroke-dashoffset="10"/></g><ellipse cx="112" cy="128" rx="27" ry="15" fill="#2a2418" stroke="none"/></g>
+  <g class="lbl"><line x1="224" y1="32" x2="178" y2="76"/><text x="228" y="36">slizovitý obal</text></g><g class="lbl"><line x1="224" y1="72" x2="192" y2="104"/><text x="228" y="76">buněčná stěna</text></g><g class="lbl"><line x1="224" y1="112" x2="194" y2="126"/><text x="228" y="110"><tspan x="228">plazmatická</tspan><tspan x="228" dy="15">membrána</tspan></text></g><g class="lbl"><line x1="224" y1="158" x2="170" y2="148"/><text x="228" y="156"><tspan x="228">membránové</tspan><tspan x="228" dy="15">měchýřky</tspan><tspan x="228" dy="15">s barvivy</tspan></text></g><g class="lbl"><line x1="224" y1="210" x2="140" y2="176"/><text x="228" y="214">cytoplazma</text></g><g class="lbl"><line x1="224" y1="236" x2="128" y2="136"/><text x="228" y="240">jaderná hmota</text></g></svg>`;
+const PLAST_SVG=`<svg viewBox="0 0 360 250" role="img" aria-label="Stavba pláštěnky"><g stroke="#2a2418" stroke-linecap="round"><path d="M114 56 C96 36,66 26,30 12" fill="none" stroke-width="2"/><path d="M126 56 C144 36,174 26,206 12" fill="none" stroke-width="2"/><path d="M120 54 C174 58,190 146,176 190 C162 232,78 232,64 190 C50 146,66 58,120 54 Z" fill="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M120 62 C166 66,180 146,168 186 C156 222,84 222,72 186 C60 146,74 66,120 62 Z" fill="#fff" stroke-width="1.2"/><path d="M88 102 C74 158,88 208,120 212 C152 208,166 158,152 102 L138 108 C146 158,138 188,120 190 C102 188,94 158,102 108 Z" fill="var(--accent)" stroke-width="1.5"/><circle cx="120" cy="150" r="15" fill="#2a2418" stroke="none"/><circle cx="120" cy="150" r="5" fill="#fff" stroke="none"/></g>
+  <g class="lbl"><line x1="232" y1="24" x2="196" y2="16"/><text x="236" y="28">2 bičíky – pohyb</text></g><g class="lbl"><line x1="232" y1="74" x2="168" y2="88"/><text x="236" y="78">buněčná stěna</text></g><g class="lbl"><line x1="232" y1="114" x2="174" y2="126"/><text x="236" y="112"><tspan x="236">plazmatická</tspan><tspan x="236" dy="15">membrána</tspan></text></g><g class="lbl"><line x1="232" y1="158" x2="126" y2="118"/><text x="236" y="162">cytoplazma</text></g><g class="lbl"><line x1="232" y1="192" x2="136" y2="154"/><text x="236" y="196">buněčné jádro</text></g><g class="lbl"><line x1="232" y1="226" x2="150" y2="196"/><text x="236" y="230">chloroplast</text></g></svg>`;
+const LIS_SVG=`<svg viewBox="0 0 360 250" role="img" aria-label="Řez stélkou lišejníku: vlákna houby a buňky řasy"><g stroke="#2a2418" stroke-linecap="round">
+ <path d="M10 214 C90 204,270 204,350 214 L350 250 L10 250 Z" fill="#cfc4ad" stroke-width="2"/>
+ <path d="M34 196 C30 120,70 74,180 70 C290 74,330 120,326 196 Z" fill="#eef0dc" stroke-width="3"/>
+ <g fill="none" stroke="#9a8a62" stroke-width="1.6"><path d="M50 180 C90 150,120 190,160 160 C200 130,230 180,270 150 C290 136,300 160,312 150"/><path d="M48 150 C80 130,110 160,150 135 C190 112,230 150,270 125 C290 114,305 130,316 124"/><path d="M60 190 C100 170,140 196,180 176 C220 158,260 190,300 172"/><path d="M70 112 C100 104,130 122,160 110 C200 96,240 120,290 108"/><path d="M90 196 L84 214 M150 198 L154 216 M210 198 L206 216 M270 196 L276 214" stroke-width="2"/></g>
+ <g fill="#4a842a" stroke-width="1"><circle cx="78" cy="98" r="7"/><circle cx="100" cy="90" r="7"/><circle cx="124" cy="86" r="7"/><circle cx="148" cy="84" r="7"/><circle cx="172" cy="83" r="7"/><circle cx="196" cy="83" r="7"/><circle cx="220" cy="84" r="7"/><circle cx="244" cy="86" r="7"/><circle cx="268" cy="91" r="7"/><circle cx="290" cy="99" r="7"/><circle cx="112" cy="104" r="6"/><circle cx="160" cy="99" r="6"/><circle cx="208" cy="98" r="6"/><circle cx="256" cy="102" r="6"/></g></g>
+ <g class="lbl"><line x1="70" y1="40" x2="124" y2="84"/><text x="8" y="30">buňky řasy nebo sinice</text></g>
+ <g class="lbl"><line x1="300" y1="40" x2="230" y2="146"/><text x="246" y="30">vlákna houby</text></g>
+ <g class="lbl"><line x1="120" y1="236" x2="152" y2="210"/><text x="14" y="242">přichycení k podkladu</text></g></svg>`;
+const IMG_RYZEC='<img src="houba-ryzec-smrkovy.jpg" alt="" style="display:block;width:100%;max-width:420px;aspect-ratio:3/2;object-fit:cover;border:2px solid var(--bookline);margin:4px 0 8px">';
+const U=[];
+const V=(g,q,a,o,x,h)=>U.push(['v',g,q,a,o,x||'',h]);
+const P=(g,q,a,x,h)=>U.push(['p',g,q,Array.isArray(a)?a:[a],x||'',h]);
+// 0 – sinice
+V(0,'Mají sinice pravé jádro?','ne – stavbou se podobají bakteriím',['ano, jako rostliny','ano, mají dokonce dvě jádra'],'DNA je volně v cytoplazmě jako u bakterií.');
+V(0,'Jak si sinice opatřují organické látky?','fotosyntézou – jsou producenti',['rozkládají mrtvá těla','parazitují na rostlinách','berou je z houby'],'Sinice mají chlorofyl a vyrábějí si organické látky samy.');
+V(0,'Proč jsou sinice modrozelené?','kromě zeleného chlorofylu mají i modrá, žlutá a červená barviva',['protože žijí ve vodě','protože mají modré chloroplasty'],'Barviva jsou v membránových měchýřcích. Chloroplasty sinice nemají.');
+V(0,'Odkud má sinice jméno?','od slova „sinný“ = modrý',['od slova „síň“','od slova „silný“'],'');
+V(0,'Mají sinice bičíky?','ne',['ano, dva','ano, jeden'],'Sinice bičíky nemají. Drkalka se pohybuje drkavým pohybem.');
+V(0,'Jakou nejvyšší teplotu sinice vydrží?','žijí i v horkých pramenech 50–90 °C',['jen do 20 °C','nesnesou teplo'],'');
+V(0,'Co je vodní květ?','přemnožení sinic ve vodě s hodně živinami',['kvetoucí lekníny','zelený povlak na kmenech'],'Voda zapáchá a může způsobit vyrážky a alergie.');
+V(0,'Co udělat po koupání ve vodě s vodním květem?','osprchovat se',['nic','napít se čisté vody'],'');
+V(0,'Proč se sinicím říká průkopnické organismy?','jako první osidlují nová místa, třeba sopečné ostrovy',['protože jsou nejmenší','protože žijí v moři'],'');
+V(0,'Jak se sinice rozmnožují?','dělením, vláknité rozpadem vláken',['výtrusy z plodnic','semeny','pohlavně'],'Za špatných podmínek tvoří spory.');
+V(0,'S kým tvoří sinice lišejníky?','s houbami',['s mechy','s bakteriemi'],'');
+V(0,'Které moře má jméno podle červené sinice?','Rudé moře',['Černé moře','Žluté moře'],'');
+P(0,'Která sinice se pohybuje drkavým pohybem?','drkalka','Drkalka je vláknitá a žije ve stojatých vodách a bahně.');
+P(0,'Která sinice tvoří řetízky z kulovitých buněk?','jednořadka','');
+// 1 – řasy, jednobuněčné
+V(1,'Řasy patří mezi…','nižší rostliny',['houby','živočichy','bakterie'],'');
+V(1,'Co je stélka?','tělo, které není rozlišené na kořen, stonek a list',['kořen řasy','plodnice houby','schránka rozsivky'],'Stélku mají řasy i lišejníky.');
+V(1,'Jak se řasy převážně živí?','autotrofně – fotosyntézou si vyrábějí organické látky',['heterotrofně – berou hotové látky','parazitují'],'Výjimečně mixotrofně (krásnoočko).');
+V(1,'Řasy mají pravé jádro a chloroplasty?','ano',['ne, jen chloroplasty','ne, nemají ani jedno'],'Tím se liší od sinic.');
+V(1,'Co vzniká při fotosyntéze?','organické látky (cukry) a kyslík',['oxid uhličitý a voda','jen voda'],'voda + oxid uhličitý + světlo → organické látky + kyslík');
+V(1,'Řasy jsou v přírodě významní…','producenti',['rozkladači','parazité','konzumenti'],'Vyrábějí organické látky a kyslík.');
+V(1,'Které řasy mají bičíky k aktivnímu pohybu?','krásnoočko a pláštěnka',['váleč a zrněnka','rozsivky a šroubatka'],'');
+V(1,'Kolik bičíků má pláštěnka?','2',['1','žádný','mnoho'],'');
+V(1,'Co znamená mixotrofní?','živí se oběma způsoby – fotosyntézou i hotovými látkami',['živí se jen fotosyntézou','živí se jen hotovými látkami'],'Krásnoočko na světle fotosyntetizuje, ve tmě přijímá hotové látky.');
+V(1,'Která řasa je mixotrofní (hetero-autotrofní)?','krásnoočko',['pláštěnka','váleč','šroubatka']);
+V(1,'Co je cenobium?','organizovaná kolonie – různé buňky mají různou funkci',['jedna velká buňka','schránka z křemíku'],'');
+V(1,'Která řasa tvoří cenobium?','váleč',['zrněnka','krásnoočko','rozsivka'],'Váleč = kulovitá kolonie.');
+V(1,'Která řasa žije v koloniích a dělá zelené povlaky na kmenech?','zrněnka',['váleč','šroubatka','chaluha']);
+V(1,'Které řasy mají křemičité schránky?','rozsivky',['ruduchy','pláštěnky','zrněnky']);
+P(1,'Co vzniká usazením schránek rozsivek?','křemelina','Rozsivky mají křemičité schránky, z jejich usazenin vzniká křemelina.');
+P(1,'Jednobuněčná řasa se 2 bičíky a kapkovitým tvarem se jmenuje…','pláštěnka','');
+P(1,'Řasa, která tvoří kulovité kolonie (cenobia), se jmenuje…','váleč','');
+// 2 – řasy mnohobuněčné
+V(2,'Kde žijí hlavně mnohobuněčné řasy?','v mořích',['v půdě','na kmenech stromů','v horkých pramenech']);
+V(2,'Jak velké mohou být mnohobuněčné řasy?','i několik metrů',['jen pár milimetrů','jen pod mikroskopem viditelné']);
+V(2,'Kdo jsou největší světoví producenti organických látek a kyslíku?','mnohobuněčné řasy v mořích',['lesy','houby','lišejníky'],'Proto jsou řasy důležité pro celou planetu.');
+V(2,'Podle čeho se mnohobuněčné řasy dělí?','podle barviva',['podle velikosti','podle počtu bičíků']);
+V(2,'Ruduchy jsou…','červené a žijí v teplých mořích',['hnědé','zelené a žijí v rybnících']);
+V(2,'Chaluhy jsou…','hnědé',['červené','zelené']);
+V(2,'Šroubatka a žabí vlas jsou…','zelené mnohobuněčné řasy',['ruduchy','chaluhy','sinice']);
+V(2,'Která řasa má spirálovité (šroubovité) chloroplasty?','šroubatka',['žabí vlas','pláštěnka','krásnoočko']);
+V(2,'Co se z řas vyrábí nebo získává?','potraviny (nori), agar, léčiva, kosmetika',['penicilin','pivo a víno'],'Řasy jsou také potravou prvoků a korýšů → ryb.');
+P(2,'Červené mnohobuněčné řasy z teplých moří se jmenují…','ruduchy','');
+P(2,'Hnědé mnohobuněčné řasy se jmenují…','chaluhy','');
+P(2,'Zelená vláknitá řasa, která tvoří trsy na kamenech v potocích:','žabí vlas','');
+// 3 – lišejníky
+V(3,'Z čeho se skládá lišejník?','z houby a řasy (nebo sinice)',['z mechu a houby','jen z řasy','z bakterie a houby'],'Dva organismy v jednom těle.');
+V(3,'Jak se jmenuje soužití, ze kterého mají užitek oba?','symbióza',['parazitismus','fotosyntéza'],'U lišejníků je to trvalá symbióza.');
+V(3,'Co dává houba řase v lišejníku?','vodu a minerální látky',['cukry','světlo','kyslík']);
+V(3,'Co dává řasa houbě v lišejníku?','organické látky – cukry',['vodu','minerální látky','výtrusy'],'Řasa umí fotosyntézu, houba ne.');
+V(3,'Tělo lišejníku tvoří…','stélka',['plodnice','podhoubí','kořen a list']);
+V(3,'Kde lišejníky rostou?','na kmenech, větvích, kamenech a půdě',['jen ve vodě','jen v moři']);
+V(3,'Co je bioindikátor?','ukazatel kvality prostředí',['druh potravy','léčivá rostlina'],'Lišejníky ve znečištěném ovzduší mizí, takže ukazují, jak je vzduch čistý.');
+V(3,'Proč jsou lišejníky průkopnické organismy?','rostou i tam, kde jiné organismy ne (holé kameny)',['jsou nejstarší na Zemi','rostou nejrychleji']);
+V(3,'Jak se lišejníky rozmnožují?','úlomky stélky nebo klubkovitými útvary',['semeny','výtrusy z plodnic','dělením buněk']);
+V(3,'Jaký mají lišejníky význam?','potrava, léky, barviva, bioindikátory',['vyrábí se z nich papír','jsou to škůdci stromů']);
+V(3,'Který z nich je lišejník?','dutohlávka',['šroubatka','drkalka','václavka']);
+V(3,'Který z nich je lišejník?<!--2-->','mapovník',['zrněnka','jednořadka','pýchavka']);
+V(3,'Který z nich je lišejník?<!--3-->','terčovka',['chaluha','váleč','kozák']);
+P(3,'Napiš jeden příklad lišejníku.',['dutohlávka','mapovník','terčovka'],'dutohlávka, mapovník, terčovka');
+P(3,'Jak se jmenuje soužití houby a řasy v lišejníku?','symbióza','');
+// 4 – houby
+V(4,'Patří houby mezi rostliny?','ne, tvoří samostatnou skupinu (říši)',['ano','ano, jsou to řasy']);
+V(4,'Proč houby neumějí fotosyntézu?','nemají chlorofyl',['nemají vodu','rostou ve tmě'],'');
+V(4,'Jak se houby živí?','berou hotové organické látky (heterotrofně)',['fotosyntézou','mixotrofně'],'');
+V(4,'Co je podhoubí?','spleť vláken v půdě nebo dřevě – vlastní tělo houby',['klobouk houby','kořen stromu'],'');
+V(4,'Co je plodnice?','část houby nad zemí (klobouk a třeň), tvoří výtrusy',['podzemní část houby','stélka lišejníku']);
+V(4,'Čím se houby rozmnožují?','výtrusy',['semeny','úlomky','dělením']);
+V(4,'Kde se tvoří výtrusy?','v lupenech nebo rourkách pod kloboukem',['v podhoubí','v prstenu']);
+V(4,'Houby, které rozkládají odumřelé zbytky rostlin a živočichů, jsou…','rozkladači',['parazité','producenti'],'Mají v přírodě velký význam – uklízejí.');
+V(4,'Václavka obecná napadá živé stromy. Je to…','parazit',['rozkladač','producent']);
+V(4,'Jak se jmenuje soužití houby s kořeny stromu?','mykorhiza',['symbióza řas','parazitismus'],'Houba dává stromu vodu a minerální látky, strom houbě cukry. Je to symbióza.');
+V(4,'Pod kterým stromem roste kozák březový?','pod břízou',['pod smrkem','pod osikou']);
+V(4,'Která naše houba je nejjedovatější (smrtelně)?','muchomůrka zelená',['muchomůrka růžovka','hřib žlučník','pýchavka']);
+V(4,'Co dělat při podezření na otravu houbami?','hned k lékaři (155) a schovat zbytky hub',['počkat, jestli to přejde','vypít mléko a jít spát']);
+V(4,'Která zásada sběru hub je správná?','sbírat jen houby, které bezpečně poznám',['sbírat i neznámé, doma se určí','dávat houby do igelitky']);
+V(4,'Kvasinky jsou…','jednobuněčné houby (pečení, pivo, víno)',['řasy','bakterie']);
+V(4,'Ze které plísně se vyrábí antibiotikum penicilin?','štětičkovec',['hlavička','kropidlák','václavka']);
+V(4,IMG_RYZEC+'Co je to za houbu?','ryzec smrkový',['hřib smrkový','liška obecná','křemenáč osikový'],'Ryzec smrkový: lupenatý, roní oranžové mléko, roste pod smrky. Hřib smrkový má rourky!');
+P(4,IMG_RYZEC+'Napiš celý název houby.','ryzec smrkový','Pozor: ryzec smrkový (lupeny, oranžové mléko) × hřib smrkový (rourky).');
+P(4,'Spleť houbových vláken v půdě se jmenuje…',['podhoubí','mycelium'],'');
+// 5 – pojmy
+V(5,'Autotrofní organismus…','si vyrábí organické látky sám (fotosyntézou)',['bere hotové organické látky','umí obojí']);
+V(5,'Heterotrofní organismus…','bere hotové organické látky',['si vyrábí organické látky sám','žije jen ve vodě'],'Houby, živočichové.');
+V(5,'Producent je organismus, který…','vyrábí organické látky z neústrojných (fotosyntézou)',['rozkládá mrtvá těla','požírá jiné organismy'],'Sinice, řasy, rostliny.');
+V(5,'Symbióza je…','soužití, ze kterého mají užitek oba',['soužití, kdy jeden škodí druhému','boj o potravu'],'Lišejník, mykorhiza.');
+V(5,'Čím se liší sinice od řas?','sinice nemají pravé jádro ani chloroplasty',['sinice nedělají fotosyntézu','řasy nemají chlorofyl']);
+V(5,'Co mají společného sinice, řasy a lišejníky?','umějí fotosyntézu (lišejník díky řase)',['nemají chlorofyl','rozmnožují se výtrusy z plodnic']);
+V(5,'Které organismy jsou průkopnické?','sinice a lišejníky',['houby a plísně','ruduchy a chaluhy']);
+const ORG=['sinice','řasy','houby','lišejníky'];
+window.TEMA={
+ id:'pr-ustni',soubor:'prirodopis-ustni',predmet:'Přírodopis',nazev:'Ústní zkoušení – sinice, řasy, lišejníky, houby',datum:'2026-12-18',barva:'#2f8a5a',
+ zdroj:'Podle zápisů ze školy (sinice, řasy, lišejníky) a tématu Houby.',
+ skupiny:['Sinice','Řasy – obecně a jednobuněčné','Řasy mnohobuněčné','Lišejníky','Houby','Pojmy a srovnání'],
+ velikost:12,noveDenne:12,
+ napovedy:['Sinice = jako bakterie (bez jádra), ale dělají fotosyntézu. Modrozelené, bez bičíků, vodní květ, průkopníci.',
+  'Řasy = nižší rostliny, stélka, pravé jádro a chloroplasty, fotosyntéza. Bičíky: krásnoočko, pláštěnka. Cenobium: váleč. Schránky: rozsivky → křemelina.',
+  'Mnohobuněčné: hlavně moře, i metry, největší producenti kyslíku. Ruduchy červené, chaluhy hnědé, zelené: šroubatka, žabí vlas.',
+  'Lišejník = houba + řasa (sinice), trvalá symbióza. Houba: voda a minerály, řasa: cukry. Bioindikátor čistoty vzduchu.',
+  'Houby nemají chlorofyl → berou hotové látky. Podhoubí + plodnice, výtrusy. Rozkladači, parazité, mykorhiza.',
+  'Auto = sám si vyrobí, hetero = bere hotové, mixo = obojí. Symbióza = užitek oba.'],
+ ulohy:U,
+ trideni:[
+  {s:5,q:'sinice, řasy, houby, nebo lišejníky?',m:ORG,h:'Bez jádra a modrozelené → sinice. Chloroplasty → řasy. Bez chlorofylu, výtrusy → houby. Houba + řasa → lišejníky.',w:[
+   ['nemají pravé jádro, ale dělají fotosyntézu',0],['vodní květ',0],['drkalka',0],['jednořadka',0],['žijí i v horkých pramenech',0],
+   ['mají pravé jádro a chloroplasty',1],['krásnoočko',1],['váleč',1],['rozsivky a křemelina',1],['ruduchy a chaluhy',1],['šroubatka',1],
+   ['nemají chlorofyl',2],['podhoubí a plodnice',2],['rozmnožují se výtrusy z plodnic',2],['mykorhiza',2],['kvasinky',2],
+   ['trvalá symbióza houby a řasy',3],['bioindikátory čistoty vzduchu',3],['dutohlávka',3],['mapovník',3],['terčovka',3],['rozmnožují se úlomky stélky',3]]},
+  {s:5,q:'jak se živí?',m:['autotrofně','heterotrofně','mixotrofně'],h:'Fotosyntéza → autotrofně. Hotové látky → heterotrofně. Obojí → mixotrofně.',w:[
+   ['sinice',0],['pláštěnka',0],['váleč',0],['šroubatka',0],['ruduchy',0],['krásnoočko',2,'Na světle fotosyntéza, ve tmě hotové látky.'],['hřib smrkový',1],['václavka',1],['kvasinky',1],['plíseň',1]]}
+ ],
+ karticky:[
+  ['🎤 Řekni mi něco o sinicích.','Jednobuněčné, <b>bez pravého jádra</b> (jako bakterie). Dělají <b>fotosyntézu</b> → producenti. Modrozelené barvivo (sinný = modrý), nemají bičíky. Žijí ve vodě, v půdě, i v horkých pramenech, jsou <b>průkopnické</b>. Množí se dělením. Přemnožené = <b>vodní květ</b>. S houbami tvoří lišejníky. Příklady: drkalka, jednořadka.',0],
+  ['🎤 Řekni mi něco o řasách.','<b>Nižší rostliny</b>, tělo je <b>stélka</b> (není kořen, stonek, list). Jedno- i mnohobuněčné, hlavně ve vodě. Mají jádro a chloroplasty, dělají fotosyntézu → <b>producenti</b> (autotrofní, krásnoočko mixotrofní). Jednobuněčné: krásnoočko, pláštěnka, zrněnka, váleč (cenobium), rozsivky. Mnohobuněčné: ruduchy, chaluhy, šroubatka, žabí vlas.',1],
+  ['🎤 Jednobuněčné řasy – co o nich víš?','Tělo z jedné buňky. Bičíky mají <b>krásnoočko a pláštěnka</b>. Krásnoočko je <b>mixotrofní</b>. V koloniích žije <b>zrněnka</b>, v cenobiu <b>váleč</b>. <b>Rozsivky</b> mají křemičité schránky → <b>křemelina</b>.',1],
+  ['🎤 Mnohobuněčné řasy – co o nich víš?','Tělo z více buněk, hlavně v <b>mořích</b>, dorůstají i několika metrů. <b>Největší světoví producenti</b> organických látek a kyslíku. Podle barviva: <b>ruduchy</b> (červené, teplá moře), <b>chaluhy</b> (hnědé), <b>zelené</b> (šroubatka, žabí vlas).',2],
+  ['🎤 Řekni mi něco o lišejnících.','Tělo je <b>stélka</b>. Složené ze <b>dvou organismů: houby a řasy</b> (nebo sinice) = <b>trvalá symbióza</b>. Houba dává vodu a minerální látky, řasa cukry. Rostou na kmenech, větvích, kamenech, půdě. <b>Průkopnické</b>. <b>Bioindikátory</b> čistoty prostředí. Množí se úlomky nebo klubkovitými útvary. Příklady: <b>dutohlávka, mapovník, terčovka</b>.',3],
+  ['🎤 Řekni mi něco o houbách.','Nejsou rostliny, <b>nemají chlorofyl</b> → neumějí fotosyntézu, berou hotové látky. Tělo je <b>podhoubí</b> (vlákna), nad zem roste <b>plodnice</b> (klobouk, třeň, lupeny/rourky). Množí se <b>výtrusy</b>. Jsou <b>rozkladači</b>, <b>parazité</b> (václavka) nebo žijí se stromy v <b>mykorhize</b>. Jedlé, nejedlé, jedovaté (muchomůrka zelená).',4],
+  ['Čím se liší sinice od řas?','Sinice nemají <b>pravé jádro</b> ani <b>chloroplasty</b> (barviva v měchýřcích). Řasy mají jádro i chloroplasty. Obě dělají fotosyntézu.',5],
+  ['Čím se liší houby od rostlin?','Houby nemají chlorofyl, nedělají fotosyntézu, berou hotové látky. Tělo = podhoubí, množí se výtrusy.',4],
+  ['Co je symbióza? Příklad.','Soužití, ze kterého mají <b>užitek oba</b>. Lišejník (houba + řasa), mykorhiza (houba + strom).',5],
+  ['Autotrofní × heterotrofní × mixotrofní','auto = sám si vyrobí fotosyntézou (řasy, sinice) · hetero = bere hotové (houby) · mixo = obojí (krásnoočko)',5],
+  ['Co je stélka?','Tělo, které <b>není rozlišené na kořen, stonek a list</b>. Řasy, lišejníky.',1],
+  ['Co je cenobium? Příklad.','Organizovaná kolonie, různé buňky mají různou funkci. <b>Váleč</b>.',1],
+  ['Rozsivky','Jednobuněčné řasy s <b>křemičitými schránkami</b>. Usazením vzniká <b>křemelina</b>.',1],
+  ['Co je vodní květ?','Přemnožené <b>sinice</b> ve vodě s hodně živinami (léto). Zápach, vyrážky, alergie → po koupání se osprchovat.',0],
+  ['Co je bioindikátor?','<b>Ukazatel kvality prostředí</b>. Lišejníky – ve znečištěném vzduchu mizí.',3],
+  ['Průkopnické organismy','Rostou i tam, kde jiné ne, osidlují nová místa: <b>sinice a lišejníky</b>.',5],
+  ['Lišejník – kdo co dává?','<b>houba</b> → voda a minerální látky · <b>řasa</b> → organické látky (cukry)',3],
+  ['Jak se houby živí?','<b>rozkladači</b> – odumřelé zbytky · <b>parazité</b> – živé organismy (václavka) · <b>mykorhiza</b> – soužití s kořeny stromů',4],
+  ['Zásady sběru hub a otrava','Sbírat jen známé houby, do košíku, nepoškozovat podhoubí. Při otravě <b>hned k lékaři (155)</b> a schovat zbytky hub.',4],
+  ['Jedovaté houby','muchomůrka zelená (smrtelně), muchomůrka tygrovaná, muchomůrka červená, hřib satan',4],
+  ['Ryzec smrkový × hřib smrkový','<b>ryzec</b>: lupeny, oranžové mléko, zelená · <b>hřib</b>: rourky, bílý třeň se síťkou',4]
+ ],
+ plan:[
+  {den:'po 14. 12. (večer)',datum:'2026-12-14',ukoly:[['Výpisky: Sinice','vypisky',0],['Výpisky: Řasy','vypisky',1],['Kartičky – nahlas','karticky']]},
+  {den:'út 15. 12.',datum:'2026-12-15',ukoly:[['Výpisky: Lišejníky','vypisky',3],['Výpisky: Houby','vypisky',4],['Výprava','vyprava'],['Test: Řasy','test',1]]},
+  {den:'st 16. 12.',datum:'2026-12-16',ukoly:[['🎤 Jak odpovídat – přečíst','vypisky',6],['Výprava','vyprava'],['Rodič vyzkouší nanečisto','vypisky',7]]},
+  {den:'čt 17. 12.',datum:'2026-12-17',ukoly:[['Test: Vše','test',-1],['Kartičky – nahlas','karticky'],['Tahák','tahak']]}
+ ],
+ prehled:`<h2>V kostce</h2>
+ <p><b>Ústní zkoušení tento týden</b> (může přijít kterýkoli den): sinice, řasy, lišejníky a houby.</p>
+ <ul><li><b>Sinice</b> – bez jádra jako bakterie, ale fotosyntéza. Vodní květ.</li>
+ <li><b>Řasy</b> – nižší rostliny, stélka, jádro a chloroplasty. Krásnoočko, pláštěnka, váleč, rozsivky · ruduchy, chaluhy, šroubatka.</li>
+ <li><b>Lišejníky</b> – houba + řasa = symbióza. Bioindikátory.</li>
+ <li><b>Houby</b> – bez chlorofylu, podhoubí + plodnice, výtrusy. Rozkladači, parazité, mykorhiza.</li></ul>
+ <div class="tip"><b>U ústního se mluví</b>Nejlepší příprava jsou <b>Kartičky</b>: přečti otázku, <b>odpověz nahlas celou větou</b>, pak otoč. V Plánu je den, kdy tě vyzkouší rodič.</div>
+ <button class="btn gold" type="button" data-go="vypisky" data-arg="6">🎤 Jak odpovídat</button>`,
+ vypisky:[
+  {nazev:'Sinice',html:`<div style="--accent:#1c7880;--accent-s:#e1f1f2">${fig('Stavba sinice',SINICE_SVG)}
+   <ul><li>Jednobuněčné, <b>bez pravého jádra</b> – stavba jako bakterie.</li><li>Provádějí <mark>fotosyntézu</mark> → jsou <mark>producenti</mark> (autotrofní).</li><li>Barviva v <b>membránových měchýřcích</b>: zelený chlorofyl + žluté, červené, modré → modrozelené. Jméno od <b>„sinný“ = modrý</b>.</li><li><b>Nemají bičíky.</b> Ve shlucích ve slizu nebo vláknité.</li><li>Množí se <b>dělením</b>, vláknité rozpadem vláken, za špatných podmínek spory.</li></ul>
+   <h3>Kde žijí</h3><ul><li>Sladká i slaná voda, půda, kůra, skály, i <b>horké prameny 50–90 °C</b>.</li><li><mark>Průkopnické organismy</mark> – první osidlují nové sopečné ostrovy.</li><li>S houbami tvoří <b>lišejníky</b>. Rudé moře má jméno podle červené sinice.</li></ul>
+   <div class="tip"><b>Vodní květ</b>V létě se sinice v nádržích s hodně živinami přemnoží. Voda zapáchá, může způsobit vyrážky a alergie → po koupání se osprchovat.</div>
+   <h3>Příklady</h3><div class="ex"><div><b>Drkalka</b> – vláknitá, drkavý pohyb, stojaté vody a bahno.</div><div><b>Jednořadka</b> – řetízky z kulovitých buněk.</div></div></div>`},
+  {nazev:'Řasy – jednobuněčné',html:`<div style="--accent:#4a842a;--accent-s:#e8f2e0">
+   <ul><li>= <b>nižší rostliny</b>, tělo tvoří <mark>stélka</mark> – není rozlišen kořen, stonek a list.</li><li>Jednobuněčné nebo mnohobuněčné, převážně <b>vodní</b>.</li><li>Mají <b>pravé jádro</b> a <b>chloroplasty</b> → fotosyntéza: <b>autotrofní</b>, výjimečně <b>mixotrofní</b>.</li><li>Významní <mark>producenti</mark>.</li></ul>
+   ${fig('Pláštěnka',PLAST_SVG)}
+   <h3>Jednobuněčné řasy</h3><ul><li>Tělo tvoří <b>jedna buňka</b>.</li><li>Některé mají <b>bičíky</b> k aktivnímu pohybu: <mark>krásnoočko, pláštěnka</mark> (2 bičíky).</li><li><b>Krásnoočko</b> = <mark>mixotrofní</mark> (hetero-autotrofní): na světle fotosyntéza, ve tmě přijímá hotové látky.</li><li>Některé žijí v <b>koloniích</b> (<b>zrněnka</b> – zelené povlaky na kmenech), jiné v <b>cenobiu</b> (<b>váleč</b>).</li><li><mark>Cenobium</mark> = organizovaná kolonie, různé buňky zastávají různou funkci.</li><li>Některé mají <b>křemičité schránky</b> (<b>rozsivky</b>) – usazením vzniká <mark>křemelina</mark>.</li></ul></div>`},
+  {nazev:'Řasy – mnohobuněčné',html:`<ul><li>Tělo z <b>více buněk</b>.</li><li>Hlavně v <b>mořích</b>, dosahují i <b>několika metrů</b>.</li><li><mark>Největší světoví producenti</mark> organických látek a kyslíku.</li></ul>
+   <h3>Podle barviva</h3><div class="ex"><div><b>Ruduchy</b> (červené) – v teplých mořích.</div><div><b>Chaluhy</b> (hnědé).</div><div><b>Zelené mnohobuněčné</b> – <b>šroubatka</b> (spirálovité chloroplasty), <b>žabí vlas</b> (trsy na kamenech).</div></div>
+   <h3>Význam řas</h3><ul><li>Kyslík a potrava pro prvoky a korýše → ryby.</li><li>Pro člověka: potrava (nori), <b>agar</b>, léčiva, kosmetika, hnojivo.</li></ul>`},
+  {nazev:'Lišejníky',html:`${fig('Stélka lišejníku v řezu',LIS_SVG)}
+   <ul><li>Tělo tvoří <mark>stélka</mark>.</li><li>Složeny ze <b>dvou organismů</b>: <mark>houba + řasa</mark> (nebo sinice).</li><li><mark>Trvalá symbióza</mark>: <b>houba</b> dodává <b>vodu a minerální látky</b>, <b>řasa</b> dodává <b>organické látky – cukry</b>.</li><li><b>Výskyt:</b> kmeny stromů, větve, povrch kamenů a půdy.</li><li><b>Význam:</b> potrava, léky, barviva, <mark>bioindikátory</mark> = ukazatelé kvality prostředí.</li><li><b>Průkopnické organismy</b> – rostou i tam, kde jiné ne.</li><li><b>Rozmnožování:</b> úlomky nebo klubkovité útvary.</li><li><b>Příklady:</b> <mark>dutohlávka, mapovník, terčovka</mark>.</li></ul>`},
+  {nazev:'Houby',html:`<ul><li>Nejsou rostliny ani živočichové – samostatná skupina.</li><li><b>Nemají chlorofyl</b> → neumějí fotosyntézu, berou <b>hotové organické látky</b> (heterotrofní).</li><li>Tělo: <mark>podhoubí</mark> = spleť vláken v půdě nebo dřevě. Nad zem roste <mark>plodnice</mark>: klobouk, třeň, pod kloboukem lupeny nebo rourky.</li><li>Rozmnožují se <mark>výtrusy</mark> (tvoří se v lupenech nebo rourkách).</li></ul>
+   <h3>Jak se živí</h3><div class="ex"><div><b>Rozkladači</b> – rozkládají odumřelé zbytky, uklízejí přírodu.</div><div><b>Parazité</b> – napadají živé organismy (václavka na stromech).</div><div><b>Mykorhiza</b> – soužití s kořeny stromů: houba dává vodu a minerální látky, strom cukry (kozák + bříza, křemenáč + osika, hřib smrkový + smrk).</div></div>
+   ${IMG_RYZEC}<p><b>Ryzec smrkový</b> – lupenatý, oranžový klobouk s kruhy, roní <b>oranžové mléko</b> a zelená, roste pod smrky. Nepleť si s <b>hřibem</b> smrkovým (rourky)!</p>
+   <h3>Jedlé × jedovaté</h3><p>Jedovaté: <b>muchomůrka zelená</b> (smrtelně), tygrovaná, červená, hřib satan. Sbírat jen houby, které bezpečně znám. Při otravě <b>hned k lékaři (155)</b> a schovat zbytky hub.</p>
+   <div class="tip"><b>Pokud jste brali i houby bez plodnic</b><b>Kvasinky</b> – jednobuněčné (chléb, pivo, víno). <b>Plísně</b>: hlavička (na chlebu), <b>štětičkovec</b> (penicilin), kropidlák.</div>
+   <p>Celý atlas hub je v tématu <b>Poznávačka – houby</b>.</p>`},
+  {nazev:'Srovnání a pojmy',html:`<div class="tw"><table><tr><th></th><th>jádro</th><th>fotosyntéza</th><th>tělo</th></tr>
+   <tr><td><b>sinice</b></td><td>ne</td><td>ano</td><td>buňka, shluky, vlákna</td></tr>
+   <tr><td><b>řasy</b></td><td>ano</td><td>ano (krásnoočko i hotové látky)</td><td>stélka</td></tr>
+   <tr><td><b>lišejníky</b></td><td>ano</td><td>ano – díky řase</td><td>stélka</td></tr>
+   <tr><td><b>houby</b></td><td>ano</td><td>ne</td><td>podhoubí + plodnice</td></tr></table></div>
+   <ul><li><b>autotrofní</b> – vyrobí si organické látky sám · <b>heterotrofní</b> – bere hotové · <b>mixotrofní</b> – obojí</li><li><b>producent</b> – vyrábí organické látky (sinice, řasy)</li><li><b>symbióza</b> – soužití, užitek oba (lišejník, mykorhiza)</li><li><b>stélka</b> – tělo bez kořene, stonku a listu</li><li><b>průkopnické organismy</b> – sinice, lišejníky</li><li><b>bioindikátor</b> – ukazatel kvality prostředí (lišejníky)</li></ul>`},
+  {nazev:'🎤 Jak odpovídat',html:`<div class="howto"><p>U ústního nestačí jedno slovo. Mluv podle <b>osnovy</b> – vždycky ve stejném pořadí:</p>
+   <ol class="steps"><li><b>Co to je</b> (kam patří)</li><li><b>Stavba</b> (jádro? stélka? podhoubí?)</li><li><b>Výživa</b> (fotosyntéza, nebo hotové látky?)</li><li><b>Kde žije</b></li><li><b>Rozmnožování</b></li><li><b>Význam</b></li><li><b>Příklady</b> – aspoň dva</li></ol>
+   <h3>Vzor: „Řekni mi něco o lišejnících.“</h3><p class="note">„Lišejník je složený ze dvou organismů – z houby a řasy nebo sinice. Žijí spolu v trvalé symbióze: houba dává vodu a minerální látky, řasa vyrábí fotosyntézou cukry. Tělo je stélka. Rostou na kmenech, kamenech a půdě, i tam, kde nic jiného neroste, takže jsou průkopnické. Množí se úlomky. Jsou to bioindikátory čistoty vzduchu. Příklady: dutohlávka, mapovník, terčovka.“</p>
+   <h3>Vzor: „Řekni mi něco o sinicích.“</h3><p class="note">„Sinice jsou jednobuněčné organismy bez pravého jádra, podobné bakteriím. Mají chlorofyl a další barviva, proto jsou modrozelené, a dělají fotosyntézu – jsou to producenti. Žijí ve vodě, v půdě i v horkých pramenech. Množí se dělením. Když se v létě přemnoží, vzniká vodní květ. Příklady: drkalka, jednořadka.“</p>
+   <h3>Když nevíš</h3><p>Řekni, co víš kolem: „To si nejsem jistý, ale vím, že…“ – a pokračuj osnovou.</p></div>`},
+  {nazev:'👪 Pro rodiče: zkoušení nanečisto',html:`<p>Ptejte se a poslouchejte, jestli zazní <b>tučná slova</b>.</p>
+   <ol><li>Řekni mi něco o sinicích. – <b>bez jádra, fotosyntéza, modrozelené, vodní květ</b></li><li>Co je vodní květ? – <b>přemnožené sinice</b></li><li>Co jsou řasy a jak vypadá jejich tělo? – <b>nižší rostliny, stélka</b></li><li>Které řasy mají bičíky? – <b>krásnoočko, pláštěnka</b></li><li>Co znamená mixotrofní? – <b>fotosyntéza i hotové látky, krásnoočko</b></li><li>Co je cenobium? – <b>organizovaná kolonie, váleč</b></li><li>Co víš o rozsivkách? – <b>křemičité schránky, křemelina</b></li><li>Jak dělíme mnohobuněčné řasy? – <b>podle barviva: ruduchy, chaluhy, zelené</b></li><li>Proč jsou řasy důležité? – <b>největší producenti kyslíku</b></li><li>Z čeho se skládá lišejník? – <b>houba + řasa, symbióza</b></li><li>Co si houba a řasa vyměňují? – <b>voda a minerály × cukry</b></li><li>Co je bioindikátor? – <b>ukazatel kvality prostředí</b></li><li>Jmenuj lišejníky. – <b>dutohlávka, mapovník, terčovka</b></li><li>Proč houby nejsou rostliny? – <b>nemají chlorofyl, hotové látky</b></li><li>Z čeho se skládá houba? – <b>podhoubí, plodnice, výtrusy</b></li><li>Jak se houby živí? – <b>rozkladači, parazité, mykorhiza</b></li><li>Čím se liší sinice od řas? – <b>jádro a chloroplasty</b></li></ol>`}
+ ],
+ tahak:`<div class="sh"><b>Sinice</b><p>bez jádra · fotosyntéza · modrozelené · bez bičíků · vodní květ · drkalka, jednořadka</p></div>
+ <div class="sh"><b>Řasy</b><p>nižší rostliny · <mark>stélka</mark> · jádro + chloroplasty · auto (krásnoočko mixo)</p><p>bičíky: krásnoočko, pláštěnka · cenobium: váleč · kolonie: zrněnka · rozsivky → křemelina</p></div>
+ <div class="sh"><b>Mnohobuněčné řasy</b><p>moře, metry, nejvíc kyslíku · ruduchy červené · chaluhy hnědé · šroubatka, žabí vlas</p></div>
+ <div class="sh"><b>Lišejníky</b><p>houba + řasa = <mark>symbióza</mark> · houba: voda, minerály · řasa: cukry</p><p>bioindikátory · průkopníci · úlomky · dutohlávka, mapovník, terčovka</p></div>
+ <div class="sh"><b>Houby</b><p>bez chlorofylu · podhoubí + plodnice · výtrusy</p><p>rozkladači · parazité · mykorhiza</p></div>
+ <div class="sh"><b>Osnova</b><p>co to je → stavba → výživa → kde → rozmnožování → význam → příklady</p></div>`
+};
+}
+
+</script>
+<script src="hra.js"></script>
+<script src="tema.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>
