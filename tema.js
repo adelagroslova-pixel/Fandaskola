@@ -55,6 +55,7 @@ function counts(){const t=today();let rep=0,bad=0;ITEMS.forEach(i=>{const r=ST[i
 // ---------- kostra stránky ----------
 const VIEWS=[['vyprava','⛏ Výprava'],['prehled','Přehled'],['plan','Plán'],['vypisky','Výpisky'],['test','Test'],['karticky','Kartičky'],['tahak','Tahák'],['poznamky','Poznámky']]
  .filter(v=>v[0]==='vyprava'||v[0]==='test'||v[0]==='karticky'||v[0]==='poznamky'||(v[0]==='prehled'&&T.prehled)||(v[0]==='plan'&&T.plan)||(v[0]==='vypisky'&&T.vypisky)||(v[0]==='tahak'&&T.tahak));
+if(T.ustni)VIEWS.unshift(['ustni','🎤 Zkoušení']);
 document.title=T.nazev+' – Fandova škola';
 document.body.insertAdjacentHTML('afterbegin',`<div class="top"><div class="in">
  <button type="button" id="home" class="home" hidden>◀ Všechny předměty</button>
@@ -307,10 +308,108 @@ function drawNotes(){
  ta.oninput=()=>{clearTimeout(tm);ns.textContent='';tm=setTimeout(()=>{save('notes',ta.value);ns.textContent='Uloženo'},400)};
 }
 
+// ---------- 🎤 ústní zkoušení (T.ustni) ----------
+// T.ustni = [{q, s, body:[[co, odpověď, [[kmeny], [kmeny]…]]…], vzor}] – bod platí, když v řeči zazní z každé skupiny aspoň jeden kmen
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let U=null,REC=null;
+const uQ=s=>$('#v-ustni').querySelector(s);
+const fold=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ');
+const hitPoint=(pt,txt)=>pt[2].every(g=>g.some(k=>txt.includes(fold(k).trim())));
+if(T.ustni&&!document.getElementById('ust-css')){const st=document.createElement('style');st.id='ust-css';st.textContent=`
+.uq{font-weight:800;font-size:22px;line-height:1.3;margin:6px 0 14px}.umic{width:100%;min-height:64px;font-size:20px}
+.utr{background:#fff;border:2px solid var(--bookline,#bbb);padding:10px 12px;min-height:3.2em;font-size:17px;margin:10px 0;color:#222}
+.utr i{color:#888}.urec{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red,#d64541);margin-right:8px;animation:upl 1s infinite}
+@keyframes upl{50%{opacity:.2}}.upts{list-style:none;padding:0;margin:10px 0}.upts li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:2px solid #ccc;background:#fff;color:#222;cursor:pointer;min-height:44px}
+.upts li.ok{border-color:var(--ok,#2f9e3a);background:#e6f7e8}.upts li.no{border-color:var(--red,#d64541);background:#fdecec}.upts li b{flex:0 0 auto}.upts small{display:block;color:#555}
+.uhint{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}.uhint li{background:#fff;color:#222;border:2px solid #ccc;padding:4px 10px;font-weight:700}
+.ubar{height:14px;background:#ddd;border:2px solid #333;margin:6px 0 2px}.ubar i{display:block;height:100%;background:var(--ok,#2f9e3a)}`;document.head.appendChild(st)}
+function ustBest(){return load('ustni',{})}
+function drawUstni(){
+ if(REC){try{REC.abort()}catch(e){}REC=null}
+ U=null;const el=$('#v-ustni'),B=ustBest(),dl=daysLeft();
+ const rows=T.ustni.map((u,i)=>{const b=B[i]||0;return`<li style="margin:6px 0"><button class="chip" type="button" data-uq="${i}" style="width:100%;text-align:left">${b>=80?'✅':b>0?'🟡':'⬜'} ${esc(u.q)}${b?` <small>(${b} %)</small>`:''}</button></li>`}).join('');
+ el.innerHTML=`<div class="panel"><h2>🎤 Zkoušení nanečisto</h2>
+ <p>Aplikace se zeptá jako učitel. <b>Odpovídej nahlas celou větou</b> – telefon poslouchá a pak ti ukáže, co jsi řekl a co chybělo.</p>
+ ${dl!=null?`<p><b>${dl>1?'Zkoušení je za '+dl+' dní':dl===1?'Zkoušení je zítra!':dl===0?'Zkoušení je dnes!':'Zkoušení už bylo.'}</b></p>`:''}
+ ${SRec?'':'<p class="warn">Tenhle prohlížeč neumí poslouchat. Odpovídej nahlas a pak si sám zaškrtni, co jsi řekl. (V Chromu na telefonu poslouchání funguje.)</p>'}
+ <div class="row"><button class="btn go" type="button" id="ugo">▶ Začít zkoušení (4 otázky)</button></div>
+ <h3>Nebo si vyber otázku</h3><ul style="list-style:none;padding:0;margin:0">${rows}</ul></div>`;
+ uQ('#ugo').onclick=()=>ustStart(ustPick(4));
+ el.querySelectorAll('[data-uq]').forEach(b=>b.onclick=()=>ustStart([+b.dataset.uq]));
+}
+function ustPick(n){const B=ustBest();return mix(T.ustni.map((u,i)=>i)).sort((a,b)=>(B[a]||0)-(B[b]||0)).slice(0,n)}
+function ustStart(list){U={list,pos:0,sum:0,xp:0,live:true};ustuQ()}
+function ustuQ(){
+ const el=$('#v-ustni'),i=U.list[U.pos],u=T.ustni[i];
+ U.txt='';U.manual=null;
+ el.innerHTML=`<div class="panel"><p class="note" style="margin:0">Otázka ${U.pos+1} z ${U.list.length}</p>
+ <div class="uq">${esc(u.q)}</div>
+ ${SRec?`<button class="btn go umic" type="button" id="umic">🎙 Odpovídat nahlas</button>`:''}
+ <div class="utr" id="utr" ${SRec?'hidden':''}><i>Odpověz nahlas…</i></div>
+ <div class="row"><button class="btn" type="button" id="uhint">💡 Na co nezapomenout</button><button class="btn" type="button" id="uself">${SRec?'Nemůžu mluvit – zaškrtám sám':'Odpověděl jsem – zaškrtám'}</button><button class="btn" type="button" id="uback">◀ Zpět</button></div>
+ <div id="uhb" hidden><p>Řekni něco o tomhle (${u.body.length} bodů):</p><ul class="uhint">${u.body.map(p=>`<li>${esc(p[0])}</li>`).join('')}</ul></div></div>`;
+ uQ('#uhint').onclick=()=>{uQ('#uhb').hidden=!uQ('#uhb').hidden;U.hint=true};
+ uQ('#uback').onclick=()=>drawUstni();
+ uQ('#uself').onclick=()=>{ustStop();ustEval(true)};
+ if(SRec)uQ('#umic').onclick=()=>REC?ustStop(true):ustListen();
+}
+function ustListen(){
+ const out=uQ('#utr'),btn=uQ('#umic');out.hidden=false;
+ let base=U.txt?U.txt+' ':'',cur='';
+ const show=()=>{out.innerHTML=(base+cur).trim()?`<span class="urec"></span>${esc((base+cur).trim())}`:'<span class="urec"></span><i>Poslouchám… mluv nahlas</i>'};
+ const r=new SRec();r.lang='cs-CZ';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.onresult=e=>{let f='',t='';for(let k=0;k<e.results.length;k++){const x=e.results[k][0].transcript;if(e.results[k].isFinal)f+=x+' ';else t+=x}cur=f+t;show()};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){REC=null;U.live=true;out.innerHTML='<b>Mikrofon není povolený.</b> V Chromu klepni na zámek vedle adresy → Mikrofon → Povolit. Zatím můžeš odpovědět nahlas a zaškrtat sám.';btn.textContent='🎙 Zkusit znovu'}else if(e.error==='network'){out.innerHTML='<b>Poslouchání potřebuje internet.</b> Odpověz nahlas a zaškrtej sám.'}};
+ r.onend=()=>{base=(base+cur).trim()+' ';cur='';U.txt=base.trim();if(REC===r){try{r.start()}catch(e){}}};
+ REC=r;btn.textContent='⏹ Hotovo – vyhodnotit';btn.classList.remove('go');btn.classList.add('gold');show();
+ try{r.start()}catch(e){}
+}
+function ustStop(evalNow){
+ const r=REC;REC=null;if(r){try{r.stop()}catch(e){}}
+ if(evalNow)setTimeout(()=>ustEval(false),600);
+}
+function ustEval(self){
+ const i=U.list[U.pos],u=T.ustni[i],txt=fold(U.txt||'');
+ if(U.manual==null)U.manual=u.body.map(p=>self?false:hitPoint(p,' '+txt+' '));
+ const draw=()=>{
+  const n=U.manual.filter(Boolean).length,p=Math.round(n/u.body.length*100);
+  $('#v-ustni').innerHTML=`<div class="panel"><p class="note" style="margin:0">Otázka ${U.pos+1} z ${U.list.length}</p><div class="uq">${esc(u.q)}</div>
+  ${U.txt?`<p class="note">Slyšel jsem:</p><div class="utr">${esc(U.txt)}</div>`:''}
+  <p><b>${self?'Klepni na body, které jsi řekl:':`Řekl jsi ${n} z ${u.body.length} bodů (${p} %).`}</b>${self?'':' Klepni na bod, pokud jsi ho řekl a telefon ho neslyšel.'}</p>
+  <div class="ubar"><i style="width:${p}%"></i></div>
+  <ul class="upts">${u.body.map((pt,k)=>`<li class="${U.manual[k]?'ok':'no'}" data-up="${k}"><b>${U.manual[k]?'✔':'✘'}</b><span>${esc(pt[0])}<small>${pt[1]}</small></span></li>`).join('')}</ul>
+  <details><summary class="btn">📖 Vzorová odpověď</summary><p class="note" style="font-size:17px;color:inherit">${u.vzor}</p></details>
+  <div class="row"><button class="btn" type="button" id="uagain">🔁 Zkusit znovu</button><button class="btn go" type="button" id="unext">${U.pos+1<U.list.length?'Další otázka ▶':'Dokončit'}</button></div></div>`;
+  $('#v-ustni').querySelectorAll('[data-up]').forEach(li=>li.onclick=()=>{const k=+li.dataset.up;U.manual[k]=!U.manual[k];draw()});
+  uQ('#uagain').onclick=()=>ustuQ();
+  uQ('#unext').onclick=()=>{
+   const n2=U.manual.filter(Boolean).length,p2=Math.round(n2/u.body.length*100),B=ustBest();
+   if(!(B[i]>=p2)){B[i]=p2;save('ustni',B)}
+   const g=Math.round(p2/10)-(U.hint?3:0);if(g>0){U.xp+=g;H.addXP(g,uQ('#unext'))}
+   U.sum+=p2;U.hint=false;U.pos++;
+   U.pos<U.list.length?ustuQ():ustDone();
+  };
+  window.scrollTo(0,0);
+ };
+ draw();
+}
+function ustDone(){
+ const n=U.list.length,p=Math.round(U.sum/n);let gems=0;
+ if(n>=3){if(H.task('vy')){gems=1;H.addXP(20)}if(H.dayDone())H.addXP(20)}
+ $('#v-ustni').innerHTML=`<div class="panel"><h2>Zkoušení hotové!</h2><p style="font-size:20px"><b>Průměrně ${p} % bodů</b> – ${p>=85?'výborně, to bys u tabule zvládl!':p>=60?'dobře, doplň, co chybělo.':'projdi si vzorové odpovědi a zkus to znovu.'}</p>
+ <div class="reward"><span class="x">+${U.xp} XP</span>${gems?'<span class="d">+1 krystal</span>':''}</div>
+ <div class="row"><button class="btn go" type="button" id="umore">Další kolo</button><button class="btn" type="button" id="uback2">◀ Seznam otázek</button></div></div>`;
+ if(gems)H.addGems(1,'Zkoušení splněno');
+ U.live=false;
+ uQ('#umore').onclick=()=>ustStart(ustPick(4));uQ('#uback2').onclick=()=>drawUstni();
+ reportHub();window.scrollTo(0,0);
+}
+
 // ---------- navigace ----------
 const VN=VIEWS.map(v=>v[0]);
 function goView(v,arg){
- if(!VN.includes(v))v='vyprava';
+ if(!VN.includes(v))v=T.ustni?'ustni':'vyprava';
+ if(v==='ustni'&&!(U&&U.live))drawUstni();
  VN.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.go===v){b.setAttribute('aria-current','page');try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}else b.removeAttribute('aria-current')});
  if(v==='vyprava'&&!(R&&R.host==='#v-vyprava'))drawStart();
