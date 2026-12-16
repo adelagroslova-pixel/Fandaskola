@@ -84,6 +84,8 @@ textarea{width:100%;min-height:70px;font-size:14px}
 .chip.again{background:#b23a36}
 .q{font-size:20px;margin:4px 0 14px;font-weight:600}
 .q .cz{font:700 28px/1.15 var(--px);color:var(--ink)}
+.rtxt{background:var(--card,#fff);border:2px solid var(--line,#ccc);border-left:6px solid #d64541;border-radius:6px;padding:10px 12px;margin:4px 0 12px;font-size:15px;line-height:1.4;max-height:40vh;overflow:auto}
+.rtxt p{margin:0 0 6px}.rtxt p:last-child{margin:0}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{text-align:left;min-height:52px;padding:11px 14px;cursor:pointer;font:700 18px/1.3 var(--tx);color:var(--ink);background:#e9e9e9;
   border:3px solid;border-color:#fff #8a8a8a #8a8a8a #fff;border-radius:0;box-shadow:none}
@@ -179,20 +181,25 @@ const TOPICS={
   fix:"Opravy z testu", rout:"L2: Běžné činnosti", act:"L2: Volnočasové aktivity", place:"L2: Místa ve škole",
   use2:"L2: Slovíčka ve větách", phr2:"L2: Klíčové fráze", ps:"L2: Přítomný čas (klad, zápor)",
   freq:"L2: always, usually, often…", psq:"L2: Otázky do / does", wh:"L2: Otázky what, where…", trans2:"L2: Překlad vět",
+  ing:"L2: I love / enjoy / I'm into + -ing", read2:"L2: Čtení s porozuměním",
   lw:"Poslech: slovíčka", ls:"Poslech: věty"
 };
 // Lekce: nová slovíčka se berou hlavně z hlavní (nejnovější) lekce, starší se opakují hlavně ve větách.
 // Nová lekce = nový řádek sem (a její témata do TOPICS).
 const LESSONS=[
   {id:"L1",name:"Welcome + Unit 1",topics:["fam","look","free","use","phrases","trans","be","there","have","can","pron","prep","fix"]},
-  {id:"L2",name:"Unit 2",topics:["rout","act","place","use2","phr2","ps","freq","psq","wh","trans2"]}
+  {id:"L2",name:"Unit 2",topics:["rout","act","place","use2","phr2","ps","freq","psq","wh","trans2","ing","read2"]}
 ];
 const LESSON_OF={}; LESSONS.forEach(L=>L.topics.forEach(t=>LESSON_OF[t]=L.id));
-const EXAM_DATE="2026-11-24";
-const EXAM_TOPICS=["fam","look","free","use","phrases","trans"];
+// Písemka: přesné datum zatím nevíme („po Vánocích“) – EXAM_DATE je první školní den, EXAM_TXT se ukazuje Fandovi.
+const EXAM_DATE="2027-01-04";
+const EXAM_TXT="z Unit 2 po Vánocích";
+const EXAM_TOPICS=["rout","act","place","use2","phr2","ps","freq","psq","wh","trans2","ing","read2"];
 const ITEMS=[];
 const V=(topic,cz,en,alts,old)=>ITEMS.push({id:"v|"+topic+"|"+(old||cz),kind:"v",topic,cz,en,spell:en.replace(/^an? /,""),a:[en,en.replace(/^an? /,"")].concat(alts||[])});
 const G=(topic,q,a,o)=>ITEMS.push(o?{id:"g|"+topic+"|"+q,kind:"c",topic,q,o,a}:{id:"g|"+topic+"|"+q,kind:"w",topic,q,a:[].concat(a)});
+// čtení: text + tvrzení true / false (rd = skupina jednoho textu)
+const R=(rd,txt,list)=>list.forEach(([q,a])=>ITEMS.push(typeof a==="boolean"?{id:"g|read2|"+rd+"|"+q,kind:"c",topic:"read2",rd,txt,q:"True or false? "+q,o:["true","false"],a:a?0:1}:{id:"g|read2|"+rd+"|"+q,kind:"w",topic:"read2",rd,txt,q,a:[].concat(a)}));
 
 [["teta","aunt"],["bratr","brother"],["bratranec, sestřenice","cousin",null,"bratranec / sestřenice"],["táta","dad"],["dcera","daughter"],["dědeček","grandad"],["babička","grandma"],["manžel","husband"],["máma","mum"],["rodiče","parents"],["sestra","sister"],["syn","son"],["otčím (nevlastní táta)","stepdad",null,"nevlastní táta"],["nevlastní matka","stepmum",null,"nevlastní máma"],["strýc","uncle"],["manželka","wife"],["(nejlepší) přítel","best friend",["friend"],"nejlepší kamarád"],["soused(ka)","neighbour",null,"soused"],["spoluhráč","teammate"],["synovec","nephew"],["neteř","niece"]].forEach(x=>V("fam",x[0],x[1],x[2],x[3]));
 
@@ -502,6 +509,187 @@ G("trans2","Fotíš rád?","Do you like taking photos?");
  ["We sing in the ___ room.","music"]]
  .forEach(([q,a])=>G("use2",q,a));
 
+/* ===== LEKCE 2 – doplněno z Hubu a z testů Unit 2 (prosinec 2026) ===== */
+[["probudit se","wake up"],["čistit si zuby","brush your teeth",["brush my teeth"]],["přijít do školy","arrive at school",["get to school"]],["odejít ze školy","leave school"],["dát si přestávku","take a break",["have a break"]]].forEach(x=>V("rout",x[0],x[1],x[2]));
+[["tancování","dancing"],["kreslení","drawing"],["jízda na skateboardu","skateboarding"],["lezení po skalách","rock climbing"],["hraní na housle","playing the violin"],["hraní na flétnu","playing the flute"],["učení se nových jazyků","learning new languages"],["pečení","baking"],["chatování online","chatting online"],["streamování videí","streaming videos"],["hraní basketbalu","playing basketball"],["hraní deskových her","playing board games",["playing a board game"]]].forEach(x=>V("act",x[0],x[1],x[2]));
+
+// slovíčka ve větách (Hub: Daily routines, Free-time activities; testy: texty o víkendu a o rozvrhu dne)
+[["I ___ my teeth after breakfast, lunch and dinner.","brush"],["What time do you ___ school? – At three o'clock. (odejít)","leave"],
+ ["My mother ___ up at six o'clock in the morning. (probudit se)","wakes"],["We always ___ breakfast before we go to school.","have"],
+ ["Do you get ___ before or after breakfast?","dressed"],["Josh usually ___ at school at eight o'clock. (přijít)","arrives"],
+ ["I'm tired. Can we ___ a break?","take"],["Remember to ___ your homework before you get tired.","do"],
+ ["What time do you usually ___ to bed on Saturday?","go"],["My father always ___ a shower in the evening.","has"],
+ ["I play the ___ and the piano. (housle)","violin"],["I sometimes go rock ___ at the leisure centre.","climbing"],
+ ["When it rains, I stream a ___ or chat online.","video"],["I often chat ___ with my friends.","online"],
+ ["We often play a board ___ with my family, like Monopoly.","game"],["I love ___. I make an amazing chocolate cake! (pečení)","baking"],
+ ["I enjoy art, so I sometimes do some ___. (kreslení)","drawing"],["I like ___ in the park with my friends. (skateboard)","skateboarding"],
+ ["I enjoy playing ___. I want to join the school team.","basketball"],["It takes a long time to download TV programmes, so I prefer ___ videos online.","streaming"],
+ ["On Friday evening, I like to ___ friends and go for a pizza.","meet"],["On Saturday mornings, I go ___ with my parents.","shopping"],
+ ["In the afternoon, I often listen to ___ or read a book.","music"],["In the afternoon, I often listen to music or read a ___.","book"],
+ ["In the evening, I sometimes watch ___ with my family.","videos"],["On Sundays, I always go and play ___ with my friends. Volleyball is my favourite.","sports"],
+ ["In the evening I like to help Mum ___ dinner.","make"],["Then I ___ pictures before I go to bed.","draw"],
+ ["First, I ___ up at 7.00 a.m. and have a shower.","get"],["I ___ a shower – it wakes me up.","have"],
+ ["Then I get dressed and I ___ to school.","go"],["When school finishes, I go home and I ___ my homework.","do"],
+ ["Sometimes I ___ exercise – maybe go for a run.","do"],["Mum often gets me to ___ my bedroom!","tidy"],
+ ["I want to ___ a cake for Mum's birthday.","make"],["Do you want to ___ shopping with me? I need some new shoes.","go"],
+ ["We have to ___ a video to help new students find their way.","make"],["Please do not ___ a magazine in class.","read"],
+ ["Do you want to ___ an instrument? Contact us!","play"],["Do you want to come to my house and ___ videos online all day?","watch"],
+ ["Come to our art class and learn to ___ pictures of your favourite manga characters.","draw"],["Why don't you go and ___ your friends at the park?","meet"],
+ ["I listen to music and I read a lot of ___.","books"],["I'm a creative person. I take ___ of people.","photos"],
+ ["I like drawing ___.","pictures"],["On Saturday mornings, I go to a drama ___.","club"],
+ ["In the afternoon, I play ___ with my friends. (fotbal)","football"],["We watch a ___ at the cinema.","film"],
+ ["We ___ exams at school. (dělat)","do"],["What time do you ___ up on school days?","get"],["We ___ a blue uniform at school.","wear"],
+ ["After school, I ___ home.","go"],["We ___ a break at 10.30 a.m. for a snack.","have"]
+].forEach(([q,a])=>G("use2",q,a));
+// play / make / do + ...
+[["___ video games","play"],["___ an instrument","play"],["___ board games","play"],["___ a cake","make"],["___ videos (natáčet)","make"],["___ arts and crafts","do"],["___ exercise","do"],["___ your homework","do"],["___ your bedroom (uklidit)","tidy"],["___ a uniform","wear"],["___ to music","listen"],["___ friends (setkat se)","meet"]]
+ .forEach(([q,a])=>G("use2","Doplň sloveso: "+q,a));
+// místa ve škole (pracovní sešit)
+[["Students have lunch here.",1,["hall","cafeteria","science lab"]],["We play basketball in this room.",0,["gym","sports field","classroom"]],
+ ["I go to this room for my guitar lessons.",1,["ICT room","music room","science lab"]],["Students have lessons in these rooms.",2,["sports fields","cafeterias","classrooms"]],
+ ["There are books about different subjects here.",1,["hall","library","gym"]],["This is a place where we often do experiments.",1,["sports field","science lab","music room"]],
+ ["There are 30 computers in this room.",0,["ICT room","gym","cafeteria"]]].forEach(([q,a,o])=>G("place",q,a,o));
+
+// přítomný čas: klad a zápor (Hub + pracovní sešit)
+[["Aaron always ___ good marks.",0,["gets","get"]],["Charlotte ___ late for school. She's always on time.",1,["is","isn't"]],
+ ["Julie and Elise usually ___ to dance lessons together.",0,["go","goes"]],["Riccardo sometimes ___ a movie with his friends on Saturdays.",1,["watch","watches"]],
+ ["Cindy ___ coffee in the morning. ✗",1,["don't drink","doesn't drink","doesn't drinks"]],["Santiago ___ lessons on Saturday. ✗",1,["don't have","doesn't have","doesn't has"]],
+ ["Která věta je správně? (vstávat)",1,["I gets up at seven o'clock.","I get up at seven o'clock."]],["Která věta je správně? (oběd)",1,["We has lunch at school.","We have lunch at school."]],
+ ["Která věta je správně? (hudba)",1,["My sister listen to music.","My sister listens to music."]],["Která věta je správně? (hodiny)",1,["Lessons starts at nine o'clock.","Lessons start at nine o'clock."]],
+ ["Která věta je správně? (autobus)",0,["You go to school on the bus.","You goes to school on the bus."]],["Která věta je správně? (Pavel)",1,["Pavel never tidy his room.","Pavel never tidies his room."]],
+ ["Která věta je správně? (úkoly)",1,["I does my homework every day.","I do my homework every day."]],
+ ["We ___ go to school at weekends.",0,["don't","doesn't"]],["Celia ___ have lunch in the cafeteria.",1,["don't","doesn't"]],["You ___ study a lot.",0,["don't","doesn't"]],
+ ["Carlos and Ivan ___ tidy their bedroom.",0,["don't","doesn't"]],["I ___ have exams every day.",0,["don't","doesn't"]],["Our teacher ___ speak Polish.",1,["don't","doesn't"]]
+].forEach(([q,a,o])=>G("ps",q,a,o));
+[["I ___ with some things. (✗ agree)","do not agree"],["He says it ___ him. (✗ help)","does not help"],["I ___ . (✗ know)","do not know"],
+ ["My mum ___ to work by car. (go)","goes"],["Tom ___ his bedroom on Sundays. (tidy)","tidies"]].forEach(([q,a])=>G("ps",q,a));
+
+// příslovce četnosti (test A, Hub, pracovní sešit)
+[["I don't like being late for school, I ___ arrive early every day.",0,["always","sometimes","often"]],
+ ["At weekends, you ___ get up before ten o'clock. You like having a late breakfast.",1,["usually","never","always"]],
+ ["Juan ___ doesn't have time for breakfast at home, because on Mondays he takes an early bus to work.",0,["sometimes","often","never"]],
+ ["We ___ have lunch in the park on Saturdays when the weather is good.",1,["never","sometimes","often"]],
+ ["My sister ___ does her homework after school, but not on Fridays.",1,["sometimes","usually","never"]],
+ ["Oscar ___ goes to the library to do his homework. He doesn't like it there.",1,["always","never","sometimes"]],
+ ["I don't ___ like this kind of food, but this is really good!",0,["usually","never","sometimes"]],
+ ["Seřaď od 100 % do 0 %: která řada je správně?",0,["always – usually – often – sometimes – never","always – often – usually – sometimes – never","usually – always – often – never – sometimes"]],
+ ["They ___ football in the park.",0,["sometimes play","sometimes plays","play sometimes"]],["___ the internet in class.",0,["We often use","Use we often","Often we use"]],
+ ["___ late for school.",1,["You always are","You're always","Always you're"]],["___ at six o'clock.",0,["Jo never gets up","Never Jo gets up","Jo gets up never"]],
+ ["___ go to school by bus.",2,["Always we're","We always are","We always"]]
+].forEach(([q,a,o])=>G("freq",q,a,o));
+[["Přepiš s příslovcem: We leave home at 8.00 a.m. (always)",["We always leave home at 8.00 a.m.","We always leave home at 8 a.m.","We always leave home at 8.00 am","We always leave home at 8.00"]],
+ ["Přepiš s příslovcem: They don't know where to go. (sometimes)","They sometimes don't know where to go."],
+ ["Přepiš s příslovcem: Does she have breakfast? (always)","Does she always have breakfast?"],
+ ["Přepiš s příslovcem: James knows where his phone is. (never)","James never knows where his phone is."],
+ ["Přepiš s příslovcem: Do Isabel and Esra do homework together? (usually)","Do Isabel and Esra usually do homework together?"],
+ ["Přepiš s příslovcem: I don't play video games after school. (often)","I don't often play video games after school."],
+ ["Přepiš s příslovcem: Kate is the first person to get to class. (usually)","Kate is usually the first person to get to class."],
+ ["Přepiš s příslovcem: You are late for school. (never)","You are never late for school."],
+ ["Napiš větu: never / Kelsey / arrives / on time","Kelsey never arrives on time."],
+ ["Napiš větu: doesn't / Mr Davis / give homework / usually","Mr Davis doesn't usually give homework."],
+ ["Napiš větu: Igor / a good / is / friend / always","Igor is always a good friend."],
+ ["Napiš větu: usually / PE lessons / we / don't / inside / have",["We don't usually have PE lessons inside.","We don't usually have P.E. lessons inside."]],
+ ["Napiš větu: Daniel / very early / for school / gets up / often","Daniel often gets up very early for school."],
+ ["Oprav chybu: Good students don't listen usually to music.","Good students don't usually listen to music."],
+ ["Oprav chybu: They sit always at a desk with good light.","They always sit at a desk with good light."],
+ ["Oprav chybu: A good student always study the day before.","A good student always studies the day before."],
+ ["Oprav chybu: He not go to bed late.","He doesn't go to bed late."],
+ ["Oprav chybu: Good students gets up early.","Good students get up early."],
+ ["Oprav chybu: They arrive usually 30 minutes before the test.","They usually arrive 30 minutes before the test."],
+ ["Oprav chybu: They never are late.","They are never late."],
+ ["I ___ to music when I study. (✓ listen / always)","always listen"],["My sister ___ at a desk to study. (✓ sit / usually)","usually sits"],
+ ["My brother ___ the day before a test. (✗ study / usually)","does not usually study"],["I ___ up late at night studying. (✓ stay / sometimes)","sometimes stay"],
+ ["Then I ___ very tired the next day. (✓ be / usually)","am usually"],["I ___ early on exam days. (✓ arrive / always)","always arrive"],
+ ["My friend Jack ___ late for school! (✓ be / often)","is often"]
+].forEach(([q,a])=>G("freq",q,a));
+
+// otázky do / does / is / are (test B, Hub, pracovní sešit)
+[["What time ___ you get home from school?","do"],["Who ___ your favourite teacher?","is"],["Where ___ Emily live?","does"],
+ ["Where ___ your favourite places to have dinner?","are"],["What ___ my exam result, please?","is"],["How often ___ you make dinner at home?","do"],
+ ["___ your sister like living here?","does"],["___ you play tennis every weekend?","do"],
+ ["___ professional sports people earn a lot of money?","do"],["___ your father work on Saturdays?","does"],["What ___ a web designer do?","does"],
+ ["What time ___ teachers start work in the UK?","do"],["___ engineers good with numbers?","are"],["Who ___ your best friend?","is"],["___ a DJ work every day?","does"],
+ ["What ___ your mother do? – She's an actor.","does"],["___ she work in movies? – No, she doesn't.","does"],["Does she work in movies? – No, she ___.","does not"],
+ ["___ you watch it? – Yes, I do.","do"],["Do you watch it? – Yes, I ___.","do"],["___ she the hotel manager? – No, she isn't.","is"],
+ ["Is she the hotel manager? – No, she ___.","is not"],["___ you interested in visiting the set? – Yes, I am.","are"],["Are you interested in visiting the set? – Yes, I ___.","am"],
+ ["___ Max do exercise every day? – No, he doesn't.","does"],["Do you have a morning break? – Yes, ___ do.","we"],
+ ["Do the students wear a uniform? – ___, they don't.","no"],["Does your teacher ask a lot of questions? – Yes, ___ does.","she"],
+ ["Do the students ___ a lot of homework? – Yes, they have homework every day.","have"],["Does the lesson finish at 2 p.m.? – ___, it does.","yes"]
+].forEach(([q,a])=>G("psq",q,a));
+[["Je otázka správně? What time does you get up?",1],["Je otázka správně? Does Angelo go to bed early?",0],["Je otázka správně? How often are they do exercise?",1],
+ ["Je otázka správně? Who do you go to school with?",0],["Je otázka správně? Do we have maths today?",0],["Je otázka správně? How do Vicky go to school?",1]
+].forEach(([q,a])=>G("psq",q,a,["správně","špatně"]));
+
+// otázky what, where… (test B Challenge, Hub, pracovní sešit)
+[["When ___ you usually read a book?","do"],["What ___ your favourite subjects at school?","are"],["What ___ do Yasmin and Beth finish their homework?","time"],
+ ["Where ___ the English classroom?","is"],["Who ___ your cousin do arts and crafts with?","does"],["How ___ do you play an instrument?","often"],
+ ["Napiš otázku: what / a blogger / do / does","What does a blogger do?"],["Napiš otázku: you / hours a day / many / work / how / do","How many hours a day do you work?"],
+ ["Napiš otázku: money / earn / you / how / do","How do you earn money?"],["Napiš otázku: your / is / popular / blog","Is your blog popular?"],
+ ["Napiš otázku: happy / job / your / you / are / with","Are you happy with your job?"]
+].forEach(([q,a])=>G("wh",q,a));
+[["Does a DJ work every day?",0,["No, usually only at the weekend.","He makes websites.","Twice a year."]],
+ ["Does your father work on Saturdays?",0,["No, he doesn't. Only from Monday to Friday.","Yes, they do.","Usually around 7.30 a.m."]],
+ ["What does a web designer do?",0,["He makes websites.","No, he doesn't.","Twice a year."]],
+ ["What time do teachers start work in the UK?",0,["Usually around 7.30 a.m.","Twice a year.","No, they don't."]],
+ ["How often do you go on holiday?",0,["Twice a year.","Usually around 7.30 a.m.","Yes, I do."]],
+ ["Do professional sports people earn a lot of money?",0,["Yes, they do. They can earn millions!","Yes, he does.","He makes websites."]],
+ ["What time? –",0,["seven o'clock","every day","by car"]],["How often? –",1,["the teacher","every day","in the classroom"]],
+ ["Where? –",2,["ice-skating","by car","in the classroom"]],["Who? –",0,["the teacher","by car","every day"]],
+ ["What? –",1,["by car","ice-skating","every day"]],["How? –",0,["by car","the teacher","seven o'clock"]]
+].forEach(([q,a,o])=>G("wh",q,a,o));
+
+// love / like / enjoy / I'm into + -ing a Use of English (dialogy z testů)
+[["I enjoy ___ basketball.",1,["play","playing"]],["I'm into ___ new languages. I want to learn German.",0,["learning","learn"]],
+ ["Suzie is interested ___ drawing.",0,["in","on","at"]],["My dad is really ___ baking. He makes great cakes.",0,["into","in","on"]],
+ ["Sara: What do you ___ at the weekend? I love getting up early to go swimming.",0,["like doing","hate getting","don't mind","are into"]],
+ ["Tom: Really? Why? I ___ up early. I like to stay in bed late.",1,["like doing","hate getting","love listening","don't really"]],
+ ["Tom: I ___ listening to music in the evening, but not in the morning.",2,["hate getting","doing exercise","don't mind","like doing"]],
+ ["Tom: Really? I ___ listening to music when I study.",0,["don't like","don't really","are into","hate getting"]],
+ ["Tom: But I like ___ and listening to music.",3,["hate getting","are into","don't mind","doing exercise"]],
+ ["Tom: Me too. I ___ to reggae when I go running.",1,["don't mind","love listening","like doing","don't really"]],
+ ["Sara: ___? I love getting up early to go swimming on Saturdays.",0,["What do you like doing at the weekend","I love getting up early","I hate listening to reggae"]],
+ ["Tom: Really? Why? ___. I like to stay in bed late.",1,["I love getting up early","I hate getting up early","I like doing exercise"]],
+ ["Tom: ___ the evening, but not in the morning.",2,["I don't like listening to music","I love listening to reggae","I don't mind listening to music in"]],
+ ["Tom: Really? ___ when I study, it's too loud.",0,["I don't like listening to music","I like doing exercise","I love getting up early"]],
+ ["Tom: But ___ and listening to music at the same time.",1,["I hate getting up early","I like doing exercise","I don't mind listening to music in"]],
+ ["Tom: Me too. ___ when I go running.",2,["I hate listening to reggae","I don't like listening to music","I love listening to reggae"]]
+].forEach(([q,a,o])=>G("ing",q,a,o));
+[["I don't enjoy ___ outside in bad weather. (be)","being"],["When I hear a song I like, I can't stop ___. (dance)","dancing"],
+ ["He hates ___ his bedroom. (tidy)","tidying"],["We love ___ board games. (play)","playing"],["Are you interested ___ rock climbing?","in"],
+ ["Daniel spends a lot of time ___ online with his friends. (chat)","chatting"],["I'm interested in ___ the violin or the flute. (play)","playing"],
+ ["I don't mind ___ the dishes. (do)","doing"],["My sister is into ___ videos. (make)","making"]
+].forEach(([q,a])=>G("ing",q,a));
+
+// klíčové fráze z Hubu
+[["Zajímám se o hudbu.","I'm interested in music."],["Baví mě basketbal. (I'm into…)",["I'm into basketball.","I'm really into basketball."]],
+ ["Rád peču. (enjoy)","I enjoy baking."],["Nebaví mě lezení po skalách. (enjoy)","I don't enjoy rock climbing."],
+ ["Nezajímá mě skateboarding.","I'm not interested in skateboarding."],["Nesnáším tancování.","I hate dancing."],
+ ["Umíš hrát na nějaký hudební nástroj?","Can you play a musical instrument?"],["Co děláš ve volném čase?","What do you do in your free time?"],
+ ["Nevadí mi poslouchat hudbu. (mind)","I don't mind listening to music."]
+].forEach(([q,a])=>G("phr2",q,a));
+
+// čtení s porozuměním
+const SAM1="Sam Green is from the UK, but he works at a centre for sick animals in Mexico. He loves his job working with animals and his days are never the same.\nSam gets up early every day and he goes running before he has breakfast. Then he goes to work. In the morning, he works on his computer, and in the afternoon, Sam teaches people about the animals in the centre. Visitors can come to the centre to see them. Sam also collects information about the animals. He uses this information to write reports about them.\nThere are lots of animals in the centre, but Sam's favourite are the parrots. He thinks they're amazing. Some of them are very friendly and the visitors chat with them.\nWhen he isn't at work, Sam writes books about Mexican animals for children and he listens to music. He also goes biking and plays video games with his son, Paul.";
+R("sam1",SAM1,[["Sam works with ___ ___. (two words)","sick animals"],["Sam lives in ___.","Mexico"],["After he gets up, Sam ___ ___ and then has breakfast.","goes running"],
+ ["Visitors go to the centre to see the animals in the ___.",["afternoon","the afternoon"]],["Sam works with lots of animals, but he prefers the ___.","parrots"],
+ ["In his free time, Sam writes stories about animals ___ ___.","for children"],["Sam and his son, Paul, go biking and ___ ___ ___ together.","play video games"],
+ ["Sam is from Mexico.",false],["Sam goes running after breakfast.",false],["Some parrots are very friendly.",true]]);
+const SAM2="Sam Green is from the UK, but he works at a centre for sick animals in Mexico. Sam says, 'I love my job. Working with animals is fantastic. My days are never the same because we've got a lot of different animals with different problems here.'\nVisitors come to the centre every afternoon to see the animals. Sam teaches them about the animals and he makes the visits fun and interesting.\nThere are lots of Mexican animals in the centre, including monkeys and Mexican raccoons, or coatimundi. Sam says, 'They are all great, but our coatimundi are very special. They are very playful and visitors often make videos of them.' The visitors spend a lot of time with the coatimundi because they are difficult to see outside the centre. They are always in trees and they aren't friendly.\nSam's work is very important because the centre gives animals a safe home when they are sick. A visit to the centre is an opportunity for people to learn about Mexican animals and have fun at the same time.";
+R("sam2",SAM2,[["Sam is British. He's from the UK.",true],["Sam works with children.",false],["Sam thinks working with animals is fantastic.",true],
+ ["Visitors come to the centre every morning.",false],["Visitors often make videos of the coatimundi.",true],["Coatimundi outside the centre are very friendly.",false],
+ ["Outside the centre, coatimundi are always in ___.","trees"],["The centre gives sick animals a safe ___.","home"],
+ ["At the centre people learn about Mexican animals and have ___ at the same time.","fun"]]);
+const MIA="Hi, I'm Mia. On school days I wake up at half past six, but on Saturdays I usually get up at nine. I have breakfast with my dad and then I go skateboarding in the park with my friends.\nI'm not into team sports, but I love dancing. I go to a dance class on Saturday afternoon. In the evening I sometimes play board games with my family. I never do my homework on Saturday – I do it on Sunday!";
+R("mia",MIA,[["Mia gets up at nine on school days.",false],["She has breakfast with her dad on Saturdays.",true],["She goes skateboarding alone.",false],
+ ["Mia likes team sports.",false],["She has a dance class on Saturday afternoon.",true],["She does her homework on Saturday.",false]]);
+const BAKER="Sam is a baker. His routine is different because he works at night. He gets up at eleven o'clock in the evening and has a shower. He doesn't have breakfast at home – he eats at work.\nHe arrives at the bakery at midnight and makes bread and cakes until six in the morning. He takes a break at three o'clock. After work he goes home by bike and goes to bed at eight in the morning. On Sundays he doesn't work, so he goes rock climbing with his son.";
+R("baker",BAKER,[["Sam works at night.",true],["He has breakfast at home.",false],["He takes a break at three o'clock.",true],
+ ["He goes home by bus.",false],["He works every day.",false],["He goes rock climbing with his son on Sundays.",true]]);
+const CLUB="WINTER CLUB AT THE LEISURE CENTRE\nMonday – Baking for beginners. A professional cook shows you how to make biscuits. You don't need any experience.\nWednesday – Board games afternoon. Bring your favourite game or play one of ours. For students aged 10–15.\nFriday – Learn to play the flute. A music teacher gives lessons for beginners. You can borrow a flute from the club.\n'I go every Friday. Now I can play three songs!' (Lily, 12)";
+R("club",CLUB,[["You need to be good at baking for Monday's session.",false],["The board games afternoon is for adults.",false],
+ ["You need to buy a flute for Friday's session.",false],["A music teacher teaches the flute lessons.",true],
+ ["Lily goes to the flute lessons every week.",true],["On Wednesday you can only play your own games.",false]]);
+
 // poslech: slovíčka (počítač řekne slovo, dítě ho napíše)
 (()=>{ const seen=new Set();
   ITEMS.filter(i=>i.kind==="v"&&["fam","look","free","rout","act","place"].includes(i.topic)).forEach(i=>{
@@ -692,7 +880,7 @@ function pickNew(n){
   const order=Object.keys(TOPICS);
   const fresh=pool().filter(i=>!st.items[i.id]).sort((a,b)=>order.indexOf(a.topic)-order.indexOf(b.topic));
   const out=[];
-  if(today()<EXAM_DATE){ roundRobin(fresh.filter(i=>EXAM_TOPICS.includes(i.topic)),n,out); return roundRobin(fresh.filter(i=>!out.includes(i)),n,out); }
+  if(today()<EXAM_DATE){ roundRobin(fresh.filter(i=>EXAM_TOPICS.includes(i.topic)),n,out); return oldMode()==="nic"?out:roundRobin(fresh.filter(i=>!out.includes(i)),n,out); }
   const F=focusLesson();
   // nejdřív hlavní lekce (slovíčka, věty, gramatika, poslech na přeskáčku), pak ostatní
   roundRobin(fresh.filter(i=>i.lesson===F),n,out);
@@ -703,7 +891,7 @@ function examUnseen(){ return pool().filter(i=>EXAM_TOPICS.includes(i.topic)&&!s
 function newToday(){
   const t=today(), deadline=addDays(EXAM_DATE,-3);
   if(t>deadline) return st.settings.newPerDay;
-  return Math.max(st.settings.newPerDay,Math.ceil(examUnseen()/(daysBetween(t,deadline)+1)));
+  return Math.max(st.settings.newPerDay,Math.min(20,Math.ceil(examUnseen()/(daysBetween(t,deadline)+1))));
 }
 function dueItems(){
   const t=today();
@@ -723,7 +911,7 @@ function plan(extra){
   let nNew=extra?10:Math.max(0,newToday()-(lg?lg.fresh:0));
   const mode=oldMode(), F=focusLesson(), link={};
   let ids;
-  if(mode==="vse"||today()<EXAM_DATE){
+  if(mode==="vse"){
     const due=dueItems().slice(0,40);
     nNew=Math.min(nNew,Math.max(10,45-due.length));
     ids=due.concat(pickNew(nNew)).map(i=>i.id);
@@ -759,11 +947,14 @@ function plan(extra){
   const r=shuffle(ids); r.link=link; return r;
 }
 function mockIds(){
-  const w=i=>boxOf(i.id)+Math.random()*2;
-  const v=pool().filter(i=>i.kind==="v"&&["rout","act","place"].includes(i.topic)).sort((a,b)=>w(a)-w(b)).slice(0,20);
-  const tr=ITEMS.filter(i=>i.topic==="trans2").sort((a,b)=>w(a)-w(b)).slice(0,8);
-  const ph=ITEMS.filter(i=>i.topic==="phr2").sort((a,b)=>w(a)-w(b)).slice(0,2);
-  return shuffle(v).concat(shuffle(tr.concat(ph))).map(i=>i.id);
+  const w=i=>boxOf(i.id)+Math.random()*2, by=(f,n)=>pool().filter(f).sort((a,b)=>w(a)-w(b)).slice(0,n);
+  const v=by(i=>i.kind==="v"&&["rout","act","place"].includes(i.topic),12);
+  const gr=by(i=>["ps","freq","psq","wh","ing"].includes(i.topic),8);
+  const tr=by(i=>i.topic==="trans2",6).concat(by(i=>i.topic==="phr2",2));
+  // čtení: celý jeden text (ten, který umí nejmíň)
+  const rs=pool().filter(i=>i.topic==="read2"), g={}; rs.forEach(i=>(g[i.rd]=g[i.rd]||[]).push(i));
+  const rk=Object.keys(g).sort((a,b)=>g[a].reduce((x,i)=>x+w(i),0)/g[a].length-g[b].reduce((x,i)=>x+w(i),0)/g[b].length)[0];
+  return shuffle(v).concat(shuffle(gr),shuffle(tr),rk?g[rk]:[]).map(i=>i.id);
 }
 
 /* ---------- vykreslování ---------- */
@@ -773,7 +964,6 @@ function answerText(it){ return it.kind==="c"?it.o[it.a]:(it.kind==="v"?it.en:it
 function promptText(it){ return it.kind==="v"?it.cz+" →":it.q; }
 
 function focusInfo(){
-  if(today()<EXAM_DATE) return "";
   const L=LESSONS.find(x=>x.id===focusLesson()), m=oldMode();
   return `Nová slovíčka z lekce <b>${esc(L.name)}</b>. `+(m==="vety"?`Starší lekce se opakují hlavně ve větách (nejvýš ${+st.settings.oldMax||5} starších slovíček denně).`:m==="vse"?"Starší lekce se opakují stejně jako hlavní.":"Starší lekce se teď neopakují.");
 }
@@ -794,8 +984,8 @@ function home(){
   const dl=daysBetween(today(),EXAM_DATE);
   if(dl>=0){
     const ex=all.filter(i=>EXAM_TOPICS.includes(i.topic)); const exSeen=ex.filter(i=>st.items[i.id]).length; const exM=ex.filter(i=>boxOf(i.id)>=3).length;
-    h+=`<p class="hand" style="font-size:1.5rem;color:var(--red);margin:0 0 4px">${dl===0?"Písemka je dnes!":"Písemka 24. 11. je za "+dl+" "+cz(dl,"den","dny","dní")}</p>
-      <p class="muted" style="font-size:.9rem">Slovíčka, fráze a překlad vět: prošel ${exSeen} z ${ex.length}, jistě umí ${exM}. ${examUnseen()?"Do 21. 11. projde všechno, pak už se jen opakuje.":"Všechno už viděl, teď se opakuje."}</p>`;
+    h+=`<p class="hand" style="font-size:1.5rem;color:var(--red);margin:0 0 4px">Písemka ${esc(EXAM_TXT)}</p>
+      <p class="muted" style="font-size:.9rem">Unit 2 – slovíčka, gramatika, čtení a překlad: prošel ${exSeen} z ${ex.length}, jistě umí ${exM}. ${examUnseen()?"Nových zbývá "+examUnseen()+", denně jich přijde "+newToday()+". Zkus si i zkušební písemku.":"Všechno už viděl, teď se opakuje. Zkus si zkušební písemku."}</p>`;
   }
   if(ses){
     const left=ses.queue.length;
@@ -817,7 +1007,7 @@ function home(){
     <p class="muted" style="font-size:.9rem">Každá úloha začíná vlevo. Správná odpověď ji posune o krabičku doprava a vrátí se později. Chyba ji pošle zpátky do první krabičky. Od krabičky „týden“ dál se to počítá jako naučené.</p>
     <div class="boxes">${counts.map((c,i)=>`<div class="bx ${i===0?"n":""} ${i>=4?"m":""}"><b>${c}</b><span>${i===0?"nové":"za "+BOXNAME[i]}</span></div>`).join("")}</div>
     <p class="muted" style="font-size:.9rem">Naučeno ${mastered} z ${all.length}.</p>
-    ${st.mocks.length?`<h3><span class="mark">Zkušební písemky</span></h3><p>${st.mocks.slice(-6).map(m=>`${m.date.slice(8)}. ${+m.date.slice(5,7)}.: <b>${m.ok}/${m.n}</b> (známka ${m.g})`).join("<br>")}</p>`:`<p class="muted" style="font-size:.9rem">Zkušební písemka: 20 slovíček napsat celých a 10 vět přeložit, jako ve škole. Chyby z ní se pak opakují v procvičování.</p>`}</section>`;
+    ${st.mocks.length?`<h3><span class="mark">Zkušební písemky</span></h3><p>${st.mocks.slice(-6).map(m=>`${m.date.slice(8)}. ${+m.date.slice(5,7)}.: <b>${m.ok}/${m.n}</b> (známka ${m.g})`).join("<br>")}</p>`:`<p class="muted" style="font-size:.9rem">Zkušební písemka z Unit 2: slovíčka, gramatika, překlad vět a čtení s porozuměním, jako ve škole. Chyby z ní se pak opakují v procvičování.</p>`}</section>`;
 
   // témata
   h+=`<section class="sheet"><h2>Jak mu to jde</h2>`;
@@ -928,6 +1118,7 @@ function next(){
   }else if(it.kind==="v"){
     h+=`<div class="q"><span class="muted">Napiš anglicky:</span><br><span class="cz">${esc(it.cz)}</span></div>`;
   }else{
+    if(it.txt) h+=`<div class="rtxt">${it.txt.split("\n").map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
     h+=`<div class="q">${esc(it.q)}</div>`;
   }
   if(mode==="c"){

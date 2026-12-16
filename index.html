@@ -64,7 +64,7 @@
 // datum = den písemky (RRRR-MM-DD), kdy = text u starších písemek bez přesného data.
 const SUBJECTS=[
  {id:'aj',name:'Angličtina',color:'#d64541',topics:[
-  {file:'anglictina.html',title:'Angličtina každý den',desc:'Harmonize 1 – slovíčka, gramatika, poslech a zkušební písemka. Opakuje se pořád dokola, proto je celá v jednom.'}
+  {file:'anglictina.html',title:'Angličtina každý den',desc:'Harmonize 1 – slovíčka, gramatika, čtení, poslech a zkušební písemka. Opakuje se pořád dokola, proto je celá v jednom.',pisemka:'z Unit 2 po Vánocích'}
  ]},
  {id:'cj',name:'Čeština',color:'#3f86c9',topics:[
   {file:'cestina-velka-pismena.html',title:'Obecná a vlastní jména – velká písmena',desc:'velké × malé písmeno, víceslovné názvy, ulice a moře, U Bílé labutě, dva významy, opakování vzorů a tvarů',datum:'2026-12-15'},
@@ -103,6 +103,7 @@ function card(t,sub){
  const p=load('hub:'+t.file.replace(/\.html$/,'')),pct=p&&p.pct||0;
  let when='';
  if(t.datum){const d=dnum(t.datum)-H.today();when=`<span class="when${d>=0&&d<=3?' soon':''}">${d>1?'písemka za '+d+' dní · '+dtxt(t.datum):d===1?'písemka zítra!':d===0?'písemka dnes!':'psalo se '+dtxt(t.datum)}</span>`}
+ else if(t.pisemka)when=`<span class="when">písemka ${esc(t.pisemka)}</span>`;
  else if(t.kdy)when=`<span class="when">psalo se: ${esc(t.kdy)}</span>`;
  return `<button class="topic" style="--tc:${c}" data-file="${esc(t.file)}">${when}<b>${esc(t.title)}</b><p>${esc(t.desc)}</p><div class="xpbar"><i class="seen" style="width:${p&&p.seen||0}%"></i><i style="width:${pct}%"></i></div><div class="pr"><span>${p?esc(p.txt):'zatím nezačato'}</span><span>${pct} %</span></div></button>`;
 }
